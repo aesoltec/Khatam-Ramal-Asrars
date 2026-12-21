@@ -47,6 +47,20 @@ enum class ManuscriptId(
         titleAr = "خاتم سليمان عليه السلام",
         authorAndEdition = "Traité des 7 Sceaux journaliers & Zikr de la Fatiha",
         totalPages = 7
+    ),
+    HEBERT(
+        shortLabel = "Hébert (94p)",
+        titleFr = "Analyse structurale des géomancies",
+        titleAr = "التحليل البنيوي للرمل الإفريقي والملغاشي",
+        authorAndEdition = "J. C. Hébert • Journal de la Société des Africanistes, 1961",
+        totalPages = 94
+    ),
+    KASSIBO(
+        shortLabel = "Kassibo (56p)",
+        titleFr = "La géomancie ouest-africaine",
+        titleAr = "علم الرمل في غرب إفريقيا",
+        authorAndEdition = "Bréhima Kassibo • Cahiers d'études africaines, 1992",
+        totalPages = 56
     )
 }
 
@@ -73,6 +87,9 @@ sealed interface PageVisual {
     data object MuthallathDamirPlate : PageVisual
     data object SahihKadhibPlate : PageVisual
     data object KhusumaTrialSchema : PageVisual
+    data object FourNaturesPlate : PageVisual
+    data object WitnessesSchema : PageVisual
+    data object WitnessesAndNaturesPlate : PageVisual
     data class LetterGridPlate(
         val titleAr: String,
         val titleFr: String,
@@ -151,6 +168,29 @@ object ManuscriptCatalog {
             TocSection(2, 3, "الطرق الثلاث وأوراد الأسبوع والخواتم (٧×٧)", "Les 3 Pratiques, Zikr 7 jours (100×), Khawātim 7×7 & Heures"),
             TocSection(4, 6, "الأسئلة والأجوبة: البخور والغسل والمدة والخاتم", "Questions & Réponses : fumigation, lavage, durée, RTL & bague"),
             TocSection(7, 7, "الملاحق والإشارات الختامية", "Notes finales et références annexes du recueil")
+        ),
+        ManuscriptId.HEBERT to listOf(
+            TocSection(1, 2, "الغلاف وبيانات النشر والفهرس", "Page de titre, notice bibliographique & sommaire"),
+            TocSection(3, 7, "المقدمة وتاريخ الرمل وأنظمة الكتابة", "Introduction : Astromancie, origine arabe & écritures africaines"),
+            TocSection(8, 12, "القسم ١: الرموز المصورة وأشكال فلكور", "Section I : Idéogrammes des 16 figures & Flacourt (1658)"),
+            TocSection(13, 26, "القسم ٢: البيوت الستة عشر وهيئة المحكمة", "Section II : Les 16 Maisons, Tribunal & Sikidy malgache (16–32)"),
+            TocSection(27, 34, "القسم ٣ (أ): الترتيب الفلكي البروجي في القمر", "Section III A : Classement zodiacal aux Comores & constellations"),
+            TocSection(35, 47, "القسم ٣ (ب–و): الترتيبات الزوجية وإيفا والرياضيات", "Section III B–F : Pairs/Impairs, Ifa/Fa, mathématiques & prophètes"),
+            TocSection(48, 50, "القسم ٤: تشريح جسد الإنسان بالأشكال", "Section IV : Correspondance anatomique (Hermès Trismégiste)"),
+            TocSection(51, 55, "القسم ٥: الأنظمة المبسطة في إفريقيا", "Section V : Systèmes simplifiés (Sara, Agûmaga, Touareg, Sikidy joria)"),
+            TocSection(56, 58, "القسم ٦: أصل الرمل بين العرب واليونان", "Section VI : Origine arabe ou grecque (Évangile, Pythagore, Idriss)"),
+            TocSection(59, 74, "القسم ٧: التطور البنيوي والحساب الثنائي", "Section VII : Évolution structurale, Yi-King, algèbre modulo 2 & écriture"),
+            TocSection(75, 90, "الوثائق: دراسة مقارنة للأشكال الستة عشر", "Documents : Étude philologique comparée des 16 figures"),
+            TocSection(91, 94, "فهرس الجداول الخمسة والعشرين والمراجع", "Inventaire des 25 tableaux & bibliographie historique (1845–1961)")
+        ),
+        ManuscriptId.KASSIBO to listOf(
+            TocSection(1, 7, "المقدمة والمسألة التاريخية للرمل الإفريقي", "Introduction & historiographie : l'emprunt et l'autonomie"),
+            TocSection(8, 14, "الطقوس والأدوات والنية والرمل", "Matérialité & rituel : le sable (turabu), le geste et le ḍamīr"),
+            TocSection(15, 22, "المصفوفة الكلاسيكية للشيخ الزناتي في إفريقيا", "La matrice classique d'Es-Zenati au Soudan occidental"),
+            TocSection(23, 36, "الرمل البامباري والمصطلحات والرموز", "Le Laturu mandingue & bambara : les 16 figures Cèkisè"),
+            TocSection(37, 42, "البنية الرياضية الثنائية والطبائع الأربع", "Logique combinatoire, algèbre modulo 2 & les 4 éléments"),
+            TocSection(43, 48, "الأنظمة المختصرة والتحكيم الاجتماعي", "Pratiques divinatoires abrégées, oracles populaires & arbitrage"),
+            TocSection(49, 56, "الخلاصة النظرية وأصالة الفكر الرمزي", "Synthèse socio-anthropologique & bibliographie de référence")
         )
     )
 
@@ -189,20 +229,22 @@ object ManuscriptCatalog {
         return when (manuscript) {
             ManuscriptId.MADAAN -> when (pageNum) {
                 24 -> PageVisual.FiguresPlate
-                in 25..39 -> PageVisual.WorkedShield(themes[0]) // Zinati canonical layout
+                25 -> PageVisual.FourNaturesPlate
+                in 26..39 -> PageVisual.WorkedShield(themes[0]) // Zinati canonical layout
                 40, 41, 42 -> PageVisual.TaskinStrip(taskins[0]) // Zinati
                 43 -> PageVisual.TaskinStrip(taskins[1]) // Bazdah / Buruj
                 44 -> PageVisual.TaskinStrip(taskins[2]) // Kawakib / Da'ira
                 45 -> PageVisual.TaskinStrip(taskins[6]) // Huruf
                 46 -> PageVisual.TaskinStrip(taskins[3]) // Abdah
                 47 -> PageVisual.TaskinStrip(taskins[7]) // Addad
-                in 51..93 -> {
+                in 51..92 -> {
                     val fig = GeomancyEngine.figureById(MadaanCourseData.resolveMadaanFigureId(pageNum))
                     PageVisual.FigureSpotlight(
                         figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
                         caption = "Figure maîtresse du chapitre (ordre Zinātī) : ${fig.nameAr} (${fig.nameFr}) & son opposé"
                     )
                 }
+                93 -> PageVisual.WitnessesSchema
                 in 104..106 -> PageVisual.WorkedShield(themes[4]) // Madaan p.101 imp. / PDF 104 case study
                 else -> PageVisual.FigureSpotlight(
                     figures = figures.subList(((pageNum - 1) % 4) * 4, ((pageNum - 1) % 4) * 4 + 4),
@@ -214,9 +256,11 @@ object ManuscriptCatalog {
                 27 -> PageVisual.FiguresPlate
                 in 31..32 -> PageVisual.WorkedShield(themes[1]) // Al-Falk p. 29 imp.
                 36, 37 -> PageVisual.WorkedShield(themes[2]) // Al-Falk p. 34 imp. Nature
-                in 38..41 -> PageVisual.AbjadPlate
+                38, 39 -> PageVisual.AbjadPlate
+                40, 41 -> PageVisual.FourNaturesPlate
                 in 42..45 -> PageVisual.NisabMatrixPreview
                 in 46..59 -> PageVisual.TaskinStrip(taskins[(pageNum - 46) % taskins.size])
+                69 -> PageVisual.WitnessesSchema
                 in 295..297 -> PageVisual.WorkedShield(themes[5]) // Takht Zairja p. 295 imp. / PDF 297
                 in 319..355 -> {
                     val fig = GeomancyEngine.figureById(FalkCourseData.resolveAristotleFigureId(pageNum))
@@ -238,7 +282,8 @@ object ManuscriptCatalog {
 
             ManuscriptId.BULUGH -> when (pageNum) {
                 in 6..8 -> PageVisual.WorkedShield(themes[3]) // Bulugh Bāb 1 formation
-                in 9..10 -> PageVisual.HouseClassificationPlate // Bāb 2 & 3: Awtād, Mā'il, Sawāqiṭ, Mawāzīn
+                9 -> PageVisual.HouseClassificationPlate // Bāb 2 & 3: Awtād, Mā'il, Sawāqiṭ, Mawāzīn
+                10 -> PageVisual.WitnessesAndNaturesPlate // Témoins (Shawāhid) & Bāb 5: Quatre Natures
                 in 11..12 -> PageVisual.CardinalDirectionsPlate // Bāb 6 & 7: 4 Éléments, 4 Directions, 4 Délais
                 13 -> PageVisual.TaskinStrip(taskins[1]) // Taskīn Bazdaḥ
                 in 14..17 -> PageVisual.DamirExtractionSchema // Bāb 10: Extraction du Ḍamīr (7 méthodes)
@@ -265,6 +310,10 @@ object ManuscriptCatalog {
                     caption = "Détermination du Ḍamīr dans les 4 Mères (Bāb 12–14)"
                 )
                 in 24..27 -> PageVisual.AddadPairsPlate // Bāb 15 & 16: Les 8 Paires d'Opposés (Al-Aḍdād)
+                31 -> PageVisual.FigureSpotlight(
+                    figures = listOf(figures[2], figures[3]),
+                    caption = "Bāb 17 : Figures de la sortie — Rāyat al-Faraḥ [fig:3] & Al-Bayāḍ [fig:4]"
+                )
                 in 43..48 -> PageVisual.FigureSpotlight(
                     figures = listOf(figures[(pageNum - 43) * 2 % 16], figures[((pageNum - 43) * 2 + 1) % 16]),
                     caption = "Figures directrices du Ḍamīr (Bāb 30–35)"
@@ -315,7 +364,9 @@ object ManuscriptCatalog {
 
             ManuscriptId.KITAB_196 -> when (pageNum) {
                 2 -> PageVisual.FiguresPlate
+                5 -> PageVisual.WitnessesSchema
                 6 -> PageVisual.WorkedShield(themes[1])
+                31 -> PageVisual.FourNaturesPlate
                 in 50..64 -> {
                     val idx = ((pageNum - 50) * 16 / 15).coerceIn(0, 15)
                     val fig = figures[idx]
@@ -327,6 +378,7 @@ object ManuscriptCatalog {
                 65 -> PageVisual.TaskinStrip(taskins[0])
                 100, 104, 120 -> PageVisual.NisabMatrixPreview
                 112, 113, 115 -> PageVisual.TaskinStrip(taskins[(pageNum - 112).coerceIn(0, taskins.lastIndex)])
+                118 -> PageVisual.WitnessesSchema
                 195 -> PageVisual.AbjadPlate
                 else -> {
                     val idx = (pageNum - 1) % 16
@@ -343,6 +395,38 @@ object ManuscriptCatalog {
                 in 3..7 -> PageVisual.KhatamGridPlate // Grille 7×7 des 7 Lettres Fawātiḥ
                 else -> null
             }
+
+            ManuscriptId.HEBERT -> when (pageNum) {
+                8 -> PageVisual.FiguresPlate
+                12 -> PageVisual.WorkedShield(themes[1])
+                16, 23 -> PageVisual.HouseClassificationPlate
+                29 -> PageVisual.CardinalDirectionsPlate
+                37 -> PageVisual.AddadPairsPlate
+                43 -> PageVisual.FourNaturesPlate
+                else -> {
+                    val idx = (pageNum - 1) % 16
+                    val fig = figures[idx]
+                    PageVisual.FigureSpotlight(
+                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
+                        caption = "Analyse comparative Hébert (1961) — Figure ${fig.nameAr} (${fig.nameFr})"
+                    )
+                }
+            }
+
+            ManuscriptId.KASSIBO -> when (pageNum) {
+                24 -> PageVisual.FiguresPlate
+                38 -> PageVisual.WorkedShield(themes[0])
+                40 -> PageVisual.FourNaturesPlate
+                41 -> PageVisual.AddadPairsPlate
+                else -> {
+                    val idx = (pageNum - 1) % 16
+                    val fig = figures[idx]
+                    PageVisual.FigureSpotlight(
+                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
+                        caption = "Géomancie ouest-africaine Kassibo (1992) — Cèkisè : ${fig.nameAr} (${fig.nameFr})"
+                    )
+                }
+            }
         }
     }
 
@@ -352,5 +436,7 @@ object ManuscriptCatalog {
         ManuscriptId.BULUGH -> BulughCourseData.pageText(pageNum, section)
         ManuscriptId.KITAB_196 -> KitabKhatamCourseData.kitabPageText(pageNum, section)
         ManuscriptId.KHATAM -> KitabKhatamCourseData.khatamPageText(pageNum, section)
+        ManuscriptId.HEBERT -> "Consultez le texte intégral de l'Analyse structurale des géomancies de J. C. Hébert (1961)."
+        ManuscriptId.KASSIBO -> "Consultez le texte intégral de La géomancie ouest-africaine de Bréhima Kassibo (1992)."
     }
 }

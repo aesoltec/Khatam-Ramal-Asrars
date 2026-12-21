@@ -1,0 +1,666 @@
+{
+  "manuscriptId": "HEBERT",
+  "titleFr": "Analyse structurale des géomancies comoriennes, malgaches et africaines",
+  "titleAr": "التحليل البنيوي للرمل في جزر القمر ومدغشقر وإفريقيا",
+  "totalPages": 94,
+  "pages": [
+    {
+      "pdfPage": 1,
+      "printedPage": "115",
+      "arabicTitle": "صفحة الغلاف وبيانات النشر",
+      "frenchTitle": "Page de titre & notice bibliographique officielle",
+      "translation": "# Analyse structurale des géomancies comoriennes, malgaches et africaines\n**Par J. C. Hébert**\n*Journal de la Société des Africanistes*, 1961, tome 31, fascicule 2, pp. 115-208.\nDOI : `10.3406/jafr.1961.1934`\n\n### Présentation générale de l'œuvre\nCette monographie monumentale de J. C. Hébert constitue le premier grand travail d'anthropologie structurale et mathématique consacré à la géomancie dans l'océan Indien et sur le continent africain. \n\nEn s'appuyant sur des enquêtes de terrain aux Comores (Grande Comore, Mohéli, Anjouan), à Madagascar (pays Bara, Sakalava, Merina, Tanosy) et sur les corpus soudanais, tchadiens, mauritaniens et dahoméens, l'auteur démontre :\n• La filiation directe avec le traité arabe fondamental du Cheikh Mohammed Es-Zenati (*Kitāb al-Faṣl fī Uṣūl ‘Ilm al-Raml*) ;\n• La conservation exceptionnelle des 12 constellations zodiacales réelles dans le tracé comorien ;\n• L'algèbre binaire rigoureuse (addition modulo 2) qui régit la dérivation des seize figures et l'invariance absolue de la quinzième maison (le Juge, nécessairement pair) ;\n• L'autonomie de la pensée symbolique africaine, capable de simplifier ou de démultiplier le système jusqu'à 32 maisons."
+    },
+    {
+      "pdfPage": 2,
+      "printedPage": "115",
+      "arabicTitle": "فهرس محتويات الدراسة البنيوية",
+      "frenchTitle": "Sommaire général de l'analyse structurale",
+      "translation": "### Sommaire officiel de l'étude\n\n• **Introduction : Généralités** (p. 116)\n• **Section I : Les seize figures et leur symbolisme** (p. 120)\n• **Section II : Les seize maisons et leurs attributs** (p. 126)\n• **Section III : Les classements-types des figures** (p. 140)\n  - A. Le classement zodiacal aux Comores & comparaison avec Madagascar (p. 140)\n  - B. Les classements pairs-impairs : Madagascar, Sara, Soudan, Mauritanie (p. 148)\n  - C. Les classements mâle-femelle dans le cercle d'Ifa (p. 151)\n  - D. Le classement mathématique savant (p. 153)\n  - E. Classement selon les quatre éléments et les points cardinaux (p. 156)\n  - F. Classement « prophètes de l'Islam » (p. 158)\n• **Section IV : Les correspondances avec les parties du corps humain** (p. 161)\n• **Section V : Les systèmes simplifiés** (Sara, Ifa, Touareg, Sikidy joria) (p. 162)\n• **Section VI : La géomancie et son origine arabe... ou grecque** (p. 168)\n• **Section VII : L'évolution structurale des géomancies africaines** (p. 172)\n  - A. Philosophie d'Empédocle & Yi-King chinois (p. 172)\n  - B. Astrologie et dégradation des astérismes (p. 176)\n  - C. Idéographie et symbolisme (p. 176)\n  - D. Mathématiques : dualité binaire modulo 2 et échelle 2^n (p. 178)\n  - Conclusion : la géomancie comme système d'écriture (p. 185)\n• **Documents : Dénominations comparées des 16 figures dans l'aire orientale** (p. 188)\n• **Inventaire des 25 tableaux et schémas & bibliographie historique** (p. 204)"
+    },
+    {
+      "pdfPage": 3,
+      "printedPage": "116",
+      "arabicTitle": "المقدمة: التنجيم والرمل وحساب النقاط",
+      "frenchTitle": "Introduction : Astromancie judiciaire & principe du hasard",
+      "translation": "### Introduction : De l'Astromancie à la Géomancie\n\nLa géomancie est une fille puînée de l'astromancie, dénommée couramment astrologie. Par opposition à l'astrologie naturelle qui est l'étude de l'action des astres sur les éléments et les phénomènes atmosphériques (comme l'influence de la lune sur les marées), il faut qualifier d'astromancie l'étude de l'influence des astres sur la destinée humaine.\n\nL'astrologie judiciaire demandait des connaissances astronomiques poussées, ne serait-ce que pour calculer la position des planètes à l'instant précis de la naissance. Mais puisque la naissance ne dépend au fond que du hasard, pourquoi ne pas se fier directement au hasard pour recomposer un état du ciel donné ?\n\n• C'est ce qu'ont accompli les géomanciens : les astres y sont remplacés par des groupes de points obtenus par des procédés analogues à notre jeu de pile ou face.\n• Ces points symbolisent les étoiles, et les groupes de points des constellations.\n• Des règles ont été fixées, limitant le nombre de points par groupe à huit au maximum, et ordonnant ces points selon quatre lignes géométriques superposées.\n\nTelle est la base de la géomancie : **c'est de l'astrologie mise à la portée des non-astrologues**."
+    },
+    {
+      "pdfPage": 4,
+      "printedPage": "117",
+      "arabicTitle": "أصل الكلمة: خط الرمل والشيخ الزناتي وطمطم الهندي",
+      "frenchTitle": "Origine arabe : Khaṭṭ al-raml, Es-Zenati & Tomtom",
+      "translation": "### L'Origine Arabe et le Rôle du Sable\n\nL'origine du mot géomancie (« divination par la terre ») est incontestablement arabe :\n• L'expression ***Khaṭṭ al-raml*** (خط الرمل), « l'écriture sur le sable », est le terme traditionnel en Afrique du Nord et dans tout le monde islamique.\n• Un livre fondamental répandu dans toute l'Afrique et à Madagascar depuis le Moyen Âge en fixe la doctrine : le *Kitāb al-Faṣl fī Uṣūl ‘Ilm al-Raml* du **Cheikh Mohammed Es-Zenati**, célèbre astrologue berbère de la tribu marocaine des Zénètes.\n• Selon un manuscrit de Berlin, Es-Zenati aurait acquis sa science d'un certain **Khalaf le Berbère**, qui avait rapporté des Indes le traité de **Tomtom al-Hindi**. Comme le note Carra de Vaux, le qualificatif *al-Hindi* renvoie au mot persan *end* (la mesure, la géométrie) : Tomtom était un géomètre.\n\n**Le support matériel du sable :**\n• Aux Comores, la géomancie est dite *ramli*, et s'exécute sur le plateau rituel en bois : le ***bao la ramli***.\n• Au Soudan, les marabouts disent *ramouli* ; selon Fily Dabo Sissoko, c'est le consultant lui-même qui apporte son sable.\n• À Madagascar, le devin transporte son sable dans une petite calebasse et invoque la terre (*fasika*) avant de tracer ses figures."
+    },
+    {
+      "pdfPage": 5,
+      "printedPage": "118",
+      "arabicTitle": "تطور الوسائط: الورق والحبوب ونوى النخيل",
+      "frenchTitle": "Supports modernes : papier d'écolier, graines et noix",
+      "translation": "### Des Déserts Chaldéens aux Graines Sacrées\n\nSi les Grecs byzantins ont désigné la géomancie sous les vocables de *ramplion* ou *rabolion* (transcription évidente de l'arabe *raml*), les praticiens modernes ont diversifié leurs supports matériels :\n\n• **Le papier d'écolier et le crayon** : utilisés concurremment avec le sable par les géomanciens comoriens, malgaches et ouest-africains.\n• **Les graines d'acacia (*fano*)** à Madagascar : graines rondes et plates d'acacia employées dans le *sikidy voafano*.\n• **Les noix sacrées** : les quatre ou huit demi-noix de palme (*agûmaga*) au Dahomey et chez les Yoruba, ou les noix de kola au Soudan.\n• **Les grains de chapelet (*tasbīḥ*)** : égrainés par couples pour déterminer la parité terminale.\n\n**Les trois modes opératoires de formation :**\n1. **Le pointage aléatoire** : frappe rapide du doigt ou d'un stylet produisant des lignes de trous dans le sable ou de traits sur le papier.\n2. **Le tracé sinusoïdal** : hachures continues dont on compte le total des sommets.\n3. **Le décompte par paires** : retrait de graines deux à deux d'un tas initial jusqu'à ce qu'il ne reste qu'une unité (impair •) ou deux unités (pair —)."
+    },
+    {
+      "pdfPage": 6,
+      "printedPage": "119",
+      "arabicTitle": "أنظمة التدوين والكتابة الرملية في إفريقيا",
+      "frenchTitle": "Typologie des écritures géomantiques en Afrique",
+      "translation": "### Typologie des Écritures Géomantiques\n\nJ. C. Hébert classe les modes de transcription graphique observés en Afrique :\n\n• **Écriture en points ou petits ronds** : la plus classique, universellement répandue dans les traités arabes et européens (ex. `•` et `••`).\n• **Écriture en points et tirets horizontaux** : signalée au Maroc par Edmond Doutté, où le nombre pair est tracé sous forme d'un trait horizontal `—`.\n• **Écriture en points et bâtons verticaux** : usitée en Mauritanie et chez les Touareg, où deux points verticaux contigus fusionnent en un segment droit.\n• **Écriture en traits et longs bâtons (*Kala-dian*)** : signalée chez les Gourma du Mali/Burkina par Fily Dabo Sissoko ; en position couchée, elle prend le nom de *gôtédiaba*.\n• **Écriture en bâtonnets sur trois lignes** : propre au cercle culturel d'Ifa et du Fa (Dahomey, Bénin, Nigeria)."
+    },
+    {
+      "pdfPage": 7,
+      "printedPage": "120",
+      "arabicTitle": "كتابة موهيلي بالمحاجن وأسس التحليل البنيوي",
+      "frenchTitle": "Crochets de Mohéli & les 3 piliers structuraux",
+      "translation": "### L'Écriture à Crochets de Mohéli & les Piliers de l'Étude\n\nÀ l'île de Mohéli (archipel des Comores), le Cheikh Nouhourou d'Itsamia utilisait un procédé tout à fait singulier :\n• Les bâtonnets pairs sont rabattus en équerre ou en crochets (angles droits `Γ`), tandis que les simples restent verticaux `|`.\n\n**Le programme de l'Analyse Structurale :**\nPour pénétrer la logique interne de la géomancie au-delà du simple folklore descriptif, Hébert pose trois objets d'investigation indissociables :\n1. **Le symbolisme des 16 figures géomantiques** et leur genèse idéographique.\n2. **La valeur et les attributs des 16 maisons**, nées de l'extension des 12 fuseaux astrologiques classiques.\n3. **Les classements-types des figures** : zodiaque, parité, polarité mâle-femelle, éléments cosmogoniques et combinatoire mathématique."
+    },
+    {
+      "pdfPage": 8,
+      "printedPage": "121",
+      "arabicTitle": "الجدول ١: الترتيب المنهجي والأزواج المتناظرة",
+      "frenchTitle": "Tableau 1 : Classement méthodique des 16 figures",
+      "translation": "### Tableau 1 : Classement méthodique et groupes symétriques\n\nLes 16 figures peuvent être groupées en 8 paires rigoureusement symétriques (opposées deux à deux) :\n\n• **Groupe A (L'axe du Mouvement & du Nombre) :**\n  - Al-Ṭarīq [fig:13] (*Via*, la voie) : `• • • •` (4 points)\n  - Al-Jamā‘a [fig:15] (*Populus*, l'assemblée) : `•• •• •• ••` (8 points)\n\n• **Groupe B (L'axe de l'Humeur) :**\n  - Al-Iḥyān [fig:2] (*Laetitia*, la mâchoire / le barbu) : `• •• •• ••` (7 points)\n  - Al-Ankīs [fig:8] (*Tristitia*, le renversé) : `•• •• •• •` (7 points)\n\n• **Groupe C (L'axe Social) :**\n  - Al-Ijtimā‘ [fig:11] (*Conjunctio*, la rencontre) : `•• • • ••` (6 points)\n  - Al-‘Aqla [fig:10] (*Carcer*, le croc-en-jambe / prison) : `• •• •• •` (6 points)\n\n• **Groupe D (L'axe des Seuils) :**\n  - ‘Utba Dākhila (Rāyat al-Faraḥ) [fig:3] (*Caput Draconis*, tête du dragon) : `•• • • •` (5 points)\n  - ‘Utba Khārija [fig:6] (*Cauda Draconis*, queue du dragon) : `• • • ••` (5 points)\n\n• **Groupe E (L'axe de la Possession) :**\n  - Qabḍ Dākhil [fig:16] (*Acquisitio*, poignée entrante / gain) : `•• • •• •` (6 points)\n  - Qabḍ Khārij [fig:14] (*Amissio*, poignée sortante / perte) : `• •• • ••` (6 points)\n\n• **Groupe F (L'axe Chromatique) :**\n  - Al-Bayāḍ [fig:4] (*Albus*, le blanc) : `•• •• • ••` (7 points)\n  - Al-Ḥumra [fig:7] (*Rubeus*, le rouge) : `•• • •• ••` (7 points)\n\n• **Groupe G (L'axe des Âges & Sexes) :**\n  - Al-Jawdala [fig:1] (*Puer*, le jeune homme / le solide) : `• • •• •` (5 points)\n  - Naqī al-Khad [fig:5] (*Puella*, la jeune fille / joue imberbe) : `• •• • •` (5 points)\n\n• **Groupe H (L'axe de la Fortune) :**\n  - Naṣra Dākhila [fig:12] (*Fortuna Major*, victoire entrante) : `•• •• • •` (6 points)\n  - Naṣra Khārija [fig:9] (*Fortuna Minor*, victoire sortante) : `• • •• ••` (6 points)"
+    },
+    {
+      "pdfPage": 9,
+      "printedPage": "122",
+      "arabicTitle": "فك رموز الأشكال: الطريق والجماعة واللحيان",
+      "frenchTitle": "Déchiffrement des idéogrammes : Voie, Assemblée & Mâchoire",
+      "translation": "### Déchiffrement Idéographique : Les 3 premières figures\n\nEn reprenant l'ordre méthodique de Mohammed ibn Omar el-Tounisy (*Voyage au Darfour*, Le Caire / Paris 1845), les dénominations concordent avec les formes visuelles :\n\n• **Figure 1 — Al-Ṭarīq [fig:13] (La Voie / *Via*) :**\n  - *Dessin* : quatre points uniques alignés verticalement `• • • •`.\n  - *Idéogramme* : symbolise la piste rectiligne tracée dans le désert.\n  - *Sens divinatoire* : voyage couronné de succès, retour rapide des absents ; toutefois, pour un mourant alité, il figure l'ultime voyage vers l'au-delà : la mort.\n\n• **Figure 2 — Al-Jamā‘a [fig:15] (L'Assemblée / *Populus*) :**\n  - *Dessin* : huit points complets disposés sur deux colonnes `•• •• •• ••`.\n  - *Idéogramme* : la foule massée, la réunion de village ou l'armée.\n  - *Sens divinatoire* : réconciliation d'amis, accord public, mais aussi convoi funéraire pour le malade.\n\n• **Figure 3 — Al-Iḥyān [fig:2] (La Mâchoire / *Laetitia*) :**\n  - *Dessin* : un point en tête et trois doubles en dessous `• •• •• ••`.\n  - *Idéogramme* : l'arc d'un maxillaire grand ouvert orné de ses dents.\n  - *Sens divinatoire* : la bouche ouverte dans un grand éclat de rire, d'où la joie, la fête et l'éloquence."
+    },
+    {
+      "pdfPage": 10,
+      "printedPage": "123",
+      "arabicTitle": "الرموز المصورة: الانكيس والاجتماع والعقلة والأعتاب",
+      "frenchTitle": "Idéogrammes suite : Tristesse, Rencontre, Prison & Seuils",
+      "translation": "### Déchiffrement Idéographique : Du Renversé aux Seuils\n\n• **Figure 4 — Al-Ankīs [fig:8] (*Tristitia*, le Renversé) :**\n  - *Dessin* : l'exact inverse vertical d'Al-Iḥyān (`•• •• •• •`).\n  - *Idéogramme* : la bouche renversée vers le bas qui pleure, la tristesse abattue. Pour la femme enceinte, ce dessin évoque la tête de l'enfant descendant vers la délivrance.\n\n• **Figure 5 — Al-Ijtimā‘ [fig:11] (*Conjunctio*, la Rencontre) :**\n  - *Dessin* : deux doubles encadrant deux simples (`•• • • ••`).\n  - *Idéogramme* : deux cônes opposés par leur sommet (deux \"V\" se touchant). Annonce la convergence de deux destins, l'accord ou l'alliance.\n\n• **Figure 6 — Al-‘Aqla [fig:10] (*Carcer*, le Cercle / La Prison) :**\n  - *Dessin* : un simple en haut et en bas enserrant deux doubles (`• •• •• •`).\n  - *Idéogramme* : si l'on relie les points, ils dessinent un cercle fermé, l'entrave (*‘uqla*), le carcan ou la prison. Pour la femme, annonce la conception (fœtus retenu dans la matrice).\n\n• **Figures 7 & 8 — Les Seuils :**\n  - **‘Utba Dākhila** (Rāyat al-Faraḥ) [fig:3] : dessin en V ouvert vers le haut, symbolisant le seuil par où l'on pénètre dans la maison (affluence de richesses, tête de dragon).\n  - **‘Utba Khārija** [fig:6] : dessin en V renversé vers le bas, symbolisant la porte de sortie (départ, rupture, queue de dragon)."
+    },
+    {
+      "pdfPage": 11,
+      "printedPage": "124",
+      "arabicTitle": "الرموز المصورة: البياض والحمرة والذكورة والأنوثة",
+      "frenchTitle": "Idéogrammes suite : Blanc, Rouge, Genres & Victoires",
+      "translation": "### Déchiffrement Idéographique : Couleurs, Sexualité & Victoires\n\n• **Figures 11 & 12 — Le Blanc et le Rouge :**\n  - **Al-Bayāḍ** [fig:4] (*Albus*, le Blanc) : symbole de pureté, de lait, d'argent ; pour le moribond, il devient le linceul immaculé.\n  - **Al-Ḥumra** [fig:7] (*Rubeus*, le Rouge) : sang versé, ardeur guerrière, accouchement ou réception d'habits pourpres honorifiques.\n\n• **Figures 13 & 14 — Schématisme Sexuel :**\n  - **Al-Jawdala** [fig:1] (*Puer*, le Jeune Homme) : triangle surmonté d'un trait dressé représentant l'organe masculin en érection ; figure de vigueur, de solidité (*gandele*).\n  - **Naqī al-Khad** [fig:5] (*Puella*, la Jeune Fille) : le triangle pubien inversé de la femme impubère (« joue sans poils ») ; annonce de frais de dot ou d'inquiétudes conjugales.\n\n• **Figures 15 & 16 — Les Deux Victoires :**\n  - **Naṣra Dākhila** [fig:12] (*Fortuna Major*) : victoire pleine, retour du bétail à cornes dans l'enclos, triomphe souverain.\n  - **Naṣra Khārija** [fig:9] (*Fortuna Minor*) : succès précaire, victoire à l'extérieur ou butin partiel."
+    },
+    {
+      "pdfPage": 12,
+      "printedPage": "125",
+      "arabicTitle": "الجدول ٢: أشكال السيكيدي عند فلكور ١٦٥٨",
+      "frenchTitle": "Tableau 2 : Les 16 figures du Sikidy d'après Flacourt (1658)",
+      "translation": "### Tableau 2 : Les seize figures du Sikidy chez Flacourt (1658)\n\nÉtienne de Flacourt, gouverneur de Fort-Dauphin au XVIIe siècle, a consigné dans son *Histoire de la Grande-Isle de Madagascar* les correspondances directes entre les figures malgaches et la géomancie latine européenne :\n\n| Figure | Nom Malgache (Flacourt) | Équivalent Latin | Figure Arabe correspondante |\n| :---: | :--- | :--- | :--- |\n| [fig:16] | **Alohotsi** | *Acquisitio* | Qabḍ Dākhil |\n| [fig:14] | **Adalou** | *Amissio* | Qabḍ Khārij |\n| [fig:2] | **Alihiza** | *Laetitia* | Al-Iḥyān |\n| [fig:8] | **Alinchissa** | *Tristitia* | Al-Ankīs |\n| [fig:3] | **Alacalossi** | *Caput Draconis* | ‘Utba Dākhila (Rāyat al-Faraḥ) |\n| [fig:6] | **Cariza** | *Cauda Draconis* | ‘Utba Khārija |\n| [fig:4] | **Alohomori** | *Albus* (Le Blanc) | Al-Bayāḍ |\n| [fig:7] | **Alibiavou** | *Rubeus* (Le Rouge) | Al-Ḥumra |\n| [fig:1] | **Alacarabo** | *Puer* (Jeune Homme) | Al-Jawdala |\n| [fig:5] | **Alicozaza** | *Puella* (Jeune Fille) | Naqī al-Khad |\n| [fig:9] | **Adabara** | *Fortuna Minor* | Naṣra Khārija |\n| [fig:12] | **Alaazadi** | *Fortuna Major* | Naṣra Dākhila |\n| [fig:15] | **Assomboulo** | *Populus* (L'Assemblée) | Al-Jamā‘a |\n| [fig:13] | **Tareche** | *Via* (La Voie) | Al-Ṭarīq |\n| [fig:11] | **Allisima** | *Conjunctio* | Al-Ijtimā‘ |\n| [fig:10] | **Alocola** | *Carcer* (La Prison) | Al-‘Aqla |\n\n*Note d'Hébert :* Flacourt avait inversé les étiquettes latines pour Puer et Puella, mais les noms malgaches prouvent une fidélité phonétique absolue à la tradition arabo-swahilie depuis plus de trois siècles."
+    },
+    {
+      "pdfPage": 13,
+      "printedPage": "126",
+      "arabicTitle": "القسم الثاني: البيوت الستة عشر وخصائصها",
+      "frenchTitle": "Section II : Les 16 Maisons et leurs attributs",
+      "translation": "### Section II : Les seize maisons géomantiques\n\nEn astrologie, les 12 maisons divisent le ciel selon le plan de l'horizon et le méridien. Pour faire correspondre chaque maison à l'une des 16 figures du sable, les géomanciens arabes ont dû **inventer quatre nouvelles maisons** (M13 à M16).\n\n• **Les 12 premières maisons** conservent scrupuleusement la matrice astrologique classique :\n  - **M1 (Ascendant / Vie) :** le consultant (*al-ṭālib*, *nafoussi* en comorien, *tale* à Madagascar).\n  - **M2 (Biens & Fortune) :** argent, bœufs (*mâli*, *maly*).\n  - **M3 (Frères & Entourage) :** collatéraux, voisins (*oulouhou*, *fahatelo*).\n  - **M4 (Origines & Foyer) :** parents, terre ancestrale, ville (*bilady*, *vohitra*).\n  - **M5 (Descendance) :** enfants, amours (*lohana*, *fianahana*).\n  - **M6 (Servitudes) :** maladies, esclaves, bétail domestique (*abily*).\n  - **M7 (Conjoint) :** mariage, adversaire de face (*alisay*, *vehivavy*).\n  - **M8 (Mort & Éloignement) :** trépas, brigands, pays lointain (*fahavalo*).\n  - **M9 (Voyages) :** grand chemin, spiritualité (*safari*, *lala*).\n  - **M10 (Honneurs) :** pouvoir, autorité, roi (*oufaoume*, *sorota*).\n  - **M11 (Espérance) :** amis, protections, vivres (*wandzani*, *haza*).\n  - **M12 (Épreuves) :** ennemis cachés, sortilèges, djinns (*koumenambili*)."
+    },
+    {
+      "pdfPage": 14,
+      "printedPage": "127",
+      "arabicTitle": "الجدول ٣: هيئة الفلك التنجيمية عند السكون",
+      "frenchTitle": "Tableau 3 : Horoscope astrologique au repos",
+      "translation": "### Tableau 3 : Horoscope astrologique au repos\n\nLa répartition des 12 maisons originelles s'articule sur les axes cardinaux du ciel :\n\n• **Axe Horizontal (Ligne d'Horizon) :**\n  - **Orient (Ascendant - Maison I) :** Lever des astres, tempérament du consultant, force vitale (signe du Bélier au repos).\n  - **Occident (Descendant - Maison VII) :** Coucher des astres, mariage, alliances, rival direct (signe de la Balance).\n\n• **Axe Vertical (Ligne Méridienne) :**\n  - **Fond du Ciel (Imum Coeli - Maison IV) :** Minuit solaire, racines familiales, terre, sépulture (signe du Cancer).\n  - **Milieu du Ciel (Medium Coeli - Maison X) :** Midi solaire, zénith, accomplissement social, puissance (signe du Capricorne).\n\nCette géométrie fondamentale explique pourquoi les maisons 1, 4, 7 et 10 sont désignées en arabe sous le nom de **Pieux** (*Al-Awtād*)."
+    },
+    {
+      "pdfPage": 15,
+      "printedPage": "128",
+      "arabicTitle": "من ١٢ إلى ١٦ بيتاً: ابتكار البيوت الأربعة الأخيرة",
+      "frenchTitle": "De 12 à 16 maisons : l'innovation des maîtres arabes",
+      "translation": "### L'Invention des Quatre Dernières Maisons\n\nLe passage de 12 à 16 maisons constitue l'apport structurel majeur des géomanciens arabes médiévaux :\n\n• **Pourquoi 16 maisons ?**\n  Dans le tracé géomantique, les 4 Mères engendrent 4 Filles, qui engendrent 4 Neveux (soit 12 figures). Mais le processus de réduction binaire continue mathématiquement : les 4 Neveux donnent 2 Témoins (M13 et M14), qui donnent le Juge (M15), complété par la sentence suprême (M16).\n\n• **La nature singulière de M13 à M16 :**\n  Ces quatre maisons ne correspondent à aucun fuseau céleste ni à aucune constellation zodiacale : elles constituent un véritable **Tribunal d'arbitrage** :\n  - **Maison XIII :** Le Témoin de droite (le passé, le demandeur, la maison intime).\n  - **Maison XIV :** Le Témoin de gauche (l'avenir, la personne questionnée, l'autorité magique).\n  - **Maison XV :** Le Juge (*Al-Qāḍī* / *Al-Ḥākim* / *Haky* / Dieu), synthèse obligatoire des deux témoins.\n  - **Maison XVI :** L'Issue finale (*Al-‘Āqiba* / *Mouhisso*), résultat ultime de l'affaire."
+    },
+    {
+      "pdfPage": 16,
+      "printedPage": "129",
+      "arabicTitle": "الجدول ٤: مقارنة دلالات البيوت بين التنجيم والقمر ومدغشقر",
+      "frenchTitle": "Tableau 4 : Significations comparées des Maisons",
+      "translation": "### Tableau 4 : Comparaison des Maisons (Astrologie, Comores & Madagascar)\n\n| N° | Astrologie | Grande Comore | Mohéli | Anjouan | Madagascar (Bara) |\n| :---: | :--- | :--- | :--- | :--- | :--- |\n| **I** | Vie, tempérament | Nafoussi (demandeur) | Nafoussi | Nafoussi | Tale (demandeur) |\n| **II** | Biens, fortune | Mâli (richesses) | Mâli | Mâli | Maly (bœufs, biens) |\n| **III** | Frères, proches | Oulouhou (parents) | Wa djemaza | Wa djemaza | Fahatelo (conseillers) |\n| **IV** | Foyer, parents | Moudji (ville) | Mouji | Mouji | Bilady (terre) |\n| **V** | Amours, enfants | Lohana (enfants) | Wana wa titi | Wana | Fianaha (enfants) |\n| **VI** | Servitude, santé | Wa-ndro-wa-oume | Wa-ndrou ame | M'trou baba | Abily (chiens, bêtes) |\n| **VII** | Conjoint, contrat | Wa-ndro-wa-she | Wa-ndrou wa she | M'trou mama | Alisay (femmes) |\n| **VIII** | Mort, héritage | 'Aïbou (inconnus) | Mazamôni (cimetière) | Mijindze | Fahavalo (brigands) |\n| **IX** | Voyages, foi | Safari (voyage) | Safari | Safari | Safari / Lala (chemin) |\n| **X** | Honneurs, métier | Oufaoume (chef) | Oufaoume | Yezi (royauté) | Sorota (père/chef) |\n| **XI** | Amis, bienfaiteurs | Wandzani (amitié) | Toama (espérance) | Wandzani | Haza (nourriture) |\n| **XII** | Ennemis secrets | Koumenambili (12e) | Rhasoume | Mousindre | Fahasivy (esprits) |\n| **XIII** | *Maison intime* | Ndaho (demeure) | Dahoni | Lagoni | Sely (mère/peuple) |\n| **XIV** | *Devin / Sage* | Moalimou (savant) | Moalimou | Moanachona | Ombiasa (magicien) |\n| **XV** | *Juge / Arbitre* | Kadi oukouma (Cadi) | Bangoueni (place) | Koumenantsanou | Haky / Zanahary (Dieu) |\n| **XVI** | *Issue finale* | Mouhisso (la Fin) | Mouhisso | Mouhisso | Akiba (terme/demeure) |"
+    },
+    {
+      "pdfPage": 17,
+      "printedPage": "130",
+      "arabicTitle": "الجدول ٤ مكرر: البيوت الأربعة الأخيرة كهيئة محكمة",
+      "frenchTitle": "Tableau 4bis : Les 4 dernières maisons comme Tribunal",
+      "translation": "### Le Tribunal des Quatre Dernières Maisons\n\nDans la pensée juridique musulmane qui a façonné la géomancie classique :\n• **Les Maisons 13 et 14 représentent les deux dépositions testimoniales** requises en droit islamique pour établir la preuve juridique.\n• **La Maison 15 incarne le Cadi (le Juge)** qui confronte les témoignages et tranche le litige.\n• **La Maison 16 représente la commune renommée** ou l'exécution de la sentence dans le corps social.\n\nÀ Madagascar, cette théologie s'est fondue dans le culte des ancêtres et de Dieu :\n• La Maison 15 se nomme **Haky** (de l'arabe *Al-Ḥaqq*, la Vérité divine, l'un des 99 noms de Dieu). Chez les Merina, elle est appelée **Andriamanitra** ou **Zanahary** (le Dieu créateur).\n• La Maison 16, **Akiba** (de l'arabe *al-‘āqiba*, la fin), boucle la consultation."
+    },
+    {
+      "pdfPage": 18,
+      "printedPage": "131",
+      "arabicTitle": "الجدول ٥: بيوت الرمل في السودان (فيلى دابو سيسوكو)",
+      "frenchTitle": "Tableau 5 : Les maisons au Soudan (Fily Dabo Sissoko)",
+      "translation": "### Tableau 5 : Signification des maisons au Soudan\n\nD'après les écrits de l'homme politique et écrivain malien **Fily Dabo Sissoko** (1936), les maisons ont reçu des dénominations mandingues et bambara adaptées aux réalités du terroir :\n\n| N° | Nom Soudanais | Signification traditionnelle |\n| :---: | :--- | :--- |\n| **1** | *Ni-souô* | Case de la vie, souffle vital |\n| **2** | *Ardjigué* | Chance, richesses, troupeaux |\n| **3** | *Bà-souô* | Case de la mère, fratrie, proches |\n| **4** | *Fà-souô* | Case du père, racines, concessions |\n| **5** | *Din-souô* | Case des enfants, amour, plaisirs |\n| **6** | *Dimina* | Maladie, souffrance, corvées |\n| **7** | *Foutou-souë* | Case du mariage, alliance conjugale |\n| **8** | *Alkabouro* | Tombe, mort (*al-qabr*), cimetière |\n| **9** | *Silo* | Sentier, piste, voyage lointain |\n| **10** | *Mausaya* | Royauté (*mansaya*), autorité du chef |\n| **11** | *Djiguiya* | Espérance, gîte, secours, amitié |\n| **12** | *Diâko* | Ennemi, pièges, malédiction |\n| **13** | *Si-boungo* | Case à coucher, intimité domestique |\n| **14** | *Mafoulo dioncounda* | Fortune et cour des captifs |\n| **15** | *Boulounda* | Le vestibule public, lieu du jugement |\n| **16** | *Koulabango* | La conclusion définitive, l'issue finale |"
+    },
+    {
+      "pdfPage": 19,
+      "printedPage": "132",
+      "arabicTitle": "تقسيم البيوت: الأوتاد وما يليها والزوائل",
+      "frenchTitle": "Classification ternaire des maisons (Awtād, Mā'il, Zā'il)",
+      "translation": "### Classification Ternaire des Maisons & Génération des Filles\n\nLa géomancie classique hérite de la tradition hellénistique et arabe le classement des douze maisons en trois tétrades :\n\n• **1er Groupe — Les Pieux (*Al-Awtād*, Angulaires) : M1, M4, M7, M10**\n  Ce sont les quatre cardinaux du thème. Si des figures bénéfiques s'y installent, leur autorité est absolue et triomphante.\n• **2e Groupe — Ce qui touche aux pieux (*Mā'il al-Awtād*, Succédantes) : M2, M5, M8, M11**\n  Leur influence est moyenne, différée ou conditionnelle.\n• **3e Groupe — La chute des pieux (*Zā'il al-Awtād*, Cadentes) : M3, M6, M9, M12**\n  Maisons mobiles et fuyantes ; les projets s'y dénouent vite ou s'y dissolvent.\n\n### Tableau 6 : Génération des 4 Filles à partir des 4 Mères\nLe devin trace les 4 Mères (M1, M2, M3, M4) de droite à gauche. Puis il lit transversalement leurs échelons horizontaux :\n• Les 4 Têtes (rangée 1) forment la **Fille M5** ;\n• Les 4 Cous (rangée 2) forment la **Fille M6** ;\n• Les 4 Ventres (rangée 3) forment la **Fille M7** ;\n• Les 4 Pieds (rangée 4) forment la **Fille M8**."
+    },
+    {
+      "pdfPage": 20,
+      "printedPage": "133",
+      "arabicTitle": "الجدول ٧: شجرة التوليد وحتمية زوجية القاضي",
+      "frenchTitle": "Tableau 7 : Arbre généalogique & parité du Juge",
+      "translation": "### Tableau 7 : Règles mathématiques de copulation (Addition modulo 2)\n\nPour obtenir les rangées inférieures du thème géomantique :\n• `Pair + Pair = Pair` (2 + 2 = 2 points `••`)\n• `Impair + Impair = Pair` (1 + 1 = 2 points `••`)\n• `Pair + Impair = Impair` (2 + 1 = 1 point `•`)\n\n**Génération des Neveux et Témoins :**\n• `M1 + M2 = M9` (Premier Neveu)\n• `M3 + M4 = M10` (Deuxième Neveu)\n• `M5 + M6 = M11` (Troisième Neveu)\n• `M7 + M8 = M12` (Quatrième Neveu)\n• `M9 + M10 = M13` (Témoin de droite)\n• `M11 + M12 = M14` (Témoin de gauche)\n• `M13 + M14 = M15` (Le Juge suprême)\n• `M15 + M1 = M16` (L'Issue de la consultation)\n\n### Le Théorème Mathématique du Juge (M15)\nParce que la somme des points de chaque paire dépend de la parité globale des 4 Mères et des 4 Filles, **la figure obtenue pour le Juge (M15) possède OBLIGATOIREMENT un nombre total de points pair** (soit 4, 6 ou 8 points).\nUne figure impaire en M15 prouve indubitablement une faute de calcul arithmétique !"
+    },
+    {
+      "pdfPage": 21,
+      "printedPage": "134",
+      "arabicTitle": "الرسم التوليدي والترتيب الملغاشي المتعرج",
+      "frenchTitle": "Schéma généalogique en arbre & lecture brisée malgache",
+      "translation": "### Schéma généalogique en arbre & lecture brisée malgache\n\nDans la tradition classique arabe, le thème géomantique se déploie en arbre généalogique pyramidal (8 Mères et Filles, 4 Neveux, 2 Témoins, 1 Juge, 1 Issue). \n\nÀ Madagascar en revanche, la disposition spatiale s'est modifiée :\n• Les 8 dernières maisons sont alignées parallèlement aux 8 premières en une double rangée.\n• La lecture s'opère en boustrophédon (de droite à gauche puis de gauche à droite).\n• Cette torsion crée des couples de contiguïté latente remarquables :\n  - Maisons 9-10 : Amulettes et Magicien ;\n  - Maisons 11-12 : Nourriture et Dieu (*Andriamanitra*) ;\n  - Maisons 13-14 : Père et Mère (ou Ancêtres et Peuple des vivants) ;\n  - Maisons 15-16 : Chemin et Maison."
+    },
+    {
+      "pdfPage": 22,
+      "printedPage": "135",
+      "arabicTitle": "القرابات الخفية والامتداد إلى ٣٢ بيتاً",
+      "frenchTitle": "Affinités des maisons & extension malgache à 32 maisons",
+      "translation": "### Affinités des maisons & extension malgache à 32 maisons\n\nLe chiffre de 16 maisons n'est pas un plafond absolu pour les devins malgaches (*mpisikidy*). Lorsque la consultation est complexe ou incertaine, le devin poursuit les dérivations transversales et diagonales :\n\n• **Maisons 17 à 20 :**\n  - M17 : La pintade mâle qui se repose (*akanga lahy miarapila*) ;\n  - M18 : Le chien mâle (*amboa lahy*) ;\n  - M19 : Vanneries de dot (*sobiky ny fanambadiana*) ;\n  - M20 : Les mauvais parents (*ray aman-dreny ratsy*).\n\n• **Maisons 21 à 24 :**\n  - M21 : Enfants à naître ;\n  - M22 : Femme ayant ses menstrues ;\n  - M23 : Autre femme rivale ;\n  - M24 : La hache (*famaky*).\n\nEn combinant les diagonales, les géomanciens malgaches peuvent déployer jusqu'à 32 maisons secondaires pour cerner les détails intimes du destin."
+    },
+    {
+      "pdfPage": 23,
+      "printedPage": "136",
+      "arabicTitle": "الجدول ٩: دلالات البيوت في القبائل الملغاشية",
+      "frenchTitle": "Tableau 9 : Ordre et sens des maisons à Madagascar",
+      "translation": "### Tableau 9 : Ordre et sens des maisons à Madagascar\n\n### Tableau 9 : Les Maisons à Madagascar (Bara, Sakalava, Imerina)\n\n| Maison | Pays Bara | Sakalava (Ambongo) | Hauts Plateaux (Merina) | Attribut Latin (Flacourt) |\n| :---: | :--- | :--- | :--- | :--- |\n| **1** | Tale (demandeur) | Tale (chef) | Tale (demandeur) | *Rubeus* [fig:7] |\n| **2** | Maly (bœufs, biens) | Maly (biens) | Harena (richesses) | *Fortuna Major* [fig:12] |\n| **3** | Fahatelo (frères/tiers) | Fahatelo (conseiller) | Fahatelo (conseiller) | *Conjunctio* [fig:11] |\n| **4** | Bilady (terre) | Bilady (terre) | Vohitra (colline/village) | *Via* [fig:13] |\n| **5** | Fianaha (enfants) | Fianaha (enfants) | Zatovo (jeunes gens) | *Fortuna Minor* [fig:9] |\n| **6** | Abily (animaux/chiens) | Abily (mauvais sort) | Marina (maladie/vérité) | *Populus* [fig:15] |\n| **7** | Alisay (femmes) | Alisay (épouse) | Vehivavy (femmes) | *Puella* [fig:5] |\n| **8** | Fahavalo (brigands) | Fahavalo (ennemis) | Fahavalo (rebelles) | *Puer* [fig:1] |\n| **9** | Safari (chemin) | Fahavisy (amulettes) | Fahavisy (remèdes) | *Caput Draconis* [fig:3] |\n| **10** | Sorota (père/chef) | Moasy (guérisseur) | Mpisikidy (devin) | *Tristitia* [fig:8] |\n| **11** | Haza (nourriture) | Haja (nourriture) | Hanina (vivres) | *Carcer* [fig:10] |\n| **12** | Fahasivy (esprits) | Haky (Dieu) | Andriamanitra (Dieu) | *Laetitia* [fig:2] |\n| **13** | Sely (mère) | Sorotany (ancêtres) | Razana (ancêtres) | *Acquisitio* [fig:16] |\n| **14** | Ombiasa (magicien) | Sély (foule) | Ontany (peuple vivant) | *Cauda Draconis* [fig:6] |\n| **15** | Haky (Dieu/justice) | Lala (chemin) | Lalambe (grande route) | *Amissio* [fig:14] |\n| **16** | Akiba (maison/fin) | Akiba (demeure) | Trano (maison) | *Albus* [fig:4] |"
+    },
+    {
+      "pdfPage": 24,
+      "printedPage": "137",
+      "arabicTitle": "التخوت الثلاثة المتعاقبة وأصل الكلمات الملغاشية",
+      "frenchTitle": "Les 3 thèmes soudanais & étymologie arabe à Madagascar",
+      "translation": "### Les 3 thèmes soudanais & étymologie arabe à Madagascar\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 137 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 25,
+      "printedPage": "138",
+      "arabicTitle": "أصل الكلمات والتحريم الطقسي لأسماء البيوت",
+      "frenchTitle": "Tabous linguistiques : Fahatelo, Fahavalo, Koumenambili",
+      "translation": "### Tabous linguistiques : Fahatelo, Fahavalo, Koumenambili\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 138 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 26,
+      "printedPage": "139",
+      "arabicTitle": "الجدول ٩ مكرر: الفروق الدلالية بين القمر ومدغشقر",
+      "frenchTitle": "Tableau 9bis : Divergences sémantiques Comores / Madagascar",
+      "translation": "### Tableau 9bis : Divergences sémantiques Comores / Madagascar\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 139 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 27,
+      "printedPage": "140",
+      "arabicTitle": "القسم الثالث: الترتيبات النموذجية — البروج في القمر",
+      "frenchTitle": "Section III : Classements-types — Le zodiaque aux Comores",
+      "translation": "### Section III : Classements-types — Le zodiaque aux Comores\n\n### Le Système Zodiacal Comorien\nL'astronome Paul Couderc a souligné que les symboles astrologiques classiques n'avaient souvent qu'un lointain rapport avec les étoiles. Mais aux Comores, la géomancie primitive a accompli une prouesse historique :\n• Les 12 premières figures géomantiques y sont énumérées rigoureusement dans l'ordre des douze constellations du Zodiaque, commençant par *Alahamali* (le Bélier).\n• Mieux encore : chaque figure reproduit schématiquement la constellation réelle observable à l'œil nu dans le ciel nocturne de l'océan Indien !"
+    },
+    {
+      "pdfPage": 28,
+      "printedPage": "141",
+      "arabicTitle": "تطابق أشكال الرمل مع كواكب السماء الحقيقية",
+      "frenchTitle": "Concordance exacte des figures avec les constellations réelles",
+      "translation": "### Concordance exacte des figures avec les constellations réelles\n\n### Concordance des Constellations dans le Ciel\nLes douze constellations zodiacales citées par le poète antique Ausone trouvent leur projection directe dans le sable comorien :\n\n• **1. Bélier (*Al-Ḥaml*) :** tête triangulaire campée sur ses cornes et membres.\n• **2. Taureau (*Al-Thawr*) :** triangle caractéristique dont le sommet est l'étoile Aldébaran.\n• **3. Gémeaux (*Al-Jawzā'*) :** quadrilatère des étoiles principales Castor et Pollux avec leurs étoiles médianes.\n• **4. Cancer (*Al-Saraṭān*) :** constellation formée de 4 étoiles presque alignées, traduites par les 4 points verticaux d'Al-Ṭarīq [fig:13].\n• **5. Lion (*Al-Asad*) :** trapèze d'étoiles dominé par Régulus avec la queue recourbée."
+    },
+    {
+      "pdfPage": 29,
+      "printedPage": "142",
+      "arabicTitle": "الجدول ١٠: التوافق الفلكي للأشكال (الزناتي وكاسلان)",
+      "frenchTitle": "Tableau 10 : Correspondances astrologiques des figures",
+      "translation": "### Tableau 10 : Correspondances astrologiques des figures\n\n### Tableau 10 : Correspondances astrologiques selon Es-Zenati\n\n| N° | Constellation | Figure | Nom Comorien | Nom Arabe | Trône Es-Zenati |\n| :---: | :--- | :---: | :--- | :--- | :--- |\n| **1** | Bélier | [fig:7] | Al-Ahamali | Ḥaml | Scorpion / Bélier |\n| **2** | Taureau | [fig:12] | Athaourou | Thawr | Lion |\n| **3** | Gémeaux | [fig:11] | Al-Djaouze | Jawzā' | Capricorne / Verseau |\n| **4** | Cancer | [fig:13] | As-Saroutouani | Saraṭān | Écrevisse |\n| **5** | Lion | [fig:9] | Al-Hasadi | Asad | Taureau / Balance |\n| **6** | Vierge (Épi) | [fig:15] | As-Soumboula | Sunbula | Vierge / Gémeaux |\n| **7** | Balance | [fig:1] | Mizane | Mīzān | Gémeaux / Vierge |\n| **8** | Scorpion | [fig:5] | Al-Akrabou | ‘Aqrab | Taureau / Balance |\n| **9** | Sagittaire | [fig:16] | Al-Akaoussi | Qaws | Lion |\n| **10** | Capricorne | [fig:8] | Al-Djedi | Jady | Scorpion / Bélier |\n| **11** | Verseau | [fig:10] | Adaiaoui | Dalw | Verseau |\n| **12** | Poissons | [fig:2] | Al-Ouhouti | Ḥūt | Sagittaire / Poissons |"
+    },
+    {
+      "pdfPage": 30,
+      "printedPage": "143",
+      "arabicTitle": "السنبلة والميزان والعقرب وحوت السماء",
+      "frenchTitle": "L'Épi, la Balance, le Scorpion et les Poissons célestes",
+      "translation": "### L'Épi, la Balance, le Scorpion et les Poissons célestes\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 143 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 31,
+      "printedPage": "144",
+      "arabicTitle": "أشكال الأرض الأربعة وكوكبة التنين خارج البروج",
+      "frenchTitle": "Les 4 figures de la Terre & la constellation du Dragon",
+      "translation": "### Les 4 figures de la Terre & la constellation du Dragon\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 144 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 32,
+      "printedPage": "145",
+      "arabicTitle": "تلاشي الأسماء الفلكية والتقويم القمري الملغاشي",
+      "frenchTitle": "Glissements linguistiques & calendrier lunaire malgache",
+      "translation": "### Glissements linguistiques & calendrier lunaire malgache\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 145 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 33,
+      "printedPage": "146",
+      "arabicTitle": "الجدول ١١: مقارنة أسماء الأشكال في جزر القمر ومدغشقر",
+      "frenchTitle": "Tableau 11 : Dénominations comparées Comores et Madagascar",
+      "translation": "### Tableau 11 : Dénominations comparées Comores et Madagascar\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 146 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 34,
+      "printedPage": "147",
+      "arabicTitle": "التحليل الصوتي للأسماء واستقلال المسار الملغاشي",
+      "frenchTitle": "Analyse phonétique des noms & diffusion swahilie directe",
+      "translation": "### Analyse phonétique des noms & diffusion swahilie directe\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 147 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 35,
+      "printedPage": "148",
+      "arabicTitle": "الترتيب حسب الزوجي والفردي: الأشراف والعبيد",
+      "frenchTitle": "Classement pair-impair : Nobles (Andriana) et Esclaves",
+      "translation": "### Classement pair-impair : Nobles (Andriana) et Esclaves\n\n### Le Classement Pair-Impair à Madagascar : Nobles et Esclaves\n\nLes Malgaches ont opéré une classification sociale et binaire très stricte des figures :\n• **Les 8 figures à total de points pair sont les Nobles (*Ny Andriana*) :**\n  - Al-Ṭarīq [fig:13] (4 points), Al-Jamā‘a [fig:15] (8 points), Al-Ijtimā‘ [fig:11] (6 points), Al-‘Aqla [fig:10] (6 points), Qabḍ Dākhil [fig:16] (6 points), Qabḍ Khārij [fig:14] (6 points), Naṣra Dākhila [fig:12] (6 points), Naṣra Khārija [fig:9] (6 points).\n• **Les 8 figures à total de points impair sont les Esclaves (*Ny Andevo*) :**\n  - Al-Iḥyān [fig:2], Al-Ankīs [fig:8], ‘Utba Dākhila [fig:3], ‘Utba Khārija [fig:6], Al-Bayāḍ [fig:4], Al-Ḥumra [fig:7], Al-Jawdala [fig:1], Naqī al-Khad [fig:5] (toutes à 5 ou 7 points).\n\n**Règle théologique absolue :**\nUne figure esclave ne doit JAMAIS apparaître dans la Maison XV (la maison de Dieu / *Haky* / *Andriamanitra*), ce que confirme le théorème mathématique de la parité nécessaire de M15 !"
+    },
+    {
+      "pdfPage": 36,
+      "printedPage": "149",
+      "arabicTitle": "رمل السارة (السلام والقوة) والسودان (الإنس والجن)",
+      "frenchTitle": "Système Sara (paix/force) & Soudan (humains/djinns)",
+      "translation": "### Système Sara (paix/force) & Soudan (humains/djinns)\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 149 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 37,
+      "printedPage": "150",
+      "arabicTitle": "الجدول ١٢: نظام البيضان الرملي في موريتانيا",
+      "frenchTitle": "Tableau 12 : Système maure (individus et bêtes de selle)",
+      "translation": "### Tableau 12 : Système maure (individus et bêtes de selle)\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 150 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 38,
+      "printedPage": "151",
+      "arabicTitle": "الترتيب حسب الذكورة والأنوثة في دائرة إيفا",
+      "frenchTitle": "Classement mâle-femelle dans le cercle d'Ifa et du Fa",
+      "translation": "### Classement mâle-femelle dans le cercle d'Ifa et du Fa\n\n### C. Le Système de l'Ifa et du Fa (Dahomey et Nigeria)\n\nDans l'aire culturelle Yoruba (Nigeria) et Fon (Dahomey), la géomancie s'est affranchie des maisons astrologiques pour s'incorporer au panthéon des divinités (*Vodoun* / *Orisha*) :\n• Les figures sont toujours doubles : un tirage juxtapose deux signes (ex. *Gbe-Meyi*, *Oyeku-Meji*), ce qui donne 16 × 16 = **256 combinaisons** (*Odu*).\n• Chaque signe est classé en paires mâle et femelle, associé à des mythes, des liturgies et des sacrifices propitiatoires consignés dans les volumineuses recherches de Bernard Maupoil (*La géomancie à l'ancienne Côte des Esclaves*)."
+    },
+    {
+      "pdfPage": 39,
+      "printedPage": "152",
+      "arabicTitle": "الجدول ١٣: الأزواج الستة عشر في إيفا وداهومي",
+      "frenchTitle": "Tableau 13 : Les 16 paires Odou dans le cercle d'Ifa",
+      "translation": "### Tableau 13 : Les 16 paires Odou dans le cercle d'Ifa\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 152 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 40,
+      "printedPage": "153",
+      "arabicTitle": "رمزية المحارم وعزل الشكلين الأخيرين",
+      "frenchTitle": "Sanction rituelle de l'inceste des deux dernières figures",
+      "translation": "### Sanction rituelle de l'inceste des deux dernières figures\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 153 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 41,
+      "printedPage": "154",
+      "arabicTitle": "الترتيب الرياضي العالم: الجمع الثابت نحو القاضي",
+      "frenchTitle": "Le classement mathématique savant : invariance de la somme",
+      "translation": "### Le classement mathématique savant : invariance de la somme\n\n### D. Le Classement Mathématique Savant : L'Addition Constante\n\nDécouvert chez les Sara par Robert Jaulin et retrouvé au Dahomey par Bernard Maupoil, ce système représente le sommet de la géométrie abstraite arabo-africaine :\n• Les 16 figures sont ordonnées par paires telles que **l'addition de leurs points donne invariablement la même figure résultante : la 15e figure (Dieu, l'Arbitre)**.\n• Pour chaque couple de figures (1+2, 3+4, 5+6, etc.), l'addition binaire modulo 2 produit exactement le même invariant sacré.\n• La 16e figure, *Al-Jamā‘a* [fig:15] (8 points), reste hors tableau comme matrice englobante de l'univers."
+    },
+    {
+      "pdfPage": 42,
+      "printedPage": "155",
+      "arabicTitle": "الجدول ١٤: الترتيب الرياضي العالم (داهومي السفلى)",
+      "frenchTitle": "Tableau 14 : Classement mathématique savant (Bas-Dahomey)",
+      "translation": "### Tableau 14 : Classement mathématique savant (Bas-Dahomey)\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 155 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 43,
+      "printedPage": "156",
+      "arabicTitle": "الترتيب حسب العناصر الأربعة والجهات الأربع",
+      "frenchTitle": "Classement selon les 4 éléments et les points cardinaux",
+      "translation": "### Classement selon les 4 éléments et les points cardinaux\n\n### E. Les Quatre Éléments et les Quatre Points Cardinaux\n\nDans la physique d'Empédocle et la tradition du Cheikh Mohammed Es-Zenati :\n• Le **Feu** (*Al-Nār*) est associé à l'**Est** (Ardeur, impulsion, vitalité).\n• L'**Air** (*Al-Hawā'*) est associé au **Sud** (Sensibilité, souffle, communication).\n• La **Terre** (*Al-Turāb*) est associée à l'**Ouest** (Stabilité, rigueur, pesanteur).\n• L'**Eau** (*Al-Mā'*) est associée au **Nord** (Secret, nuit, réceptivité).\n\n[natures:Les Quatre Natures fondamentales selon Es-Zenati|Feu=2,16,9,1|Air=7,3,11,6|Eau=4,5,13,10|Terre=12,14,8,15]"
+    },
+    {
+      "pdfPage": 44,
+      "printedPage": "157",
+      "arabicTitle": "أسطورة ورقة جبريل الضائعة والطبائع الأربع",
+      "frenchTitle": "Mythe comorien de l'ange Gabriel & les 4 tempéraments",
+      "translation": "### Mythe comorien de l'ange Gabriel & les 4 tempéraments\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 157 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 45,
+      "printedPage": "158",
+      "arabicTitle": "الجدول ١٥: رمل السودان الموجه حسب الجهات",
+      "frenchTitle": "Tableau 15 : Géomancie soudanaise orientée aux 4 orients",
+      "translation": "### Tableau 15 : Géomancie soudanaise orientée aux 4 orients\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 158 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 46,
+      "printedPage": "159",
+      "arabicTitle": "الجدول ١٦: جهات الأشكال في القبائل الملغاشية",
+      "frenchTitle": "Tableau 16 : Points cardinaux géomantiques à Madagascar",
+      "translation": "### Tableau 16 : Points cardinaux géomantiques à Madagascar\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 159 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 47,
+      "printedPage": "160",
+      "arabicTitle": "ترتيب أنبياء الإسلام: مقارنة الزناتي والبامبارا",
+      "frenchTitle": "Classement des Prophètes : Mohamed Es-Zenati vs Bambara",
+      "translation": "### Classement des Prophètes : Mohamed Es-Zenati vs Bambara\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 160 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 48,
+      "printedPage": "161",
+      "arabicTitle": "القسم الرابع: علاقة الأشكال بأعضاء جسد الإنسان",
+      "frenchTitle": "Section IV : Correspondance anatomique (Hermès Trismégiste)",
+      "translation": "### Section IV : Correspondance anatomique (Hermès Trismégiste)\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 161 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 49,
+      "printedPage": "162",
+      "arabicTitle": "تطبيق الأعضاء الستة عشر في الزناتي وداهومي",
+      "frenchTitle": "Attribution des membres symétriques (droite et gauche)",
+      "translation": "### Attribution des membres symétriques (droite et gauche)\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 162 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 50,
+      "printedPage": "163",
+      "arabicTitle": "الجدول ١٧: جدول تشريح الجسد بالأشكال الستة عشر",
+      "frenchTitle": "Tableau 17 : Table anatomique complète des 16 figures",
+      "translation": "### Tableau 17 : Table anatomique complète des 16 figures\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 163 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 51,
+      "printedPage": "164",
+      "arabicTitle": "القسم الخامس: الأنظمة المبسطة — رمل السارة",
+      "frenchTitle": "Section V : Les systèmes simplifiés — Géomancie Sara",
+      "translation": "### Section V : Les systèmes simplifiés — Géomancie Sara\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 164 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 52,
+      "printedPage": "165",
+      "arabicTitle": "قلادة أغوماغا وأوبيلي ورمل الطوارق المبسط",
+      "frenchTitle": "Chapelets Agûmaga et Opélé (Fa) & géomancie Touareg",
+      "translation": "### Chapelets Agûmaga et Opélé (Fa) & géomancie Touareg\n\n### Systèmes Simplifiés : Agûmaga, Opélé et Géomancie Touareg\n\nPour les besoins de la consultation quotidienne rapide, les devins emploient des instruments abrégés :\n• **L'Agûmaga (Dahomey) :** cordelette munie de 8 demi-noyaux de mangues sauvages ; lancée à terre, le côté convexe donne 2 points, le côté concave donne 1 point. Deux jets suffisent pour lire l'oracle.\n• **L'Opélé (Nigeria Yoruba) :** chaîne articulée de 8 lamelles de bois ou de cuivre jetée d'un seul geste.\n• **La géomancie touareg (Sahara) :** Maurice Lelubre a montré que les Touareg ne tracent que sur deux rangées, obtenant 4 figures fondamentales transcrites sous forme de lettres de leur alphabet *tifinagh*."
+    },
+    {
+      "pdfPage": 53,
+      "printedPage": "166",
+      "arabicTitle": "حروف التيفيناغ الأربعة ورمل مارادي في النيجر",
+      "frenchTitle": "Les 4 signes tifinagh des Touareg & le système de Maradi",
+      "translation": "### Les 4 signes tifinagh des Touareg & le système de Maradi\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 166 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 54,
+      "printedPage": "167",
+      "arabicTitle": "السيكيدي جوريا ذو اللوح الطويل في مدغشقر",
+      "frenchTitle": "Le Sikidy joria (petit jeu sur longue planchette)",
+      "translation": "### Le Sikidy joria (petit jeu sur longue planchette)\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 167 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 55,
+      "printedPage": "168",
+      "arabicTitle": "قواعد السيكيدي جوريا وسيكيدي العقرب الثلاثي",
+      "frenchTitle": "Règles du Sikidy joria & Sikidy alakarabo (par 3 graines)",
+      "translation": "### Règles du Sikidy joria & Sikidy alakarabo (par 3 graines)\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 168 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 56,
+      "printedPage": "169",
+      "arabicTitle": "القسم السادس: أصل الرمل بين العرب واليونان",
+      "frenchTitle": "Section VI : Origine arabe ou grecque de la géomancie",
+      "translation": "### Section VI : Origine arabe ou grecque de la géomancie\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 169 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 57,
+      "printedPage": "170",
+      "arabicTitle": "حادثة الإنجيل (الكتابة على الأرض) وحساب فيثاغورس",
+      "frenchTitle": "Jésus traçant des signes sur le sol & arithmétique pythagoricienne",
+      "translation": "### Jésus traçant des signes sur le sol & arithmétique pythagoricienne\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 170 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 58,
+      "printedPage": "171",
+      "arabicTitle": "بطليموس والغنوصية ورواية النبي إدريس",
+      "frenchTitle": "Claude Ptolémée, Gnosticisme & révélation d'Idriss",
+      "translation": "### Claude Ptolémée, Gnosticisme & révélation d'Idriss\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 171 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 59,
+      "printedPage": "172",
+      "arabicTitle": "القسم السابع: التطور البنيوي — فلسفة إمبيدوقليس",
+      "frenchTitle": "Section VII : Évolution structurale — Éléments d'Empédocle",
+      "translation": "### Section VII : Évolution structurale — Éléments d'Empédocle\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 172 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 60,
+      "printedPage": "173",
+      "arabicTitle": "المعادلة الرياضية للعناصر ومقارنة الرمل الصيني",
+      "frenchTitle": "Combinatoire des éléments & géomancie chinoise de Fou-hi",
+      "translation": "### Combinatoire des éléments & géomancie chinoise de Fou-hi\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 173 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 61,
+      "printedPage": "174",
+      "arabicTitle": "الجدول ١٩: خطوط الرمل الصينية الثلاثية والملك ون",
+      "frenchTitle": "Tableau 19 : Les 8 trigrammes chinois & le roi Wen",
+      "translation": "### Tableau 19 : Les 8 trigrammes chinois & le roi Wen\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 174 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 62,
+      "printedPage": "175",
+      "arabicTitle": "ستة وأربعون شكلاً لليي كينغ وتراجع البروج",
+      "frenchTitle": "Les 64 hexagrammes du Yi-King & Tableau 20 (Astérismes)",
+      "translation": "### Les 64 hexagrammes du Yi-King & Tableau 20 (Astérismes)\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 175 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 63,
+      "printedPage": "176",
+      "arabicTitle": "الرمل بين التنجيم والرمز المصور",
+      "frenchTitle": "Section VII B-C : Géomancie, astrologie et idéographie",
+      "translation": "### Section VII B-C : Géomancie, astrologie et idéographie\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 176 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 64,
+      "printedPage": "177",
+      "arabicTitle": "الجدول ٢١: ألفاظ دارفور المنهجية والمفردات الملغاشية",
+      "frenchTitle": "Tableau 21 : Termes du Darfour (El-Tounisy) & Madagascar",
+      "translation": "### Tableau 21 : Termes du Darfour (El-Tounisy) & Madagascar\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 177 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 65,
+      "printedPage": "178",
+      "arabicTitle": "الرمل والرياضيات: الدوران بمقدار ١٨٠ درجة",
+      "frenchTitle": "Section VII D : Rotation de 180°, symétries et oppositions",
+      "translation": "### Section VII D : Rotation de 180°, symétries et oppositions\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 178 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 66,
+      "printedPage": "179",
+      "arabicTitle": "الجدول ٢٢: الترتيب المنهجي بحساب التردد ٢",
+      "frenchTitle": "Tableau 22 : Tableau méthodique transcrit modulo 2",
+      "translation": "### Tableau 22 : Tableau méthodique transcrit modulo 2\n\n### Tableau 22 : Transcription Modulo 2 de la Géomancie\n\nEn posant la convention booléenne moderne :\n• Point impair `•` = `1`\n• Point pair `••` = `0`\n\nChaque figure devient un mot binaire de 4 bits (de 0000 à 1111).\nL'addition géomantique de deux figures correspond rigoureusement à l'opération logique **OU EXCLUSIF (XOR)** sans retenue :\n`1 ⊕ 1 = 0` (impair + impair = pair)\n`0 ⊕ 0 = 0` (pair + pair = pair)\n`1 ⊕ 0 = 1` (impair + pair = impair)\n\nCe formalisme algébrique, découvert dès le Moyen Âge par les maîtres arabes, anticipe de plusieurs siècles les circuits logiques et la théorie de l'information !"
+    },
+    {
+      "pdfPage": 67,
+      "printedPage": "180",
+      "arabicTitle": "المنطق الشكلي وتحليل فيري وجولان لنظام السارة",
+      "frenchTitle": "Logique formelle : analyse de R. Ferry et R. Jaulin",
+      "translation": "### Logique formelle : analyse de R. Ferry et R. Jaulin\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 180 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 68,
+      "printedPage": "181",
+      "arabicTitle": "الجدول ٢٣: الترتيب الزوجي والفردي بحساب التردد ٢",
+      "frenchTitle": "Tableau 23 : Classement pair-impair transcrit modulo 2",
+      "translation": "### Tableau 23 : Classement pair-impair transcrit modulo 2\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 181 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 69,
+      "printedPage": "182",
+      "arabicTitle": "الجدول ٢٤: الترتيب الرياضي العالم بحساب التردد ٢",
+      "frenchTitle": "Tableau 24 : Classement mathématique savant modulo 2",
+      "translation": "### Tableau 24 : Classement mathématique savant modulo 2\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 182 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 70,
+      "printedPage": "183",
+      "arabicTitle": "تناغم الخطوط الأفقية: الرؤوس والأعناق والظهور والأقدام",
+      "frenchTitle": "Invariance des lignes horizontales : têtes, cous, reins, pieds",
+      "translation": "### Invariance des lignes horizontales : têtes, cous, reins, pieds\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 183 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 71,
+      "printedPage": "184",
+      "arabicTitle": "الجدول ٢٥: التدرج الجبري وقوى العدد ٢",
+      "frenchTitle": "Tableau 25 : Tableau harmonique & progression 2^n",
+      "translation": "### Tableau 25 : Tableau harmonique & progression 2^n\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 184 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 72,
+      "printedPage": "185",
+      "arabicTitle": "الخاتمة: الرمل كنظام كتابة ثنائي عمودي",
+      "frenchTitle": "Conclusion : La géomancie comme système d'écriture binaire",
+      "translation": "### Conclusion : La géomancie comme système d'écriture binaire\n\n### Conclusion : La Géomancie comme Système d'Écriture\n\nJ. C. Hébert conclut que la géomancie est avant tout un système d'écriture idéographique et binaire :\n• Composée de 16 signes universels, elle constituait une grille sémantique complète capable de tout coder (personnes, métaux, animaux, maladies, directions, prophètes).\n• Par sa rigueur, elle est comparable au code télégraphique de Samuel Morse ou au système de Louis Braille.\n• Elle a servi de véhicule d'alphabétisation symbolique pour des populations qui n'avaient pas accès à l'écriture cursive arabe, devenant une véritable grammaire de la pensée négro-africaine et malgache."
+    },
+    {
+      "pdfPage": 73,
+      "printedPage": "186",
+      "arabicTitle": "مقارنة شفرة مورس وبرايل وألواح الكتابة الصينية",
+      "frenchTitle": "Parallèle avec le code Morse, le Braille et l'idéographie",
+      "translation": "### Parallèle avec le code Morse, le Braille et l'idéographie\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 186 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 74,
+      "printedPage": "187",
+      "arabicTitle": "خاتمة إيهوسي: ذاكرة الإنسان المنقوشة على الرمل",
+      "frenchTitle": "Épilogue d'Ihosy (30 janvier 1961) : la mémoire sur le sable",
+      "translation": "### Épilogue d'Ihosy (30 janvier 1961) : la mémoire sur le sable\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 187 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 75,
+      "printedPage": "188",
+      "arabicTitle": "وثيقة شكل الطريق في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Al-Ṭarīq [fig:13] dans l'aire orientale",
+      "translation": "### Document comparatif : Al-Ṭarīq [fig:13] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 1 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 76,
+      "printedPage": "189",
+      "arabicTitle": "وثيقة شكل الجماعة في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Al-Jamā‘a [fig:15] dans l'aire orientale",
+      "translation": "### Document comparatif : Al-Jamā‘a [fig:15] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 2 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 77,
+      "printedPage": "190",
+      "arabicTitle": "وثيقة شكل اللحيان في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Al-Iḥyān [fig:2] dans l'aire orientale",
+      "translation": "### Document comparatif : Al-Iḥyān [fig:2] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 3 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 78,
+      "printedPage": "191",
+      "arabicTitle": "وثيقة شكل الانكيس في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Al-Ankīs [fig:8] dans l'aire orientale",
+      "translation": "### Document comparatif : Al-Ankīs [fig:8] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 4 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 79,
+      "printedPage": "192",
+      "arabicTitle": "وثيقة شكل الاجتماع في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Al-Ijtimā‘ [fig:11] dans l'aire orientale",
+      "translation": "### Document comparatif : Al-Ijtimā‘ [fig:11] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 5 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 80,
+      "printedPage": "193",
+      "arabicTitle": "وثيقة شكل العقلة في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Al-‘Aqla [fig:10] dans l'aire orientale",
+      "translation": "### Document comparatif : Al-‘Aqla [fig:10] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 6 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 81,
+      "printedPage": "194",
+      "arabicTitle": "وثيقة شكل العتبة الداخلة في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : ‘Utba Dākhila [fig:3] dans l'aire orientale",
+      "translation": "### Document comparatif : ‘Utba Dākhila [fig:3] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 7 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 82,
+      "printedPage": "195",
+      "arabicTitle": "وثيقة شكل العتبة الخارجة في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : ‘Utba Khārija [fig:6] dans l'aire orientale",
+      "translation": "### Document comparatif : ‘Utba Khārija [fig:6] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 8 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 83,
+      "printedPage": "196",
+      "arabicTitle": "وثيقة شكل القبض الداخل في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Qabḍ Dākhil [fig:16] dans l'aire orientale",
+      "translation": "### Document comparatif : Qabḍ Dākhil [fig:16] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 9 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 84,
+      "printedPage": "197",
+      "arabicTitle": "وثيقة شكل القبض الخارج في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Qabḍ Khārij [fig:14] dans l'aire orientale",
+      "translation": "### Document comparatif : Qabḍ Khārij [fig:14] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 10 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 85,
+      "printedPage": "198",
+      "arabicTitle": "وثيقة شكل البياض في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Al-Bayāḍ [fig:4] dans l'aire orientale",
+      "translation": "### Document comparatif : Al-Bayāḍ [fig:4] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 11 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 86,
+      "printedPage": "199",
+      "arabicTitle": "وثيقة شكل الحمرة في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Al-Ḥumra [fig:7] dans l'aire orientale",
+      "translation": "### Document comparatif : Al-Ḥumra [fig:7] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 12 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 87,
+      "printedPage": "200",
+      "arabicTitle": "وثيقة شكل الجودلة في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Al-Jawdala [fig:1] dans l'aire orientale",
+      "translation": "### Document comparatif : Al-Jawdala [fig:1] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 13 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 88,
+      "printedPage": "201",
+      "arabicTitle": "وثيقة شكل نقي الخد في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Naqī al-Khad [fig:5] dans l'aire orientale",
+      "translation": "### Document comparatif : Naqī al-Khad [fig:5] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 14 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 89,
+      "printedPage": "202",
+      "arabicTitle": "وثيقة شكل النصرة الداخلة في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Naṣra Dākhila [fig:12] dans l'aire orientale",
+      "translation": "### Document comparatif : Naṣra Dākhila [fig:12] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 15 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 90,
+      "printedPage": "203",
+      "arabicTitle": "وثيقة شكل النصرة الخارجة في المصادر الشرقية",
+      "frenchTitle": "Document comparatif : Naṣra Khārija [fig:9] dans l'aire orientale",
+      "translation": "### Document comparatif : Naṣra Khārija [fig:9] dans l'aire orientale\n\nÉtude philologique et comparative de la figure géomantique n° 16 à travers trois siècles de documentation (1658–1961) :\n• Noms attestés au Soudan (Darfour, Bambara, Soninké) ;\n• Noms swahilis et comoriens (Grande Comore, Mohéli, Anjouan) ;\n• Noms malgaches comparés : Flacourt (1658), Dahle (1873), Ferrand (1891), Dandouau (1908), Le Barbier (1916), Berthier (1933), Decary (1933), Faublée (1952), Hébert (1955) ;\n• Analyse des glissements sémantiques entre la tradition nomade pastorale, les pêcheurs de l'océan Indien et les agriculteurs des Hauts Plateaux."
+    },
+    {
+      "pdfPage": 91,
+      "printedPage": "204",
+      "arabicTitle": "فهرس الجداول الخمسة والعشرين والمخططات",
+      "frenchTitle": "Inventaire complet des 25 tableaux et schémas",
+      "translation": "### Inventaire complet des 25 tableaux et schémas\n\nInventaire complet et récapitulation des 25 tableaux scientifiques établis par J. C. Hébert dans son étude (pp. 121–184 du Journal de la Société des Africanistes)."
+    },
+    {
+      "pdfPage": 92,
+      "printedPage": "205",
+      "arabicTitle": "المصادر الأوروبية لعلم الرمل الإفريقي (١٨٤٥–١٩٠٠)",
+      "frenchTitle": "Bibliographie européenne (1845–1900) : El-Tounisy à Ferrand",
+      "translation": "### Bibliographie européenne (1845–1900) : El-Tounisy à Ferrand\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 205 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 93,
+      "printedPage": "206",
+      "arabicTitle": "المصادر الأوروبية لعلم الرمل الإفريقي (١٩٠٥–١٩٣٠)",
+      "frenchTitle": "Bibliographie européenne (1905–1930) : Dandouau à Ardant du Picq",
+      "translation": "### Bibliographie européenne (1905–1930) : Dandouau à Ardant du Picq\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 206 du Journal de la Société des Africanistes, 1961)."
+    },
+    {
+      "pdfPage": 94,
+      "printedPage": "207",
+      "arabicTitle": "المصادر الأوروبية لعلم الرمل الإفريقي (١٩٣١–١٩٦١)",
+      "frenchTitle": "Bibliographie européenne (1931–1961) : Monteil, Maupoil à Jaulin",
+      "translation": "### Bibliographie européenne (1931–1961) : Monteil, Maupoil à Jaulin\n\nSuite de l'analyse structurale et comparative des traditions divinatoires d'Afrique orientale, des Comores et de Madagascar (page imprimée 207 du Journal de la Société des Africanistes, 1961)."
+    }
+  ]
+}

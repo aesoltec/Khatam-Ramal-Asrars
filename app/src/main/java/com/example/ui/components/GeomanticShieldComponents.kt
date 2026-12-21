@@ -243,6 +243,9 @@ fun GeomanticShieldBoard(
     notationMode: Int,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    isTaskinLayout: Boolean = false,
+    useManuscriptNames: Boolean = isTaskinLayout,
+    slotSubLabels: List<String>? = null,
     highlightedFigureId: Int? = null,
     selectedHouseNumber: Int? = null,
     onHouseClick: (houseIndex0Based: Int) -> Unit = {}
@@ -328,13 +331,17 @@ fun GeomanticShieldBoard(
             ) {
                 Column {
                     Text(
-                        text = "تـخـت الـرمـل • سـاحـل",
+                        text = if (isTaskinLayout) "تـسـكـيـن الـرمـل • ٨ / ٤ / ٢ / ٢" else "تـخـت الـرمـل • سـاحـل",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = if (isSandMode) Color(0xFF22150B) else MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Tracé sacré dans le sable doré du désert",
+                        text = if (isTaskinLayout) {
+                            "Thème géomantique des 16 demeures (Droite → Gauche)"
+                        } else {
+                            "Tracé sacré dans le sable doré du désert"
+                        },
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
                         color = if (isSandMode) Color(0xFF4C3016) else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -365,6 +372,9 @@ fun GeomanticShieldBoard(
                     figure = houses[idx],
                     notationMode = notationMode,
                     compact = compact,
+                    isTaskinSlot = isTaskinLayout,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(idx),
                     isHighlighted = highlightedFigureId == houses[idx].id,
                     isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
                     isSelected = selectedHouseNumber == hNum,
@@ -390,6 +400,9 @@ fun GeomanticShieldBoard(
                     figure = houses[idx],
                     notationMode = notationMode,
                     compact = compact,
+                    isTaskinSlot = isTaskinLayout,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(idx),
                     isHighlighted = highlightedFigureId == houses[idx].id,
                     isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
                     isSelected = selectedHouseNumber == hNum,
@@ -415,6 +428,9 @@ fun GeomanticShieldBoard(
                 notationMode = notationMode,
                 compact = compact,
                 wideLabel = true,
+                isTaskinSlot = isTaskinLayout,
+                useManuscriptName = useManuscriptNames,
+                subLabel = slotSubLabels?.getOrNull(13),
                 isHighlighted = highlightedFigureId == houses[13].id,
                 isDimmed = highlightedFigureId != null && highlightedFigureId != houses[13].id,
                 isSelected = selectedHouseNumber == 14,
@@ -429,6 +445,9 @@ fun GeomanticShieldBoard(
                 notationMode = notationMode,
                 compact = compact,
                 wideLabel = true,
+                isTaskinSlot = isTaskinLayout,
+                useManuscriptName = useManuscriptNames,
+                subLabel = slotSubLabels?.getOrNull(12),
                 isHighlighted = highlightedFigureId == houses[12].id,
                 isDimmed = highlightedFigureId != null && highlightedFigureId != houses[12].id,
                 isSelected = selectedHouseNumber == 13,
@@ -441,7 +460,7 @@ fun GeomanticShieldBoard(
         // Bracket lines Tier 3 (M14 & M13) -> Tier 4 (M15 centered at 50%)
         ShieldBracketConnectors(pairCount = 1, lineColor = lineColor, height = if (compact) 10.dp else 14.dp)
 
-        // Tier 4: M15 (Judge) centered exactly below M13 & M14; M16 (Conclave = M15 + M1) on same row aligned right below M1
+        // Tier 4: M15 (Judge) centered; M16 (Conclave) on same row aligned right below M1
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -454,6 +473,9 @@ fun GeomanticShieldBoard(
                 notationMode = notationMode,
                 compact = compact,
                 wideLabel = false,
+                isTaskinSlot = isTaskinLayout,
+                useManuscriptName = useManuscriptNames,
+                subLabel = slotSubLabels?.getOrNull(14),
                 isHighlighted = highlightedFigureId == houses[14].id,
                 isDimmed = highlightedFigureId != null && highlightedFigureId != houses[14].id,
                 isSelected = selectedHouseNumber == 15,
@@ -467,7 +489,7 @@ fun GeomanticShieldBoard(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "M15+M1",
+                    text = if (isTaskinLayout) "15 • 16" else "M15+M1",
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = if (compact) 7.5.sp else 8.5.sp),
                     color = if (isSandMode) Color(0xFF4C2810) else MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
@@ -486,6 +508,9 @@ fun GeomanticShieldBoard(
                 notationMode = notationMode,
                 compact = compact,
                 wideLabel = false,
+                isTaskinSlot = isTaskinLayout,
+                useManuscriptName = useManuscriptNames,
+                subLabel = slotSubLabels?.getOrNull(15),
                 isHighlighted = highlightedFigureId == houses[15].id,
                 isDimmed = highlightedFigureId != null && highlightedFigureId != houses[15].id,
                 isSelected = selectedHouseNumber == 16,
@@ -541,6 +566,9 @@ private fun ShieldHouseCell(
     notationMode: Int,
     compact: Boolean,
     wideLabel: Boolean = false,
+    isTaskinSlot: Boolean = false,
+    useManuscriptName: Boolean = false,
+    subLabel: String? = null,
     isHighlighted: Boolean,
     isDimmed: Boolean,
     isSelected: Boolean,
@@ -558,6 +586,12 @@ private fun ShieldHouseCell(
         isSelected -> BorderStroke(2.dp, if (isSandMode) Color(0xFF7E1528) else MaterialTheme.colorScheme.primary)
         isHighlighted -> BorderStroke(1.8.dp, if (isSandMode) Color(0xFF7E1528).copy(alpha = 0.85f) else elementColor)
         else -> BorderStroke(1.dp, if (isSandMode) Color(0xFF7A491E).copy(alpha = 0.45f) else elementColor.copy(alpha = 0.42f))
+    }
+    val displayLabel = when {
+        useManuscriptName && wideLabel -> "${figure.nameAr} • ${figure.nameFr}"
+        useManuscriptName -> figure.nameFr
+        wideLabel -> "${figure.nameFr} • ${figure.tradName}"
+        else -> figure.tradName
     }
 
     Surface(
@@ -578,7 +612,7 @@ private fun ShieldHouseCell(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "M$houseNumber",
+                text = if (isTaskinSlot) "$houseNumber" else "M$houseNumber",
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontSize = if (compact) 9.sp else 10.sp,
                     fontWeight = FontWeight.Bold
@@ -586,7 +620,7 @@ private fun ShieldHouseCell(
                 color = if (isSandMode) Color(0xFF5E2212) else elementColor,
                 maxLines = 1
             )
-            if (wideLabel && !compact) {
+            if (wideLabel && !compact && !isTaskinSlot) {
                 Text(
                     text = meta.nameAr,
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
@@ -606,10 +640,23 @@ private fun ShieldHouseCell(
                     .height(if (compact) 28.dp else 34.dp)
                     .padding(vertical = 2.dp)
             )
+            if (!subLabel.isNullOrBlank()) {
+                Text(
+                    text = subLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = if (compact) 7.5.sp else 8.5.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = if (isSandMode) Color(0xFF7E1528) else MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+            }
             Text(
-                text = if (wideLabel) "${figure.nameFr} • ${figure.tradName}" else figure.tradName,
+                text = displayLabel,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = if (compact) 7.5.sp else 8.5.sp,
+                    fontSize = if (compact) 7.2.sp else 8.5.sp,
                     fontWeight = FontWeight.SemiBold
                 ),
                 color = if (isSandMode) Color(0xFF22150B) else MaterialTheme.colorScheme.onSurface,

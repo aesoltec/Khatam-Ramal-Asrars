@@ -114,83 +114,44 @@ fun TaskinsTabContent(
             }
         }
 
-        // Authentic RTL 16-slot grid: Row 1 (8..1), Row 2 (16..9) — 4 chunks of 4 for readable phone cards
-        val rtlOrder = listOf(
-            listOf(8, 7, 6, 5),
-            listOf(4, 3, 2, 1),
-            listOf(16, 15, 14, 13),
-            listOf(12, 11, 10, 9)
-        )
-
         item {
-            Text(
-                text = "Tableau des 16 Maisons (sens Droite → Gauche des manuscrits)",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
-        }
+            var inspectedFigure by remember(selectedTaskin.id) { mutableStateOf<GeomanticFigure?>(null) }
+            var selectedSlot by remember(selectedTaskin.id) { mutableStateOf<Int?>(null) }
+            val taskinHouses = remember(selectedTaskin.id) {
+                selectedTaskin.figureIds.map { GeomancyEngine.figureById(it) }
+            }
 
-        items(rtlOrder) { houseNums ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                houseNums.forEach { houseNum ->
-                    val figId = selectedTaskin.figureIds[houseNum - 1]
-                    val fig = GeomancyEngine.figureById(figId)
-                    val houseMeta = GeomancyEngine.housesMeta[houseNum - 1]
-                    val elemColor = Color(fig.element.colorHex)
-                    Surface(
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp),
-                        color = elemColor.copy(alpha = 0.08f),
-                        border = BorderStroke(1.dp, elemColor.copy(alpha = 0.35f))
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Text(
-                                text = "M$houseNum",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = elemColor
-                            )
-                            Text(
-                                text = houseMeta.tierLabelFr,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
-                            )
-                            GeomanticFigureGlyph(
-                                rows = fig.rows,
-                                notationMode = notationMode,
-                                dotRadiusDp = 2.6.dp,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(34.dp)
-                            )
-                            Text(
-                                text = fig.nameAr,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = fig.tradName,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Thème géomantique du Taskīn (8 / 4 / 2 / 2 • Droite → Gauche)",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                GeomanticShieldBoard(
+                    houses = taskinHouses,
+                    notationMode = notationMode,
+                    compact = false,
+                    isTaskinLayout = true,
+                    selectedHouseNumber = selectedSlot,
+                    onHouseClick = { idx ->
+                        selectedSlot = idx + 1
+                        inspectedFigure = taskinHouses[idx]
                     }
-                }
+                )
+                Text(
+                    text = "Appuie sur une case du thème (1 à 16) pour inspecter la figure géomantique correspondante.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            inspectedFigure?.let { fig ->
+                FigurePlateDetailDialog(
+                    figure = fig,
+                    notationMode = notationMode,
+                    onDismiss = { inspectedFigure = null }
+                )
             }
         }
     }

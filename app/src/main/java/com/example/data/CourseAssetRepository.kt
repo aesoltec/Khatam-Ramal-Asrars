@@ -22,6 +22,8 @@ object CourseAssetRepository {
         ManuscriptId.MADAAN -> "courses/madaan.json"
         ManuscriptId.KITAB_196 -> "courses/kitab.json"
         ManuscriptId.FALK -> "courses/falk.json"
+        ManuscriptId.HEBERT -> "courses/hebert.json"
+        ManuscriptId.KASSIBO -> "courses/kassibo.json"
     }
 
     fun getPage(context: Context, manuscript: ManuscriptId, pageNum: Int): CoursePageEntry? {

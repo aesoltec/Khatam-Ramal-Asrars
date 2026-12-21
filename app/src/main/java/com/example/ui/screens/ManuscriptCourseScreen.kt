@@ -35,10 +35,15 @@ import com.example.data.ManuscriptCatalog
 import com.example.data.ManuscriptId
 import com.example.data.PageVisual
 import com.example.geomancy.GeomancyEngine
-import com.example.ui.AiViewModel
+import com.example.geomancy.GeomanticElement
 import com.example.geomancy.GeomanticFigure
+import com.example.ui.AiViewModel
+import com.example.ui.components.CourseRichBodyText
+import com.example.ui.components.FigurePlateDetailDialog
 import com.example.ui.components.GeomanticFigureGlyph
 import com.example.ui.components.GeomanticShieldBoard
+import com.example.ui.components.RichNaturesPlateCard
+import com.example.ui.components.RichWitnessesSchemaCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +57,9 @@ fun ManuscriptCourseScreen(viewModel: AiViewModel) {
             ManuscriptId.FALK to 1,
             ManuscriptId.BULUGH to 1,
             ManuscriptId.KITAB_196 to 1,
-            ManuscriptId.KHATAM to 1
+            ManuscriptId.KHATAM to 1,
+            ManuscriptId.HEBERT to 1,
+            ManuscriptId.KASSIBO to 1
         )
     }
     val completedPagesByManuscript = remember {
@@ -417,6 +424,8 @@ private fun EmbeddedPageVisualCard(
     onOpenShieldInTakht: (com.example.geomancy.GeomanticShieldTheme) -> Unit,
     onOpenTakhtTab: () -> Unit
 ) {
+    var inspectedFigure by remember { mutableStateOf<GeomanticFigure?>(null) }
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -455,53 +464,47 @@ private fun EmbeddedPageVisualCard(
                 }
 
                 is PageVisual.TaskinStrip -> {
-                    Text(
-                        text = "${visual.taskin.nameAr} — ${visual.taskin.nameFr}",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    val taskinFigures = remember(visual.taskin) {
+                        visual.taskin.figureIds.map { GeomancyEngine.figureById(it) }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "${visual.taskin.nameAr} — ${visual.taskin.nameFr}",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                        ) {
+                            Text(
+                                text = "Taskīn 8/4/2/2",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                     Text(
                         text = visual.taskin.ruleSummaryFr,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    // RTL 16-slot compact strip: 8..1 then 16..9
-                    listOf(8 downTo 1, 16 downTo 9).forEach { range ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            for (h in range) {
-                                val fig = GeomancyEngine.figureById(visual.taskin.figureIds[h - 1])
-                                Surface(
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.surface
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = "$h",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(fig.element.colorHex)
-                                        )
-                                        GeomanticFigureGlyph(
-                                            rows = fig.rows,
-                                            notationMode = notationMode,
-                                            dotRadiusDp = 2.dp,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(24.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    GeomanticShieldBoard(
+                        houses = taskinFigures,
+                        notationMode = notationMode,
+                        compact = true,
+                        isTaskinLayout = true,
+                        useManuscriptNames = true,
+                        onHouseClick = { idx -> inspectedFigure = taskinFigures.getOrNull(idx) }
+                    )
                     OutlinedButton(
                         onClick = onOpenTakhtTab,
                         modifier = Modifier
@@ -616,6 +619,17 @@ private fun EmbeddedPageVisualCard(
                 }
 
                 is PageVisual.LetterGridPlate -> {
+                    val orderedSlots = remember(visual.rows) {
+                        val firstTier = visual.rows.getOrNull(0).orEmpty().reversed()
+                        val secondTier = visual.rows.getOrNull(1).orEmpty().reversed()
+                        firstTier + secondTier
+                    }
+                    val slotFigures = remember(orderedSlots) {
+                        orderedSlots.map { (_, figId) -> GeomancyEngine.figureById(figId) }
+                    }
+                    val slotLetters = remember(orderedSlots) {
+                        orderedSlots.map { (letters, _) -> letters }
+                    }
                     Text(
                         text = visual.titleAr,
                         style = MaterialTheme.typography.labelLarge,
@@ -627,41 +641,16 @@ private fun EmbeddedPageVisualCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    visual.rows.forEach { rowPairs ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            rowPairs.forEach { (letters, figId) ->
-                                val f = GeomancyEngine.figureById(figId)
-                                Surface(
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.surface
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = letters,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.secondary,
-                                            maxLines = 1
-                                        )
-                                        GeomanticFigureGlyph(
-                                            rows = f.rows,
-                                            notationMode = notationMode,
-                                            dotRadiusDp = 1.9.dp,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(24.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                    if (slotFigures.size == 16) {
+                        GeomanticShieldBoard(
+                            houses = slotFigures,
+                            notationMode = notationMode,
+                            compact = true,
+                            isTaskinLayout = true,
+                            useManuscriptNames = true,
+                            slotSubLabels = slotLetters,
+                            onHouseClick = { idx -> inspectedFigure = slotFigures.getOrNull(idx) }
+                        )
                     }
                 }
 
@@ -910,10 +899,10 @@ private fun EmbeddedPageVisualCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     val quads = listOf(
-                        DirectionInfo("الشرق (Est / Orient)", "نار (Feu)", "ساعات (Heures)", Color(0xFFD32F2F), listOf(2, 5, 8, 15)),
-                        DirectionInfo("الغرب (Ouest / Occident)", "هواء (Air)", "أيام (Jours)", Color(0xFF00897B), listOf(3, 4, 1, 6)),
-                        DirectionInfo("الشمال (Nord)", "تراب (Terre)", "سنين (Années)", Color(0xFF8D6E63), listOf(10, 11, 12, 13)),
-                        DirectionInfo("الجنوب (Sud)", "ماء (Eau)", "شهور (Mois)", Color(0xFF1E88E5), listOf(5, 7, 14, 16))
+                        DirectionInfo("الشرق (Est / Orient)", "نار (Feu)", "ساعات (Heures)", Color(GeomanticElement.FEU.colorHex), listOf(2, 16, 9, 1)),
+                        DirectionInfo("الغرب (Ouest / Occident)", "هواء (Air)", "أيام (Jours)", Color(GeomanticElement.AIR.colorHex), listOf(7, 3, 11, 6)),
+                        DirectionInfo("الشمال (Nord)", "تراب (Terre)", "سنين (Années)", Color(GeomanticElement.TERRE.colorHex), listOf(12, 14, 8, 15)),
+                        DirectionInfo("الجنوب (Sud)", "ماء (Eau)", "شهور (Mois)", Color(GeomanticElement.EAU.colorHex), listOf(4, 5, 13, 10))
                     )
                     quads.chunked(2).forEach { rowQuads ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1045,14 +1034,14 @@ private fun EmbeddedPageVisualCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     val pairs = listOf(
-                        1 to 2,   // Jawdala <-> Ihyan
-                        3 to 4,   // Rayat <-> Bayad
-                        5 to 10,  // Nasra Kharija <-> Nasra Dakhila
-                        8 to 11,  // Utba Kharija <-> Utba Dakhila
-                        1 to 6,   // Naqi al-Khad <-> Uqla
-                        7 to 12,  // Inkis <-> Humra
-                        15 to 14, // Tariq <-> Ijtima
-                        13 to 16  // Jamaa <-> Qabd Dakhil
+                        1 to 4,   // Al-Jawdala <-> Al-Bayad
+                        2 to 3,   // Al-Ihyan <-> Rayat al-Farah
+                        5 to 7,   // Naqi al-Khad <-> Al-Humra
+                        6 to 8,   // Utba Kharija <-> Al-Ankis
+                        9 to 12,  // Nasra Kharija <-> Nasra Dakhila
+                        10 to 11, // Al-Uqla <-> Al-Ijtima
+                        13 to 15, // Al-Tariq <-> Al-Jamaa
+                        14 to 16  // Qabd Kharij <-> Qabd Dakhil
                     )
                     pairs.chunked(2).forEach { pairChunk ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1318,8 +1307,58 @@ private fun EmbeddedPageVisualCard(
                         }
                     }
                 }
+                is PageVisual.FourNaturesPlate -> {
+                    val groups = remember {
+                        listOf(
+                            GeomanticElement.FEU to listOf(2, 16, 9, 1).map { GeomancyEngine.figureById(it) },
+                            GeomanticElement.AIR to listOf(7, 3, 11, 6).map { GeomancyEngine.figureById(it) },
+                            GeomanticElement.EAU to listOf(4, 5, 13, 10).map { GeomancyEngine.figureById(it) },
+                            GeomanticElement.TERRE to listOf(12, 14, 8, 15).map { GeomancyEngine.figureById(it) }
+                        )
+                    }
+                    RichNaturesPlateCard(
+                        title = "Les Quatre Natures — الطبائع الأربع",
+                        groups = groups,
+                        notationMode = notationMode,
+                        onInspectFigure = { inspectedFigure = it }
+                    )
+                }
+
+                is PageVisual.WitnessesSchema -> {
+                    RichWitnessesSchemaCard(
+                        title = "Les Témoins (Al-Shawāhid) & Le Juge (M15)"
+                    )
+                }
+
+                is PageVisual.WitnessesAndNaturesPlate -> {
+                    val groups = remember {
+                        listOf(
+                            GeomanticElement.FEU to listOf(2, 16, 9, 1).map { GeomancyEngine.figureById(it) },
+                            GeomanticElement.AIR to listOf(7, 3, 11, 6).map { GeomancyEngine.figureById(it) },
+                            GeomanticElement.EAU to listOf(4, 5, 13, 10).map { GeomancyEngine.figureById(it) },
+                            GeomanticElement.TERRE to listOf(12, 14, 8, 15).map { GeomancyEngine.figureById(it) }
+                        )
+                    }
+                    RichWitnessesSchemaCard(
+                        title = "Les Témoins (Al-Shawāhid) & Le Juge (M15)"
+                    )
+                    RichNaturesPlateCard(
+                        title = "Les Quatre Natures — الطبائع الأربع (Bāb 5)",
+                        groups = groups,
+                        notationMode = notationMode,
+                        onInspectFigure = { inspectedFigure = it }
+                    )
+                }
             }
         }
+    }
+
+    inspectedFigure?.let { fig ->
+        FigurePlateDetailDialog(
+            figure = fig,
+            notationMode = notationMode,
+            onDismiss = { inspectedFigure = null }
+        )
     }
 }
 
@@ -1338,210 +1377,3 @@ private data class KhatamDayInfo(
     val fatihLetter: String,
     val sealNum: Int
 )
-
-@Composable
-fun CourseRichBodyText(
-    bodyText: String,
-    notationMode: Int
-) {
-    val paragraphs = remember(bodyText) {
-        bodyText.split("\n\n").filter { it.isNotBlank() }
-    }
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        paragraphs.forEach { paragraph ->
-            val trimmed = paragraph.trim()
-            val figMatch = remember(trimmed) {
-                Regex("""\[fig:(\d+)\]""").find(trimmed)
-            }
-            val isFigHeader = figMatch != null && (
-                trimmed.matches(Regex("""^\d+\.\s+.*\[fig:\d+\].*""", RegexOption.DOT_MATCHES_ALL)) ||
-                trimmed.startsWith("Figure", ignoreCase = true) ||
-                (trimmed.contains("CHAPITRE", ignoreCase = true) && trimmed.lines().first().contains("[fig:"))
-            )
-
-            if (isFigHeader && figMatch != null) {
-                val figId = figMatch.groupValues[1].toIntOrNull() ?: 1
-                val fig = GeomancyEngine.figureById(figId)
-                val cleanParagraph = trimmed.replace(figMatch.value, "").trim()
-                FigureSectionCard(
-                    figure = fig,
-                    content = cleanParagraph,
-                    notationMode = notationMode
-                )
-            } else if (trimmed.contains("[fig:")) {
-                ParagraphWithInlineFigures(
-                    text = trimmed,
-                    notationMode = notationMode
-                )
-            } else {
-                Text(
-                    text = trimmed,
-                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FigureSectionCard(
-    figure: GeomanticFigure,
-    content: String,
-    notationMode: Int
-) {
-    val elementColor = Color(figure.element.colorHex)
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
-        color = elementColor.copy(alpha = 0.08f),
-        border = BorderStroke(1.dp, elementColor.copy(alpha = 0.35f))
-    ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, elementColor.copy(alpha = 0.45f)),
-                    modifier = Modifier.padding(2.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        GeomanticFigureGlyph(
-                            rows = figure.rows,
-                            notationMode = notationMode,
-                            dotRadiusDp = 2.4.dp,
-                            modifier = Modifier
-                                .width(24.dp)
-                                .height(32.dp)
-                        )
-                    }
-                }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = figure.nameAr,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = elementColor
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = elementColor.copy(alpha = 0.18f)
-                        ) {
-                            Text(
-                                text = figure.element.labelFr,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                color = elementColor,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                            )
-                        }
-                    }
-                    Text(
-                        text = "${figure.nameFr} (${figure.tradName}) • Lettres : ${figure.lettersAr}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            if (content.isNotBlank()) {
-                Text(
-                    text = content,
-                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ParagraphWithInlineFigures(
-    text: String,
-    notationMode: Int
-) {
-    val lines = remember(text) { text.lines() }
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        lines.forEach { line ->
-            val trimmedLine = line.trim()
-            val figMatch = Regex("""\[fig:(\d+)\]""").find(trimmedLine)
-            if (figMatch != null) {
-                val figId = figMatch.groupValues[1].toIntOrNull() ?: 1
-                val fig = GeomancyEngine.figureById(figId)
-                val cleanLine = trimmedLine.replace(figMatch.value, "").trim()
-                val elementColor = Color(fig.element.colorHex)
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, elementColor.copy(alpha = 0.4f))
-                        ) {
-                            GeomanticFigureGlyph(
-                                rows = fig.rows,
-                                notationMode = notationMode,
-                                dotRadiusDp = 1.8.dp,
-                                modifier = Modifier
-                                    .padding(horizontal = 3.dp, vertical = 2.dp)
-                                    .width(18.dp)
-                                    .height(24.dp)
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "${fig.nameAr} (${fig.nameFr})",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = elementColor
-                            )
-                            if (cleanLine.isNotBlank()) {
-                                Text(
-                                    text = cleanLine,
-                                    style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                Text(
-                    text = trimmedLine,
-                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    }
-}
