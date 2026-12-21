@@ -1,0 +1,734 @@
+package com.example.geomancy
+
+enum class GeomanticElement(
+    val labelFr: String,
+    val labelAr: String,
+    val colorHex: Long
+) {
+    FEU("Feu", "نار", 0xFFC63D2F),
+    AIR("Air", "هواء", 0xFF2E7D5B),
+    EAU("Eau", "ماء", 0xFF28649C),
+    TERRE("Terre", "تراب", 0xFF9C6B2C)
+}
+
+enum class GeomanticQuality(val labelFr: String, val labelAr: String) {
+    SAD("Heureux (Sa'd)", "سعد"),
+    NAHS("Néfastes (Nahs)", "نحس"),
+    MUMTAZIJ("Mixte (Mumtazij)", "ممتزج")
+}
+
+enum class GeomanticMovement(val labelFr: String, val labelAr: String) {
+    DAKHIL("Entrant (Dākhil)", "داخل"),
+    KHARIJ("Sortant (Khārij)", "خارج"),
+    THABIT("Fixe (Thābit)", "ثابت"),
+    MUNQALIB("Mobile (Munqalib)", "منقلب")
+}
+
+data class GeomanticFigure(
+    val id: Int,
+    val nameAr: String,
+    val nameFr: String,
+    val tradName: String,
+    val lettersAr: String,
+    val element: GeomanticElement,
+    val planetAr: String,
+    val planetFr: String,
+    val zodiacAr: String,
+    val zodiacFr: String,
+    val quality: GeomanticQuality,
+    val movement: GeomanticMovement,
+    val isMasculine: Boolean,
+    val bazdahValue: Int,
+    val bodyPartFr: String,
+    val bodyPartAr: String,
+    val rows: List<Boolean> // [Feu, Air, Eau, Terre] : false = 1 point (Fard •), true = 2 points / trait (Zouj —)
+) {
+    val dotCount: Int get() = rows.sumOf { if (it) 2 else 1 }
+    val binaryCode: String get() = rows.joinToString("") { if (it) "2" else "1" }
+}
+
+data class HouseMeta(
+    val number: Int,
+    val nameAr: String,
+    val nameFr: String,
+    val shortFr: String,
+    val element: GeomanticElement,
+    val tierLabelFr: String
+)
+
+data class TaskinDefinition(
+    val id: String,
+    val nameFr: String,
+    val nameAr: String,
+    val sourceRef: String,
+    val ruleSummaryFr: String,
+    val figureIds: List<Int> // 16 figure IDs in house order 1..16
+)
+
+data class GeomanticShieldTheme(
+    val id: String,
+    val titleFr: String,
+    val titleAr: String,
+    val sourceRef: String,
+    val descriptionFr: String,
+    val interpretationBullets: List<String>,
+    val houses: List<GeomanticFigure> // M1..M16 (size 16)
+)
+
+data class AbjadLetter(
+    val letter: String,
+    val nameFr: String,
+    val value: Int,
+    val figureId: Int
+)
+
+object GeomancyEngine {
+
+    /**
+     * Les 16 figures canoniques d'Ilm al-Ramal vérifiées sur :
+     * - Bulugh al-Amal (Al-Toukhi), p. 49 (PDF p. 50)
+     * - Al-Falk Al-Mashhoun (Al-Bahri), pp. 25–60
+     * - Madaan ul Ramal (Lucknow), pp. 17–43
+     * Convention : rows = [Feu, Air, Eau, Terre], false = 1 point (Fard), true = 2 points/trait (Zouj).
+     */
+    val allFigures: List<GeomanticFigure> = listOf(
+        GeomanticFigure(
+            id = 1,
+            nameAr = "الجودلة",
+            nameFr = "Al-Jawdala",
+            tradName = "Djanfa Almami",
+            lettersAr = "ط ذ",
+            element = GeomanticElement.EAU,
+            planetAr = "زهرة / الرأس",
+            planetFr = "Vénus / Caput",
+            zodiacAr = "الحمل",
+            zodiacFr = "Bélier",
+            quality = GeomanticQuality.SAD,
+            movement = GeomanticMovement.THABIT,
+            isMasculine = true,
+            bazdahValue = 1,
+            bodyPartFr = "Tête",
+            bodyPartAr = "الرأس",
+            rows = listOf(false, false, true, false)
+        ),
+        GeomanticFigure(
+            id = 2,
+            nameAr = "الأحيان",
+            nameFr = "Al-Ihyan",
+            tradName = "Adama",
+            lettersAr = "ا ف",
+            element = GeomanticElement.AIR,
+            planetAr = "المشتري",
+            planetFr = "Jupiter",
+            zodiacAr = "الحمل / القوس",
+            zodiacFr = "Bélier",
+            quality = GeomanticQuality.SAD,
+            movement = GeomanticMovement.DAKHIL,
+            isMasculine = true,
+            bazdahValue = 3,
+            bodyPartFr = "Visage & Front",
+            bodyPartAr = "الجبهة",
+            rows = listOf(false, true, true, true)
+        ),
+        GeomanticFigure(
+            id = 3,
+            nameAr = "راية الفرح",
+            nameFr = "Rayat al-Farah",
+            tradName = "Malidjou",
+            lettersAr = "ز ث",
+            element = GeomanticElement.FEU,
+            planetAr = "المشتري / الشمس",
+            planetFr = "Jupiter / Soleil",
+            zodiacAr = "القوس",
+            zodiacFr = "Sagittaire",
+            quality = GeomanticQuality.SAD,
+            movement = GeomanticMovement.KHARIJ,
+            isMasculine = true,
+            bazdahValue = 6,
+            bodyPartFr = "Jambe gauche",
+            bodyPartAr = "الساق الأيسر",
+            rows = listOf(true, false, false, false)
+        ),
+        GeomanticFigure(
+            id = 4,
+            nameAr = "البياض",
+            nameFr = "Al-Bayad",
+            tradName = "Bayaro",
+            lettersAr = "د ر",
+            element = GeomanticElement.EAU,
+            planetAr = "عطارد / القمر",
+            planetFr = "Mercure / Lune",
+            zodiacAr = "الحوت",
+            zodiacFr = "Poissons",
+            quality = GeomanticQuality.SAD,
+            movement = GeomanticMovement.DAKHIL,
+            isMasculine = false,
+            bazdahValue = 10,
+            bodyPartFr = "Main droite",
+            bodyPartAr = "اليد اليمنى",
+            rows = listOf(true, true, false, true)
+        ),
+        GeomanticFigure(
+            id = 5,
+            nameAr = "نقي الخد",
+            nameFr = "Naqi al-Khad",
+            tradName = "Kalalaw",
+            lettersAr = "ي ض",
+            element = GeomanticElement.AIR,
+            planetAr = "المريخ / الزهرة",
+            planetFr = "Mars / Vénus",
+            zodiacAr = "الميزان",
+            zodiacFr = "Balance",
+            quality = GeomanticQuality.MUMTAZIJ,
+            movement = GeomanticMovement.MUNQALIB,
+            isMasculine = true,
+            bazdahValue = 15,
+            bodyPartFr = "Poitrine",
+            bodyPartAr = "الصدر",
+            rows = listOf(false, true, false, false)
+        ),
+        GeomanticFigure(
+            id = 6,
+            nameAr = "عتبة خارجة",
+            nameFr = "Utba Kharija",
+            tradName = "Lawsana",
+            lettersAr = "ح خ",
+            element = GeomanticElement.FEU,
+            planetAr = "زهرة / الذنب",
+            planetFr = "Vénus / Cauda",
+            zodiacAr = "القوس",
+            zodiacFr = "Sagittaire",
+            quality = GeomanticQuality.NAHS,
+            movement = GeomanticMovement.KHARIJ,
+            isMasculine = false,
+            bazdahValue = 21,
+            bodyPartFr = "Épaule droite",
+            bodyPartAr = "الكتف الأيمن",
+            rows = listOf(false, false, false, true)
+        ),
+        GeomanticFigure(
+            id = 7,
+            nameAr = "حمرة",
+            nameFr = "Humra",
+            tradName = "Lomara",
+            lettersAr = "ج ق",
+            element = GeomanticElement.FEU,
+            planetAr = "المريخ",
+            planetFr = "Mars",
+            zodiacAr = "العقرب",
+            zodiacFr = "Scorpion",
+            quality = GeomanticQuality.NAHS,
+            movement = GeomanticMovement.DAKHIL,
+            isMasculine = true,
+            bazdahValue = 28,
+            bodyPartFr = "Cuisse droite",
+            bodyPartAr = "الفخذ الأيمن",
+            rows = listOf(true, false, true, true)
+        ),
+        GeomanticFigure(
+            id = 8,
+            nameAr = "انكيس",
+            nameFr = "Ankis",
+            tradName = "Mangoussi",
+            lettersAr = "ب ص",
+            element = GeomanticElement.TERRE,
+            planetAr = "زحل",
+            planetFr = "Saturne",
+            zodiacAr = "الجدي",
+            zodiacFr = "Capricorne",
+            quality = GeomanticQuality.NAHS,
+            movement = GeomanticMovement.KHARIJ,
+            isMasculine = false,
+            bazdahValue = 36,
+            bodyPartFr = "Dos & Reins",
+            bodyPartAr = "الظهر",
+            rows = listOf(true, true, true, false)
+        ),
+        GeomanticFigure(
+            id = 9,
+            nameAr = "نصرة خارجة",
+            nameFr = "Nusra Kharija",
+            tradName = "Solomani",
+            lettersAr = "ه ش",
+            element = GeomanticElement.FEU,
+            planetAr = "الشمس",
+            planetFr = "Soleil",
+            zodiacAr = "الأسد",
+            zodiacFr = "Lion",
+            quality = GeomanticQuality.SAD,
+            movement = GeomanticMovement.KHARIJ,
+            isMasculine = true,
+            bazdahValue = 45,
+            bodyPartFr = "Épaule gauche",
+            bodyPartAr = "الكتف الأيسر",
+            rows = listOf(false, false, true, true)
+        ),
+        GeomanticFigure(
+            id = 10,
+            nameAr = "عقلة",
+            nameFr = "Uqla",
+            tradName = "Tontigui",
+            lettersAr = "ن",
+            element = GeomanticElement.TERRE,
+            planetAr = "زحل",
+            planetFr = "Saturne",
+            zodiacAr = "الدلو",
+            zodiacFr = "Verseau",
+            quality = GeomanticQuality.NAHS,
+            movement = GeomanticMovement.THABIT,
+            isMasculine = false,
+            bazdahValue = 55,
+            bodyPartFr = "Ventre & Flancs",
+            bodyPartAr = "البطن والأضلاع",
+            rows = listOf(false, true, true, false)
+        ),
+        GeomanticFigure(
+            id = 11,
+            nameAr = "اجتماع",
+            nameFr = "Ijtima'",
+            tradName = "Badra Ali",
+            lettersAr = "س",
+            element = GeomanticElement.AIR,
+            planetAr = "الذنب / عطارد",
+            planetFr = "Cauda / Mercure",
+            zodiacAr = "الجوزاء",
+            zodiacFr = "Gémeaux",
+            quality = GeomanticQuality.MUMTAZIJ,
+            movement = GeomanticMovement.THABIT,
+            isMasculine = true,
+            bazdahValue = 66,
+            bodyPartFr = "Ventre & Cœur",
+            bodyPartAr = "القلب",
+            rows = listOf(true, false, false, true)
+        ),
+        GeomanticFigure(
+            id = 12,
+            nameAr = "نصرة داخلة",
+            nameFr = "Nusra Dakhila",
+            tradName = "Nouhoun",
+            lettersAr = "و ت",
+            element = GeomanticElement.TERRE,
+            planetAr = "الشمس / المشتري",
+            planetFr = "Soleil / Jupiter",
+            zodiacAr = "الثور",
+            zodiacFr = "Taureau",
+            quality = GeomanticQuality.SAD,
+            movement = GeomanticMovement.DAKHIL,
+            isMasculine = false,
+            bazdahValue = 78,
+            bodyPartFr = "Pied droit",
+            bodyPartAr = "القدم الأيمن",
+            rows = listOf(true, true, false, false)
+        ),
+        GeomanticFigure(
+            id = 13,
+            nameAr = "طريق",
+            nameFr = "Tariq",
+            tradName = "Taliki",
+            lettersAr = "ع",
+            element = GeomanticElement.EAU,
+            planetAr = "القمر",
+            planetFr = "Lune",
+            zodiacAr = "السرطان",
+            zodiacFr = "Cancer",
+            quality = GeomanticQuality.MUMTAZIJ,
+            movement = GeomanticMovement.MUNQALIB,
+            isMasculine = true,
+            bazdahValue = 91,
+            bodyPartFr = "Cou & Gorge",
+            bodyPartAr = "الرقبة",
+            rows = listOf(false, false, false, false)
+        ),
+        GeomanticFigure(
+            id = 14,
+            nameAr = "قبض خارج",
+            nameFr = "Qabd Kharij",
+            tradName = "Inzan",
+            lettersAr = "ل غ",
+            element = GeomanticElement.AIR,
+            planetAr = "القمر / الرأس",
+            planetFr = "Lune / Caput",
+            zodiacAr = "الجوزاء",
+            zodiacFr = "Gémeaux",
+            quality = GeomanticQuality.NAHS,
+            movement = GeomanticMovement.KHARIJ,
+            isMasculine = true,
+            bazdahValue = 105,
+            bodyPartFr = "Main gauche",
+            bodyPartAr = "اليد اليسرى",
+            rows = listOf(false, true, false, true)
+        ),
+        GeomanticFigure(
+            id = 15,
+            nameAr = "جماعة",
+            nameFr = "Jama'a",
+            tradName = "Moussa",
+            lettersAr = "م",
+            element = GeomanticElement.TERRE,
+            planetAr = "عطارد",
+            planetFr = "Mercure",
+            zodiacAr = "العذراء",
+            zodiacFr = "Vierge",
+            quality = GeomanticQuality.MUMTAZIJ,
+            movement = GeomanticMovement.THABIT,
+            isMasculine = false,
+            bazdahValue = 120,
+            bodyPartFr = "Corps entier",
+            bodyPartAr = "سائر الجسد",
+            rows = listOf(true, true, true, true)
+        ),
+        GeomanticFigure(
+            id = 16,
+            nameAr = "قبض داخل",
+            nameFr = "Qabd Dakhil",
+            tradName = "Ousmana",
+            lettersAr = "ك ظ",
+            element = GeomanticElement.AIR,
+            planetAr = "زهرة / القمر",
+            planetFr = "Vénus / Lune",
+            zodiacAr = "السرطان",
+            zodiacFr = "Cancer",
+            quality = GeomanticQuality.SAD,
+            movement = GeomanticMovement.DAKHIL,
+            isMasculine = false,
+            bazdahValue = 136,
+            bodyPartFr = "Cuisse gauche",
+            bodyPartAr = "الفخذ الأيسر",
+            rows = listOf(true, false, true, false)
+        )
+    )
+
+    private val figureByIdMap: Map<Int, GeomanticFigure> = allFigures.associateBy { it.id }
+
+    fun figureById(id: Int): GeomanticFigure = figureByIdMap[id] ?: allFigures.first()
+
+    fun findFigureByRows(rows: List<Boolean>): GeomanticFigure {
+        return allFigures.firstOrNull { it.rows == rows } ?: allFigures.first()
+    }
+
+    /**
+     * Addition géomantique traditionnelle (Darb / التوليد) :
+     * Pair + Pair = Pair (2), Impair + Impair = Pair (2), Pair + Impair = Impair (1).
+     * Comme false = 1 (Fard) et true = 2 (Zouj), le résultat est simplement (a == b).
+     */
+    fun combineFigures(a: GeomanticFigure, b: GeomanticFigure): GeomanticFigure {
+        val combinedRows = List(4) { i -> a.rows[i] == b.rows[i] }
+        return findFigureByRows(combinedRows)
+    }
+
+    fun oppositeFigure(fig: GeomanticFigure): GeomanticFigure {
+        return findFigureByRows(fig.rows.map { !it })
+    }
+
+    /**
+     * Extraction complète d'un Takht à 16 maisons à partir des 4 Mères (M1..M4).
+     */
+    fun buildShieldFromMothers(
+        m1: GeomanticFigure,
+        m2: GeomanticFigure,
+        m3: GeomanticFigure,
+        m4: GeomanticFigure
+    ): List<GeomanticFigure> {
+        val mothers = listOf(m1, m2, m3, m4)
+        // Filles M5..M8 lues horizontalement depuis les rangs des 4 Mères
+        val d1 = findFigureByRows(mothers.map { it.rows[0] })
+        val d2 = findFigureByRows(mothers.map { it.rows[1] })
+        val d3 = findFigureByRows(mothers.map { it.rows[2] })
+        val d4 = findFigureByRows(mothers.map { it.rows[3] })
+
+        // Nièces M9..M12
+        val n1 = combineFigures(m1, m2)
+        val n2 = combineFigures(m3, m4)
+        val n3 = combineFigures(d1, d2)
+        val n4 = combineFigures(d3, d4)
+
+        // Témoins M13 (Droit = n1+n2) & M14 (Gauche = n3+n4)
+        val w1 = combineFigures(n1, n2)
+        val w2 = combineFigures(n3, n4)
+
+        // Juge M15 = M13 + M14
+        val judge = combineFigures(w1, w2)
+
+        // Conclave / Aqiba M16 = M15 + M1
+        val aqiba = combineFigures(judge, m1)
+
+        return listOf(m1, m2, m3, m4, d1, d2, d3, d4, n1, n2, n3, n4, w1, w2, judge, aqiba)
+    }
+
+    // Opérations de rapport (Al-Falk p. 40 & Bulugh p. 93)
+    fun nazar(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(2)) // + Al-Ihyan
+    fun nutq(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(7)) // + Humra
+    fun ittisal(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(4)) // + Al-Bayad
+    fun infisal(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(8)) // + Ankis
+    fun shahid(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(14)) // + Qabd Kharij
+
+    val housesMeta: List<HouseMeta> = listOf(
+        HouseMeta(1, "النفس والحياة", "La Vie / Le Consultant", "Âme, corps, intention", GeomanticElement.FEU, "Mères"),
+        HouseMeta(2, "المال والكسب", "Les Biens / Finances", "Revenus, acquis", GeomanticElement.TERRE, "Mères"),
+        HouseMeta(3, "الإخوة والحركة", "Frères & Trajets", "Proches, déplacements", GeomanticElement.AIR, "Mères"),
+        HouseMeta(4, "الآباء والوطن", "Foyer & Parents", "Terre, demeure, fin", GeomanticElement.EAU, "Mères"),
+        HouseMeta(5, "الأولاد والأفراح", "Enfants & Joie", "Projets, amour, nouvelles", GeomanticElement.FEU, "Filles"),
+        HouseMeta(6, "المرض والخدم", "Maladie & Serviteurs", "Épreuves, obstacles", GeomanticElement.TERRE, "Filles"),
+        HouseMeta(7, "النكاح والشريك", "Mariage & Partenaire", "Autrui, adversaire", GeomanticElement.AIR, "Filles"),
+        HouseMeta(8, "الموت والخوف", "Secrets & Pertes", "Inconnu, héritage", GeomanticElement.EAU, "Filles"),
+        HouseMeta(9, "السفر والدين", "Voyages & Science", "Lointain, spiritualité", GeomanticElement.FEU, "Nièces"),
+        HouseMeta(10, "الملك والسلطان", "Pouvoir & Honneur", "Autorité, carrière", GeomanticElement.TERRE, "Nièces"),
+        HouseMeta(11, "الرجاء والأصدقاء", "Espoirs & Alliés", "Soutien, vœux", GeomanticElement.AIR, "Nièces"),
+        HouseMeta(12, "الأعداء والسجن", "Ennemis cachés", "Blocages, envie", GeomanticElement.EAU, "Nièces"),
+        HouseMeta(13, "الشاهد الأيمن", "Témoin Droit (Passé)", "Saisine du demandeur", GeomanticElement.FEU, "Témoins"),
+        HouseMeta(14, "الشاهد الأيسر", "Témoin Gauche (Futur)", "Aboutissement de l'objet", GeomanticElement.AIR, "Témoins"),
+        HouseMeta(15, "الميزان (القاضي)", "Le Juge (Al-Qadi)", "Verdict suprême (pair)", GeomanticElement.EAU, "Juge"),
+        HouseMeta(16, "عاقبة العاقبة", "Conclave (Al-Aqiba)", "Sceau final (M15 + M1)", GeomanticElement.TERRE, "Sentence")
+    )
+
+    /**
+     * Les 8 Tasaqīn authentiques extraits des manuscrits (Al-Falk, Bulugh, Madaan).
+     */
+    val allTaskins: List<TaskinDefinition> = listOf(
+        TaskinDefinition(
+            id = "zinati_sakan",
+            nameFr = "Taskīn Al-Zinātī (Au repos)",
+            nameAr = "تسكين السكنى / الزناتي",
+            sourceRef = "Madaan PDF p. 41 (imp. 38) • Bulugh PDF p. 58 (imp. 57)",
+            ruleSummaryFr = "Ordre classique de demeure au repos : Al-Ihyan ouvre M1 (Feu), Qabd Dakhil M2 (Biens), Uqla en M6 (Épreuve) et Tariq conclut M16.",
+            figureIds = listOf(2, 16, 14, 15, 3, 10, 8, 7, 4, 9, 12, 6, 5, 1, 11, 13)
+        ),
+        TaskinDefinition(
+            id = "bazdah",
+            nameFr = "Taskīn Bazdaḥ (Nombres)",
+            nameAr = "تسكين بزدح / العدد والمدد",
+            sourceRef = "Al-Falk Al-Mashhoun PDF pp. 49 & 52 (imp. 47 & 50)",
+            ruleSummaryFr = "Règle mathématique « بزدح » : Feu=2, Air=7, Eau=4, Terre=8 (somme mod 16). Associé aux nombres triangulaires 1, 3, 6, 10 … 136 pour calculer les délais.",
+            figureIds = listOf(1, 2, 3, 4, 13, 14, 7, 8, 9, 10, 11, 12, 6, 5, 16, 15)
+        ),
+        TaskinDefinition(
+            id = "daira",
+            nameFr = "Taskīn Al-Dā’ira (L'Origine)",
+            nameAr = "تسكين الدائرة / الأصل",
+            sourceRef = "Bulugh PDF p. 58 (imp. 57) • Al-Falk PDF p. 51 (imp. 49)",
+            ruleSummaryFr = "Variante répandue dans les traités imprimés (Bulugh p. 57 imp.), inversant notamment (5↔13), (6↔14) et (15↔16) par rapport à Bazdaḥ.",
+            figureIds = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
+        ),
+        TaskinDefinition(
+            id = "abdah",
+            nameFr = "Taskīn Abdaḥ (Cheikh Khalaf)",
+            nameAr = "تسكين أبدح",
+            sourceRef = "Bulugh PDF p. 58 (imp. 57) • Al-Falk PDF p. 56 (imp. 54) • Madaan PDF p. 46 (imp. 43)",
+            ruleSummaryFr = "Progression binaire « أبدح » : Feu=1, Air=2, Eau=4, Terre=8 pour les points ouverts (Fard), Jama'a fermée = 16.",
+            figureIds = listOf(2, 7, 9, 4, 14, 11, 6, 8, 10, 16, 1, 12, 5, 3, 13, 15)
+        ),
+        TaskinDefinition(
+            id = "tabia",
+            nameFr = "Taskīn Al-Ṭabī‘a (Nature)",
+            nameAr = "تسكين الطبيعة",
+            sourceRef = "Al-Falk Al-Mashhoun PDF pp. 36 & 58 (imp. 34 & 56)",
+            ruleSummaryFr = "Takht complet engendré par les 4 Mères (Humra, Al-Ihyan, Utba Kharija, Naqi al-Khad) sans aucune répétition sur les 16 maisons.",
+            figureIds = listOf(7, 2, 6, 5, 3, 14, 12, 8, 9, 16, 1, 4, 10, 13, 11, 15)
+        ),
+        TaskinDefinition(
+            id = "ayqagh",
+            nameFr = "Taskīn Ayqaġ (Rangs 1–1000)",
+            nameAr = "تسكين أيقغ / المراتب",
+            sourceRef = "Al-Falk PDF p. 55 (imp. 53) • Bulugh PDF p. 57 (imp. 56)",
+            ruleSummaryFr = "Valeur décimale « أيقغ » des points ouverts : Feu=1, Air=10, Eau=100, Terre=1000, puis réduction par 16.",
+            figureIds = listOf(2, 16, 1, 4, 14, 3, 13, 8, 10, 7, 9, 12, 5, 11, 6, 15)
+        ),
+        TaskinDefinition(
+            id = "huruf",
+            nameFr = "Taskīn Al-Ḥurūf (Lettres)",
+            nameAr = "تسكين الحروف",
+            sourceRef = "Bulugh PDF p. 50 (imp. 49) • Al-Falk PDF p. 31 (imp. 29) • Madaan PDF p. 45 (imp. 42)",
+            ruleSummaryFr = "Ordre des 28 lettres arabes de l'Abjad réparties sur les 16 figures pour l'extraction des noms (Al-Damir & Al-Ism).",
+            figureIds = listOf(2, 8, 7, 4, 9, 12, 3, 6, 1, 5, 16, 14, 15, 10, 11, 13)
+        ),
+        TaskinDefinition(
+            id = "addad",
+            nameFr = "Taskīn Al-Aḍdād (Opposés)",
+            nameAr = "تسكين الأضداد",
+            sourceRef = "Al-Falk Al-Mashhoun PDF p. 53 (imp. 51)",
+            ruleSummaryFr = "Chaque paire (M1–M2, M3–M4, …) oppose deux figures complémentaires dont tous les rangs ouverts/fermés sont inversés.",
+            figureIds = listOf(1, 4, 2, 3, 14, 16, 7, 5, 9, 12, 8, 6, 13, 15, 10, 11)
+        )
+    )
+
+    val workedManuscriptThemes: List<GeomanticShieldTheme> = listOf(
+        GeomanticShieldTheme(
+            id = "zinati_repos",
+            titleFr = "Thème au repos — Taskīn Al-Zinātī",
+            titleAr = "تخت السكنى للزناتي",
+            sourceRef = "Madaan PDF p. 41 (imp. 38) • Bulugh PDF p. 58 (imp. 57)",
+            descriptionFr = "Disposition canonique de référence attribuant à chacune des 16 maisons la figure correspondant à sa nature propre.",
+            interpretationBullets = listOf(
+                "M1 (Al-Ihyan) : ouverture franche et rectitude du consultant.",
+                "M2 (Qabd Dakhil) : entrée des biens et conservation de l'acquis.",
+                "M6 (Uqla) : entrave ou maladie attachée au lieu de l'épreuve.",
+                "M15 (Ijtima') & M16 (Tariq) : réunion des preuves puis mise en mouvement."
+            ),
+            houses = allTaskins[0].figureIds.map { figureById(it) }
+        ),
+        GeomanticShieldTheme(
+            id = "falk_p29",
+            titleFr = "Takht complet — Exemple d'Al-Falk (p. 29 imp.)",
+            titleAr = "تخت الفلك المشحون (صفحة ٢٩)",
+            sourceRef = "Al-Falk Al-Mashhoun, Bāb 1, p. 29 imp. (PDF p. 31)",
+            descriptionFr = "Thème complet tiré par les lettres ف ض ه ح : M1=Al-Ihyan, M2=Naqi al-Khad, M3=Nusra Kharija, M4=Utba Kharija.",
+            interpretationBullets = listOf(
+                "Les 4 Mères : Al-Ihyan (ف), Naqi al-Khad (ض), Nusra Kharija (ه), Utba Kharija (ح).",
+                "Filles M5–M8 : Tariq, Nusra Dakhila, Qabd Kharij, Humra.",
+                "Témoins M13 (Ankis) & M14 (Naqi al-Khad) produisent le Juge M15 (Nusra Kharija — 4 pts pairs).",
+                "Conclusion M16 (M15 + M1) = Humra : vigilance et force d'action."
+            ),
+            houses = buildShieldFromMothers(
+                figureById(2), // Al-Ihyan
+                figureById(5), // Naqi al-Khad
+                figureById(9), // Nusra Kharija
+                figureById(6)  // Utba Kharija
+            )
+        ),
+        GeomanticShieldTheme(
+            id = "falk_p34_nature",
+            titleFr = "Takht de la Nature — Sans répétition (p. 34 imp.)",
+            titleAr = "تخت تسكين الطبيعة (صفحة ٣٤)",
+            sourceRef = "Al-Falk Al-Mashhoun, p. 34 imp. (PDF p. 36)",
+            descriptionFr = "Le seul Takht engendré mathématiquement où les 16 figures apparaissent exactement une fois chacune.",
+            interpretationBullets = listOf(
+                "M1 (Humra), M2 (Al-Ihyan), M3 (Utba Kharija), M4 (Naqi al-Khad).",
+                "M13 (Uqla) et M14 (Tariq) engendrent le Juge M15 = Ijtima' (4 pts pairs).",
+                "M16 = Jama'a (8 pts) : rassemblement complet de toutes les figures."
+            ),
+            houses = buildShieldFromMothers(
+                figureById(7), // Humra
+                figureById(2), // Al-Ihyan
+                figureById(6), // Utba Kharija
+                figureById(5)  // Naqi al-Khad
+            )
+        ),
+        GeomanticShieldTheme(
+            id = "bulugh_bab1",
+            titleFr = "Illustration pédagogique — Bāb 1 (Bulugh)",
+            titleAr = "تخت تعليمي — بلوغ الأمل (باب ١)",
+            sourceRef = "Bulugh al-Amal (Al-Toukhi), Bāb 1, pp. 5–7 imp. (PDF pp. 6–8)",
+            descriptionFr = "Thème d'exercice illustrant la règle d'engendrement du Bāb 1 (4 Mères → 4 Filles → 4 Nièces → M13/M14 → M15 pair → M16).",
+            interpretationBullets = listOf(
+                "M1 (Al-Ihyan 1222) et M2 (Qabd Dakhil 2121) annoncent une intention droite et un gain entrant.",
+                "M3 (Nusra Dakhila 2211) et M4 (Jama'a 2222) apportent soutien collectif et ancrage solide.",
+                "Les Filles M5–M8 redistribuent les quatre éléments vers les Nièces M9–M12.",
+                "Vérifie toujours la parité du Juge M15 (nombre pair de points total) avant de conclure sur M16."
+            ),
+            houses = buildShieldFromMothers(
+                figureById(2),  // Al-Ihyan
+                figureById(16), // Qabd Dakhil
+                figureById(12), // Nusra Dakhila
+                figureById(15)  // Jama'a
+            )
+        ),
+        GeomanticShieldTheme(
+            id = "madaan_p101",
+            titleFr = "Takht lithographié — Madaan ul Ramal (p. 101 imp.)",
+            titleAr = "تخت تطبيقي — معدن الرمل (صفحة ١٠١)",
+            sourceRef = "Madaan ul Ramal (Lucknow), p. 101 imp. (PDF p. 104)",
+            descriptionFr = "Cas pratique exact gravé à la page 101 : M1=Al-Bayad, M2=Tariq, M3=Qabd Kharij, M4=Ijtima'.",
+            interpretationBullets = listOf(
+                "M1 (Al-Bayad) : figure d'Eau en maison du Feu ; valeur d'Eau en Abdaḥ = 4 (4 années d'épreuve).",
+                "M7 (Tariq) : figure d'Eau forte dans la 7e maison ; M9 (Al-Jawdala) × M1 (Al-Bayad) = Tariq.",
+                "M12 (Naqi al-Khad) : figure mobile néfaste confirmant l'épreuve ; M13 (Ankis) : témoin droit néfaste.",
+                "M15 (Uqla) & M16 (Naqi al-Khad) : bouclier fidèle aux 16 figures de la lithographie p. 101."
+            ),
+            houses = buildShieldFromMothers(
+                figureById(4),  // Al-Bayad (M1)
+                figureById(13), // Tariq (M2)
+                figureById(14), // Qabd Kharij (M3)
+                figureById(11)  // Ijtima' (M4)
+            )
+        ),
+        GeomanticShieldTheme(
+            id = "falk_p295",
+            titleFr = "Takht de la Zaïrja — Repas du soir (Al-Falk, p. 295)",
+            titleAr = "تخت الزايرجة — الفلك المشحون (ص ٢٩٥)",
+            sourceRef = "Al-Falk Al-Mashhoun, p. 295 imp. (PDF p. 297)",
+            descriptionFr = "Exemple de Zaïrja ramlique : « Quel sera notre repas ce soir ? » — M1=Uqla, M2=Ankis, M3=Qabd Dakhil, M4=Qabd Dakhil.",
+            interpretationBullets = listOf(
+                "Les 4 Mères : M1 (Uqla), M2 (Ankis), M3 (Qabd Dakhil), M4 (Qabd Dakhil).",
+                "Somme des points de Feu ouverts = 8 (8×8=64, mod 9 → 1 = Alif) ; Air ouvert = 7 (7×7=49, mod 12 → 1 = Alif).",
+                "Témoins M13 (Al-Ihyan) & M14 (Humra) → Juge M15 (Nusra Kharija) & M16 (Qabd Dakhil)."
+            ),
+            houses = buildShieldFromMothers(
+                figureById(10), // Uqla
+                figureById(8),  // Ankis
+                figureById(16), // Qabd Dakhil
+                figureById(16)  // Qabd Dakhil
+            )
+        ),
+        GeomanticShieldTheme(
+            id = "falk_p360",
+            titleFr = "Takht du Ḍamīr marqué (×) — Al-Falk (p. 360)",
+            titleAr = "تخت استخراج الضمير — الفلك المشحون (ص ٣٦٠)",
+            sourceRef = "Al-Falk Al-Mashhoun, p. 360 imp. (PDF p. 362)",
+            descriptionFr = "Démonstration de marquage (×) et comptage du Ḍamīr : M1=Qabd Kharij, M2=Naqi al-Khad, M3=Nusra Kharija, M4=Qabd Dakhil.",
+            interpretationBullets = listOf(
+                "Le Juge M15 (Nusra Kharija) est identique à M3 : on compte de M3 à M15 (= 13).",
+                "En comptant 13 depuis le Juge M15 marqué (×), le compte s'arrête sur M12 qui contient Uqla.",
+                "M13 (Al-Ihyan), M14 (Humra), M15 (Nusra Kharija), M16 (Ijtima')."
+            ),
+            houses = buildShieldFromMothers(
+                figureById(14), // Qabd Kharij
+                figureById(5),  // Naqi al-Khad
+                figureById(9),  // Nusra Kharija
+                figureById(16)  // Qabd Dakhil
+            )
+        ),
+        GeomanticShieldTheme(
+            id = "bulugh_marid",
+            titleFr = "Thème appliqué du Malade & du Commerce (Bulugh p. 58 imp.)",
+            titleAr = "تخت المريض وكسب المال — بلوغ الأمل (ص ٥٨)",
+            sourceRef = "Bulugh al-Amal, Bāb fī Bayān al-Taskīn, pp. 57–59 imp. (PDF pp. 58–60)",
+            descriptionFr = "Cas clinique et financier authentique analysé par Sheikh Al-Tūkhī : M6 (Al-‘Aqla), M15 (Al-Ijtimā‘) et M14 (Al-Ankīs).",
+            interpretationBullets = listOf(
+                "M6 (Al-‘Aqla) : la question porte sur un malaise financier lié à l'autorité (Al-Ijtimā‘ en M10 dans le Taskīn d'Al-Zinātī).",
+                "M13 (Rāyat al-Faraḥ) et M14 (Al-Ankīs) mènent au Juge M15 (Al-Ijtimā‘ — 6 pts pairs).",
+                "M16 (Naṣra Khārija) : issue salutaire et déblocage progressif du négoce.",
+                "Confirmation du consultant : « La question porte sur un blocage d'argent, non sur une maladie corporelle ! »"
+            ),
+            houses = buildShieldFromMothers(
+                figureById(1), // Al-Jawdala
+                figureById(2), // Al-Ihyan
+                figureById(2), // Al-Ihyan
+                figureById(7)  // Humra
+            )
+        )
+    )
+
+    /**
+     * Les 28 lettres de l'Abjad avec leur valeur numérique et leur figure en Taskīn al-Ḥurūf (Bulugh p. 49).
+     */
+    val abjadLetters: List<AbjadLetter> = listOf(
+        AbjadLetter("ا", "Alif", 1, 2),
+        AbjadLetter("ب", "Ba", 2, 8),
+        AbjadLetter("ج", "Jim", 3, 7),
+        AbjadLetter("د", "Dal", 4, 4),
+        AbjadLetter("ه", "Ha", 5, 9),
+        AbjadLetter("و", "Waw", 6, 12),
+        AbjadLetter("ز", "Zay", 7, 3),
+        AbjadLetter("ح", "Hha", 8, 6),
+        AbjadLetter("ط", "Ta", 9, 1),
+        AbjadLetter("ي", "Ya", 10, 5),
+        AbjadLetter("ك", "Kaf", 20, 16),
+        AbjadLetter("ل", "Lam", 30, 14),
+        AbjadLetter("م", "Mim", 40, 15),
+        AbjadLetter("ن", "Nun", 50, 10),
+        AbjadLetter("س", "Sin", 60, 11),
+        AbjadLetter("ع", "Ayn", 70, 13),
+        AbjadLetter("ف", "Fa", 80, 2),
+        AbjadLetter("ص", "Sad", 90, 8),
+        AbjadLetter("ق", "Qaf", 100, 7),
+        AbjadLetter("ر", "Ra", 200, 4),
+        AbjadLetter("ش", "Shin", 300, 9),
+        AbjadLetter("ت", "Ta'", 400, 12),
+        AbjadLetter("ث", "Tha", 500, 3),
+        AbjadLetter("خ", "Kha", 600, 6),
+        AbjadLetter("ذ", "Dhal", 700, 1),
+        AbjadLetter("ض", "Dad", 800, 5),
+        AbjadLetter("ظ", "Za", 900, 16),
+        AbjadLetter("غ", "Ghayn", 1000, 14)
+    )
+}

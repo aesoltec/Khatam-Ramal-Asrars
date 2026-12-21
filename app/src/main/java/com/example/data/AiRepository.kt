@@ -1,0 +1,238 @@
+package com.example.data
+
+import android.util.Log
+import com.example.khatam.KhatamOrder
+import com.example.khatam.KhatamSquareResult
+import com.example.khatam.parseKhatamSquareJson
+import com.google.firebase.Firebase
+import com.google.firebase.ai.GenerativeModel
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.ServerException
+import com.google.firebase.ai.type.ThinkingLevel
+import com.google.firebase.ai.type.generationConfig
+import com.google.firebase.ai.type.thinkingConfig
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withTimeout
+
+private const val TAG = "AiRepository"
+private const val PRIMARY_TIMEOUT_MS = 25_000L
+private const val FALLBACK_TIMEOUT_MS = 35_000L
+
+private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:429|503|504)\\b")
+private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403)\\b")
+private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
+    "unavailable", "overloaded", "high demand", "resource exhausted",
+    "resource_exhausted", "quota", "rate limit", "too many requests", "deadline exceeded"
+)
+
+class AiRepository {
+    private val khatamSquareSchema = Schema.obj(
+        properties = mapOf(
+            "titleFr" to Schema.string(description = "Titre poétique en français du Khatam / Wafq"),
+            "titleAr" to Schema.string(description = "Titre traditionnel en arabe"),
+            "divineNameAr" to Schema.string(description = "Nom Divin (al-Asmā’ al-Ḥusnā) approprié en arabe avec vocalisation"),
+            "divineNameTranslit" to Schema.string(description = "Translittération du Nom Divin (ex: Ya Fattāḥu)"),
+            "fawatihLetterAr" to Schema.string(description = "Une lettre des 7 Fawātiḥ parmi ف ج ش ث ظ خ ز"),
+            "abjadTotal" to Schema.integer(description = "Valeur numérique totale Abjad Kabīr calculée pour ce sceau"),
+            "magicConstant" to Schema.integer(description = "Constante magique exacte (somme de chaque ligne, colonne et diagonale)"),
+            "gridSize" to Schema.integer(description = "Ordre N du carré magique (3, 4 ou 5)"),
+            "cells" to Schema.array(
+                items = Schema.integer(),
+                description = "Tableau plat ligne par ligne (row-major) de exactement N*N entiers positifs formant un carré magique parfait"
+            ),
+            "sacredVerseAr" to Schema.string(description = "Verset coranique court (ex: de la Fatiha ou autre verset authentique) en arabe"),
+            "sacredVerseFr" to Schema.string(description = "Traduction française fidèle du verset"),
+            "recommendedDay" to Schema.string(description = "Jour de la semaine recommandé"),
+            "recommendedTime" to Schema.string(description = "Moment/heure spirituelle recommandée (ex: après Fajr ou avant le coucher)"),
+            "recommendedZikrCount" to Schema.integer(description = "Nombre traditionnel de récitations (ex: 100, 313, 489 ou valeur Abjad)"),
+            "incenseNote" to Schema.string(description = "Conseil d'encens / fumigation traditionnelle (ex: lubān, oud, bois d'aloès)"),
+            "ritualInstructions" to Schema.string(description = "Instructions traditionnelles claires d'écriture et de pratique (feuille blanche, lavage ou port)"),
+            "spiritualCommentary" to Schema.string(description = "Explication spirituelle et numérique en français de l'harmonie de ce carré")
+        )
+    )
+
+    private fun createModel(modelName: String, level: ThinkingLevel): GenerativeModel {
+        return Firebase.ai.generativeModel(
+            modelName = modelName,
+            generationConfig = generationConfig {
+                thinkingConfig = thinkingConfig {
+                    thinkingLevel = level
+                }
+            }
+        )
+    }
+
+    private fun createKhatamJsonModel(modelName: String, level: ThinkingLevel): GenerativeModel {
+        return Firebase.ai.generativeModel(
+            modelName = modelName,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = khatamSquareSchema
+                maxOutputTokens = 4096
+                thinkingConfig = thinkingConfig {
+                    thinkingLevel = level
+                }
+            }
+        )
+    }
+
+    private val primaryModel by lazy {
+        createModel("gemini-4-hydrogen", ThinkingLevel.LOW)
+    }
+
+    private val fallbackModel by lazy {
+        createModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL)
+    }
+
+    private val primaryKhatamModel by lazy {
+        createKhatamJsonModel("gemini-4-hydrogen", ThinkingLevel.LOW)
+    }
+
+    private val fallbackKhatamModel by lazy {
+        createKhatamJsonModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL)
+    }
+
+    private fun isTransientAiFailure(e: Exception): Boolean {
+        if (e is RequestTimeoutException || e is QuotaExceededException) return true
+        if (e is ServerException) {
+            val message = e.message.orEmpty().lowercase()
+            if ("app check" in message || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message)) {
+                return false
+            }
+            return TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message) ||
+                TRANSIENT_SERVER_ERROR_PHRASES.any { phrase -> phrase in message }
+        }
+        return false
+    }
+
+    private suspend fun <T> runWithFallback(
+        block: suspend (GenerativeModel) -> T
+    ): T = runWithFallback(primaryModel, fallbackModel, block)
+
+    private suspend fun <T> runWithFallback(
+        primary: GenerativeModel,
+        fallback: GenerativeModel,
+        block: suspend (GenerativeModel) -> T
+    ): T {
+        try {
+            return withTimeout(PRIMARY_TIMEOUT_MS) { block(primary) }
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            Log.w(TAG, "Primary model timed out; falling back", e)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!isTransientAiFailure(e)) throw e
+            Log.w(TAG, "Primary model hit transient error; falling back", e)
+        }
+        return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallback) }
+    }
+
+    suspend fun generateText(prompt: String): String {
+        return runWithFallback { model ->
+            val response = model.generateContent(prompt)
+            response.text ?: throw IllegalStateException("Model returned empty response")
+        }
+    }
+
+    fun streamText(prompt: String): Flow<String> = flow {
+        val fullText = runWithFallback { model ->
+            val sb = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    sb.append(delta)
+                    emit(sb.toString())
+                }
+            }
+            sb.toString()
+        }
+        if (fullText.isEmpty()) {
+            throw IllegalStateException("Model returned empty response stream")
+        }
+    }
+
+    suspend fun generateKhatamSquare(
+        intent: String,
+        sacredName: String,
+        order: KhatamOrder,
+        dayLabel: String,
+        fawatihLetter: String,
+        userAbjadHint: Int
+    ): KhatamSquareResult {
+        val n = order.size
+        val baseHint = when (n) {
+            3 -> "Carré de base 3×3 (Lo Shu / Budūḥ, constante 15) : [4,9,2, 3,5,7, 8,1,6]. Pour tout décalage entier positif k >= 0, ajoute k à chaque case : la nouvelle constante magique est exactement 15 + 3*k."
+            4 -> "Carré de base 4×4 (Murabba‘ traditionnel, constante 34) : [16,3,2,13, 5,10,11,8, 9,6,7,12, 4,15,14,1]. Pour tout décalage entier positif k >= 0, ajoute k à chaque case : la nouvelle constante magique est exactement 34 + 4*k."
+            else -> "Carré de base 5×5 (Mukhammas siamois, constante 65) : [17,24,1,8,15, 23,5,7,14,16, 4,6,13,20,22, 10,12,19,21,3, 11,18,25,2,9]. Pour tout décalage entier positif k >= 0, ajoute k à chaque case : la nouvelle constante magique est exactement 65 + 5*k."
+        }
+
+        val shiftNote = if (userAbjadHint > order.baseSum) {
+            val k = ((userAbjadHint - order.baseSum) / n).coerceAtLeast(1)
+            "Indice Abjad calculé depuis le nom/mot fourni : $userAbjadHint. Utilise un décalage k = $k (ou un entier positif proche et harmonieux) afin que le carré soit personnalisé pour ce consultant et que magicConstant = ${order.baseSum} + $n*k."
+        } else {
+            "Choisis un Nom Divin authentique adapté à l'intention, calcule sa valeur Abjad Kabīr, et choisis un entier k >= 1 (ex: k tel que la constante magique soit exactement ${order.baseSum} + $n*k et cohérente avec le Nom Divin ou l'intention)."
+        }
+
+        val prompt = """
+            Tu es un maître érudit et respectueux en Khatam Souleyman (خاتم سليمان / Sceau de Salomon), science des lettres (Ilm al-Ḥurūf), Awfāq (الأوفاق) et Zikr de la sourate Al-Fātiḥa.
+            Réponds en français clair, noble et spirituel, avec les titres/noms sacrés en arabe authentique.
+
+            Demande du consultant :
+            - Intention spirituelle : "$intent"
+            - Nom / mot sacré optionnel : "${sacredName.ifBlank { "(aucun fourni — choisir le Nom Divin idéal)" }}"
+            - Ordre du carré magique demandé : $n × $n (gridSize = $n, exactement ${n * n} cases)
+            - Jour choisi : $dayLabel (lettre Fawātiḥ associée : $fawatihLetter)
+
+            RÈGLE MATHÉMATIQUE STRICTE (OBLIGATOIRE) :
+            $baseHint
+            $shiftNote
+            Vérifie mentalement avant de répondre :
+            1) cells contient exactement ${n * n} entiers positifs tous distincts.
+            2) Chaque ligne, chaque colonne et les deux diagonales principales ont EXACTEMENT la somme magicConstant.
+            3) N'arrondis pas magicConstant et ne modifie aucune case arbitrairement : applique simplement base[i] + k pour tout i de 0 à ${n * n - 1}.
+        """.trimIndent()
+
+        val jsonString = runWithFallback(
+            primary = primaryKhatamModel,
+            fallback = fallbackKhatamModel
+        ) { model ->
+            val buffer = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    buffer.append(delta)
+                }
+            }
+            buffer.toString()
+        }
+
+        if (jsonString.isBlank()) {
+            throw IllegalStateException("Le modèle Gemini a retourné un carré vide.")
+        }
+
+        return parseKhatamSquareJson(jsonString, intent = intent)
+    }
+
+    suspend fun consultRamalAndKhatam(question: String): String {
+        val prompt = """
+            Tu es un maître érudit en Ilm al-Ramal (علم الرمل) et Khatam Souleyman (خاتم سليمان) d'après les traités classiques (Madaan ul Ramal, Al-Falk Al-Mashhoun, Bulugh al-Amal, Khatam Souleyman AS).
+            Question du consultant :
+            "$question"
+
+            Rédige une réponse sage, respectueuse et structurée en français expliquant :
+            1. Les Maisons géomantiques concernées (parmi M1 à M16).
+            2. Les figures indicatrices clés (avec leurs noms arabes et français) et leur équilibre élémentaire.
+            3. La recommandation de Khatam / Zikr / verset de la Fātiḥa associée pour l'ouverture et la sérénité.
+        """.trimIndent()
+        return generateText(prompt)
+    }
+}
