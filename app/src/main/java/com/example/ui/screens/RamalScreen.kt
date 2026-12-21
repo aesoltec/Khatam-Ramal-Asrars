@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import android.content.Context
+import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -9,30 +12,58 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BookmarkAdd
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
+import com.example.data.LocalRamalStore
+import com.example.geomancy.GeomancyEngine
 import com.example.ui.AiViewModel
-import com.example.ui.UiState
-import com.example.ui.components.GeomanticFigureGlyph
+import com.example.ui.RamalInterpretationState
+import com.example.ui.components.GeomanticShieldBoard
+import com.example.ui.components.RamalElementBalanceCard
+import com.example.ui.components.RamalFigurePickerSheet
+import com.example.ui.components.RamalHistorySheet
+import com.example.ui.components.RamalHouseInspectorSheet
+import com.example.ui.components.RamalTierCard
 import com.example.ui.components.SahelianChevronBorder
+import com.example.ui.components.SahelianTalismanDiamond
+import com.example.ui.components.SandStrikeRitualSheet
 import com.example.ui.theme.SahelCrimson
 import com.example.ui.theme.SahelGoldRim
+import com.example.ui.theme.SahelSandGold
 import com.example.ui.theme.SahelSandOchre
+import kotlinx.coroutines.launch
 
 private val quickRamalTopics = listOf(
+    "Lecture générale" to "Donne une lecture générale complète de ce tirage : situation actuelle, dynamique et conseil spirituel.",
     "Voyage" to "Quel est le présage concernant mon prochain voyage ?",
     "Commerce & Rizq" to "Comment évoluera mon commerce et mon ouverture financière (Rizq) ?",
     "Santé" to "Quelle indication donnent les maisons géomantiques sur la santé et le rétablissement ?",
@@ -43,275 +74,724 @@ private val quickRamalTopics = listOf(
 
 @Composable
 fun RamalScreen(viewModel: AiViewModel) {
-    val ramalState by viewModel.ramalState.collectAsStateWithLifecycle()
     val activeTheme by viewModel.activeShieldTheme.collectAsStateWithLifecycle()
     val notationMode by viewModel.notationMode.collectAsStateWithLifecycle()
-    var questionInput by remember { mutableStateOf("") }
+    val overriddenIndices by viewModel.overriddenHouseIndices.collectAsStateWithLifecycle()
+    val interpState by viewModel.ramalInterpretationState.collectAsStateWithLifecycle()
+    val savedReadings by viewModel.savedReadings.collectAsStateWithLifecycle()
+
+    val houses = activeTheme.houses
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val clipboard = LocalClipboardManager.current
     val scrollState = rememberScrollState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    val copiedToast = stringResource(R.string.ramal_copied_toast)
+    val savedToast = stringResource(R.string.ramal_save_toast)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        // En-tête Ilm al-Ramal
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = SahelCrimson,
-                border = BorderStroke(1.2.dp, SahelGoldRim),
-                modifier = Modifier.size(44.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Default.Psychology,
-                        contentDescription = null,
-                        tint = SahelGoldRim,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Ilm al-Ramal (علم الرمل)",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = "Consultation géomantique • 16 Maisons & Traités classiques",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+    var questionInput by remember { mutableStateOf("") }
+    var showShieldPreview by remember { mutableStateOf(false) }
+    var showSandRitual by remember { mutableStateOf(false) }
+    var showHistorySheet by remember { mutableStateOf(false) }
+    var pickerHouseIndex by remember { mutableStateOf<Int?>(null) }
+    var inspectorHouseIndex by remember { mutableStateOf<Int?>(null) }
 
-        SahelianChevronBorder(
-            height = 10.dp,
-            color = SahelGoldRim,
-            tintBg = SahelCrimson,
-            modifier = Modifier.clip(RoundedCornerShape(4.dp))
-        )
+    val currentInterpretationText = when (val s = interpState) {
+        is RamalInterpretationState.Success -> s.fullText
+        is RamalInterpretationState.Streaming -> s.partialText
+        else -> ""
+    }
 
-        // Carte raccourci vers le Takht interactif à 16 Maisons
-        val judgeFigure = activeTheme.houses.getOrNull(14)
-        Card(
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .clickable { viewModel.setActiveTab(3) }
-                .testTag("ramal_open_takht_card"),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            border = BorderStroke(1.2.dp, SahelSandOchre)
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Header with Talisman Diamond & Notation toggle
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (judgeFigure != null) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, SahelSandOchre.copy(alpha = 0.7f)),
-                        modifier = Modifier.size(width = 48.dp, height = 56.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(4.dp)) {
-                            GeomanticFigureGlyph(
-                                rows = judgeFigure.rows,
-                                notationMode = notationMode,
-                                dotRadiusDp = 2.8.dp,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                    }
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.GridView,
-                        contentDescription = null,
-                        tint = SahelCrimson,
-                        modifier = Modifier.size(32.dp)
-                    )
+                val judgeFig = houses.getOrNull(14)
+                if (judgeFig != null) {
+                    SahelianTalismanDiamond(figure = judgeFig, sizeDp = 46.dp)
                 }
-
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Ouvrir le Takht interactif à 16 Maisons",
-                        style = MaterialTheme.typography.titleSmall,
+                        text = stringResource(R.string.ramal_title),
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = "Thème actif : ${activeTheme.titleFr}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (judgeFigure != null) {
-                        Text(
-                            text = "Juge (M15) : ${judgeFigure.nameAr} • ${judgeFigure.nameFr}",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = SahelCrimson
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.ramal_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "Aller au Takht",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-
-        // Thèmes de questions rapides
-        Text(
-            text = "Questions rapides",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(quickRamalTopics) { (chipLabel, promptText) ->
-                SuggestionChip(
-                    onClick = { questionInput = promptText },
+                FilledTonalButton(
+                    onClick = { viewModel.setNotationMode((notationMode + 1) % 3) },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("ramal_topic_$chipLabel"),
-                    label = { Text(chipLabel, fontSize = 12.sp, fontWeight = FontWeight.Medium) }
-                )
-            }
-        }
-
-        // Champ de saisie
-        OutlinedTextField(
-            value = questionInput,
-            onValueChange = { questionInput = it },
-            label = { Text("Posez votre question géomantique") },
-            placeholder = { Text("Ex: Quel est l'avenir de mon voyage ou de mon commerce ?") },
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("ramal_question_input"),
-            shape = RoundedCornerShape(14.dp),
-            minLines = 3
-        )
-
-        Button(
-            onClick = {
-                if (questionInput.isNotBlank()) {
-                    viewModel.consultRamal(questionInput)
-                }
-            },
-            enabled = ramalState !is UiState.Loading && questionInput.isNotBlank(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 50.dp)
-                .testTag("ramal_consult_btn"),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SahelCrimson,
-                contentColor = SahelGoldRim
-            )
-        ) {
-            Icon(Icons.Default.Psychology, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = "Consulter les Maisons du Ramal",
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        // Résultat
-        when (val state = ramalState) {
-            is UiState.Loading -> {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    border = BorderStroke(1.dp, SahelSandOchre)
+                        .defaultMinSize(minHeight = 48.dp)
+                        .testTag("ramal_notation_toggle_btn"),
+                    shape = RoundedCornerShape(10.dp)
                 ) {
-                    Column(
+                    val label = when (notationMode) {
+                        0 -> "Éléments"
+                        1 -> "• / —"
+                        else -> "Sable ✦"
+                    }
+                    Text(text = label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            SahelianChevronBorder(
+                height = 10.dp,
+                color = SahelGoldRim,
+                tintBg = SahelCrimson,
+                modifier = Modifier.clip(RoundedCornerShape(4.dp))
+            )
+
+            // Primary Casting Actions
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        viewModel.generateRandomShield()
+                    },
+                    modifier = Modifier
+                        .weight(1.35f)
+                        .heightIn(min = 50.dp)
+                        .testTag("ramal_random_cast_btn"),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SahelCrimson,
+                        contentColor = SahelGoldRim
+                    ),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                ) {
+                    Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.ramal_cast_random),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                FilledTonalButton(
+                    onClick = { showSandRitual = true },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 50.dp)
+                        .testTag("ramal_sand_ritual_btn"),
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                ) {
+                    Icon(Icons.Default.TouchApp, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.ramal_sand_strikes),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = { viewModel.setActiveTab(3) },
+                    modifier = Modifier
+                        .heightIn(min = 50.dp)
+                        .testTag("ramal_open_takht_card"),
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.GridView,
+                        contentDescription = "Ouvrir dans le Takht complet",
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            // Secondary Utility Actions: History, Save, Share
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(
+                    onClick = { showHistorySheet = true },
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 48.dp)
+                        .testTag("ramal_history_btn"),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                ) {
+                    Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = if (savedReadings.isNotEmpty()) "Historique (${savedReadings.size})" else "Historique",
+                        maxLines = 1,
+                        fontSize = 12.sp
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        viewModel.saveCurrentReading(questionInput, currentInterpretationText)
+                        coroutineScope.launch { snackbarHostState.showSnackbar(savedToast) }
+                    },
+                    enabled = houses.size >= 16,
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
+                        .testTag("ramal_save_btn"),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.BookmarkAdd,
+                        contentDescription = stringResource(R.string.ramal_save_desc),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        val summary = LocalRamalStore.formatCastSummaryForShare(
+                            titleFr = activeTheme.titleFr,
+                            titleAr = activeTheme.titleAr,
+                            question = questionInput,
+                            houses = houses,
+                            overriddenIndices = overriddenIndices,
+                            interpretationText = currentInterpretationText
+                        )
+                        shareText(context, summary)
+                    },
+                    enabled = houses.size >= 16,
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
+                        .testTag("ramal_share_btn"),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = stringResource(R.string.ramal_share_desc),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            // Cast origin & Study Mode override banner
+            if (overriddenIndices.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = SahelCrimson.copy(alpha = 0.10f),
+                    border = BorderStroke(1.dp, SahelCrimson.copy(alpha = 0.45f))
+                ) {
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        CircularProgressIndicator(color = SahelCrimson)
-                        Text(
-                            text = "Analyse des 16 Maisons et des figures indicatrices...",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
-            }
-            is UiState.Success -> {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    border = BorderStroke(1.dp, SahelSandOchre),
-                    shape = RoundedCornerShape(18.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "Interprétation Géomantique & Asrars",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Text(
-                            text = state.result,
-                            style = MaterialTheme.typography.bodyMedium,
-                            lineHeight = 22.sp
-                        )
-                    }
-                }
-            }
-            is UiState.Error -> {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = state.message,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.ramal_study_mode_banner),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = SahelCrimson,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "Modifiées : ${overriddenIndices.sorted().joinToString(", ") { "M${it + 1}" }}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         TextButton(
-                            onClick = { if (questionInput.isNotBlank()) viewModel.consultRamal(questionInput) },
+                            onClick = { viewModel.recomputeCanonicalFromMothers() },
                             modifier = Modifier
-                                .align(Alignment.End)
-                                .heightIn(min = 48.dp)
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("ramal_recompute_btn")
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Réessayer")
+                            Text(stringResource(R.string.ramal_recompute_canonical), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
-            else -> {}
+
+            if (houses.size >= 16) {
+                // Tier 1: Mothers (M1–M4)
+                RamalTierCard(
+                    titleFr = "Les 4 Mères",
+                    titleAr = "الأمهات (M1–M4)",
+                    subtitle = "Fondation du tirage • Touchez une figure pour la sélectionner",
+                    houseIndicesRtl = listOf(3, 2, 1, 0),
+                    houses = houses,
+                    notationMode = notationMode,
+                    overriddenIndices = overriddenIndices,
+                    editable = true,
+                    accentColor = SahelCrimson,
+                    onHouseTap = { idx -> pickerHouseIndex = idx },
+                    onHouseInspect = { idx -> inspectorHouseIndex = idx }
+                )
+
+                // Tier 2: Daughters (M5–M8)
+                RamalTierCard(
+                    titleFr = "Les 4 Filles",
+                    titleAr = "البنات (M5–M8)",
+                    subtitle = "Dérivées des rangs horizontaux des Mères • Touchez pour ajuster",
+                    houseIndicesRtl = listOf(7, 6, 5, 4),
+                    houses = houses,
+                    notationMode = notationMode,
+                    overriddenIndices = overriddenIndices,
+                    editable = true,
+                    accentColor = SahelSandOchre,
+                    onHouseTap = { idx -> pickerHouseIndex = idx },
+                    onHouseInspect = { idx -> inspectorHouseIndex = idx }
+                )
+
+                // Tier 3: Nephews (M9–M12)
+                RamalTierCard(
+                    titleFr = "Les 4 Nièces",
+                    titleAr = "الأحفاد (M9–M12)",
+                    subtitle = "M9=M1+M2 • M10=M3+M4 • M11=M5+M6 • M12=M7+M8",
+                    houseIndicesRtl = listOf(11, 10, 9, 8),
+                    houses = houses,
+                    notationMode = notationMode,
+                    overriddenIndices = overriddenIndices,
+                    editable = true,
+                    accentColor = SahelSandGold,
+                    onHouseTap = { idx -> pickerHouseIndex = idx },
+                    onHouseInspect = { idx -> inspectorHouseIndex = idx }
+                )
+
+                // Tier 4: Witnesses, Judge & Conclave (M13–M16)
+                val judge = houses[14]
+                val isPair = judge.dotCount % 2 == 0
+                RamalTierCard(
+                    titleFr = "Témoins, Juge & Conclave",
+                    titleAr = "الشاهدان والميزان (M13–M16)",
+                    subtitle = "Parité du Juge M15 : ${judge.dotCount} pts (${if (isPair) "Pair ✓" else "Impair — étude"})",
+                    houseIndicesRtl = listOf(15, 14, 13, 12),
+                    houses = houses,
+                    notationMode = notationMode,
+                    overriddenIndices = overriddenIndices,
+                    editable = false,
+                    accentColor = Color(judge.element.colorHex),
+                    onHouseTap = { idx -> inspectorHouseIndex = idx },
+                    onHouseInspect = { idx -> inspectorHouseIndex = idx }
+                )
+
+                // Elemental Balance Bar
+                RamalElementBalanceCard(houses = houses)
+
+                // Expandable full 16-house shield preview
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, SahelSandOchre.copy(alpha = 0.4f))
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clickable { showShieldPreview = !showShieldPreview }
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                .testTag("ramal_toggle_shield_preview"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    if (showShieldPreview) R.string.ramal_shield_preview_hide
+                                    else R.string.ramal_shield_preview_show
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Icon(
+                                imageVector = if (showShieldPreview) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        AnimatedVisibility(visible = showShieldPreview) {
+                            Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                                GeomanticShieldBoard(
+                                    houses = houses,
+                                    notationMode = notationMode,
+                                    compact = true,
+                                    onHouseClick = { idx -> inspectorHouseIndex = idx }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Quick Topics
+            Text(
+                text = stringResource(R.string.ramal_quick_topics),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(quickRamalTopics) { (chipLabel, promptText) ->
+                    SuggestionChip(
+                        onClick = { questionInput = promptText },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("ramal_topic_$chipLabel"),
+                        label = { Text(chipLabel, fontSize = 12.sp, fontWeight = FontWeight.Medium) }
+                    )
+                }
+            }
+
+            // Question Input (Optional)
+            OutlinedTextField(
+                value = questionInput,
+                onValueChange = { questionInput = it },
+                label = { Text(stringResource(R.string.ramal_question_label)) },
+                placeholder = { Text(stringResource(R.string.ramal_question_placeholder)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("ramal_question_input"),
+                shape = RoundedCornerShape(14.dp),
+                minLines = 2
+            )
+
+            val isBusy = interpState is RamalInterpretationState.Loading || interpState is RamalInterpretationState.Streaming
+            Button(
+                onClick = { viewModel.interpretActiveCast(questionInput) },
+                enabled = !isBusy && houses.size >= 16,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .testTag("ramal_consult_btn"),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SahelCrimson,
+                    contentColor = SahelGoldRim
+                )
+            ) {
+                if (isBusy) {
+                    CircularProgressIndicator(
+                        color = SahelGoldRim,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(18.dp)
+                    )
+                } else {
+                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = if (isBusy) stringResource(R.string.ramal_interpreting_status)
+                    else stringResource(R.string.ramal_interpret_btn),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            // Interpretation Result Card (Streaming / Success / Loading / Error)
+            when (val state = interpState) {
+                is RamalInterpretationState.Loading -> {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        border = BorderStroke(1.dp, SahelSandOchre)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            CircularProgressIndicator(color = SahelCrimson)
+                            Text(
+                                text = stringResource(R.string.ramal_interpreting_status),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                }
+                is RamalInterpretationState.Streaming -> {
+                    InterpretationCard(
+                        text = state.partialText,
+                        isStreaming = true,
+                        onCopy = {
+                            clipboard.setText(AnnotatedString(state.partialText))
+                            coroutineScope.launch { snackbarHostState.showSnackbar(copiedToast) }
+                        },
+                        onShare = {
+                            val summary = LocalRamalStore.formatCastSummaryForShare(
+                                titleFr = activeTheme.titleFr,
+                                titleAr = activeTheme.titleAr,
+                                question = questionInput,
+                                houses = houses,
+                                overriddenIndices = overriddenIndices,
+                                interpretationText = state.partialText
+                            )
+                            shareText(context, summary)
+                        }
+                    )
+                }
+                is RamalInterpretationState.Success -> {
+                    InterpretationCard(
+                        text = state.fullText,
+                        isStreaming = false,
+                        onCopy = {
+                            clipboard.setText(AnnotatedString(state.fullText))
+                            coroutineScope.launch { snackbarHostState.showSnackbar(copiedToast) }
+                        },
+                        onShare = {
+                            val summary = LocalRamalStore.formatCastSummaryForShare(
+                                titleFr = activeTheme.titleFr,
+                                titleAr = activeTheme.titleAr,
+                                question = questionInput,
+                                houses = houses,
+                                overriddenIndices = overriddenIndices,
+                                interpretationText = state.fullText
+                            )
+                            shareText(context, summary)
+                        }
+                    )
+                }
+                is RamalInterpretationState.Error -> {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = state.message,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            TextButton(
+                                onClick = { viewModel.interpretActiveCast(questionInput) },
+                                modifier = Modifier
+                                    .align(Alignment.End)
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("ramal_retry_btn")
+                            ) {
+                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(stringResource(R.string.ramal_retry))
+                            }
+                        }
+                    }
+                }
+                RamalInterpretationState.Idle -> {}
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(12.dp)
+        )
+    }
+
+    // Bottom Sheets
+    pickerHouseIndex?.let { idx ->
+        val fig = houses.getOrNull(idx)
+        if (fig != null) {
+            RamalFigurePickerSheet(
+                houseIndex = idx,
+                currentFigure = fig,
+                notationMode = notationMode,
+                onDismiss = { pickerHouseIndex = null },
+                onSelectFigure = { selectedFig ->
+                    viewModel.updateCastHouseFigure(idx, selectedFig)
+                    pickerHouseIndex = null
+                },
+                onInspectDetails = {
+                    pickerHouseIndex = null
+                    inspectorHouseIndex = idx
+                }
+            )
+        }
+    }
+
+    inspectorHouseIndex?.let { idx ->
+        if (idx in houses.indices) {
+            RamalHouseInspectorSheet(
+                houseIndex = idx,
+                allHouses = houses,
+                notationMode = notationMode,
+                onDismiss = { inspectorHouseIndex = null },
+                onEditRequested = if (idx in 0..11) {
+                    {
+                        inspectorHouseIndex = null
+                        pickerHouseIndex = idx
+                    }
+                } else null
+            )
+        }
+    }
+
+    if (showSandRitual) {
+        SandStrikeRitualSheet(
+            notationMode = notationMode,
+            onDismiss = { showSandRitual = false },
+            onComplete = { rowsByMother ->
+                viewModel.applySixteenSandStrikes(rowsByMother)
+                showSandRitual = false
+            }
+        )
+    }
+
+    if (showHistorySheet) {
+        RamalHistorySheet(
+            readings = savedReadings,
+            notationMode = notationMode,
+            onDismiss = { showHistorySheet = false },
+            onLoadReading = { reading ->
+                viewModel.loadSavedReading(reading)
+                questionInput = reading.question
+                showHistorySheet = false
+            },
+            onShareReading = { reading ->
+                val readingHouses = reading.houseIds.map { GeomancyEngine.figureById(it) }
+                val summary = LocalRamalStore.formatCastSummaryForShare(
+                    titleFr = reading.titleFr,
+                    titleAr = reading.titleAr,
+                    question = reading.question,
+                    houses = readingHouses,
+                    overriddenIndices = reading.overriddenIndices,
+                    interpretationText = reading.interpretationText
+                )
+                shareText(context, summary)
+            },
+            onDeleteReading = { id ->
+                viewModel.deleteSavedReading(id)
+            }
+        )
+    }
+}
+
+private fun shareText(context: Context, text: String) {
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, "Khatam & Ramal — Tirage géomantique")
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(Intent.createChooser(sendIntent, "Partager ce tirage"))
+}
+
+@Composable
+private fun InterpretationCard(
+    text: String,
+    isStreaming: Boolean,
+    onCopy: () -> Unit,
+    onShare: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("ramal_interpretation_card"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = BorderStroke(1.2.dp, SahelSandOchre),
+        shape = RoundedCornerShape(18.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Psychology,
+                        contentDescription = null,
+                        tint = SahelCrimson,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.ramal_interpretation_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (isStreaming) {
+                        CircularProgressIndicator(
+                            color = SahelCrimson,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
+                Row {
+                    IconButton(
+                        onClick = onShare,
+                        modifier = Modifier.testTag("ramal_share_interpretation_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = stringResource(R.string.ramal_share_desc),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onCopy,
+                        modifier = Modifier.testTag("ramal_copy_interpretation_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ContentCopy,
+                            contentDescription = stringResource(R.string.ramal_copy_interpretation),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                lineHeight = 22.sp
+            )
+        }
     }
 }

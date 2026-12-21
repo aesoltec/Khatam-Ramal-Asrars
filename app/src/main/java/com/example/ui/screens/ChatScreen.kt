@@ -1,36 +1,53 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
 import com.example.ui.AiViewModel
 import com.example.ui.ChatMessage
 import com.example.ui.UiState
-import kotlinx.coroutines.launch
+import com.example.ui.theme.SahelCrimson
+import com.example.ui.theme.SahelGoldRim
+import com.example.ui.theme.SahelSandOchre
+
+private data class DomainPersona(val shortLabel: String, val fullName: String)
+
+private val domainPersonas = listOf(
+    DomainPersona("Ramal", "Maître Ramal (علم الرمل)"),
+    DomainPersona("Khatam", "Savant Khatam (الأوفاق)"),
+    DomainPersona("Fātiḥa", "Guide Fātiḥa & Zikr"),
+    DomainPersona("Abjad", "Lettres & Abjad (الحروف)"),
+    DomainPersona("Manuscrits", "Pédagogue Manuscrits")
+)
 
 @Composable
 fun ChatScreen(viewModel: AiViewModel) {
-    val messages by viewModel.messages.collectAsState()
-    val chatState by viewModel.chatState.collectAsState()
+    val messages by viewModel.messages.collectAsStateWithLifecycle()
+    val chatState by viewModel.chatState.collectAsStateWithLifecycle()
+    val activeTheme by viewModel.activeShieldTheme.collectAsStateWithLifecycle()
+    val includeCast by viewModel.includeCastInChat.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
-    val coroutineScope = rememberCoroutineScope()
 
     var inputText by remember { mutableStateOf("") }
-    var selectedPersona by remember { mutableStateOf("General Assistant") }
-
-    val personas = listOf("General Assistant", "Code Mentor", "Creative Writer", "Life Coach", "Translator")
+    var selectedPersonaIdx by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) {
@@ -41,82 +58,95 @@ fun ChatScreen(viewModel: AiViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Persona Chips Row
+        // Domain-authentic personas bar + clear button
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            ScrollableTabRow(
-                selectedTabIndex = personas.indexOf(selectedPersona),
+            PrimaryScrollableTabRow(
+                selectedTabIndex = selectedPersonaIdx,
                 edgePadding = 0.dp,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.weight(1f),
+                containerColor = MaterialTheme.colorScheme.background
             ) {
-                personas.forEach { persona ->
+                domainPersonas.forEachIndexed { idx, persona ->
                     Tab(
-                        selected = selectedPersona == persona,
+                        selected = selectedPersonaIdx == idx,
                         onClick = {
-                            selectedPersona = persona
-                            viewModel.setPersona(persona)
+                            selectedPersonaIdx = idx
+                            viewModel.setPersona(persona.fullName)
                         },
-                        text = { Text(persona) }
+                        modifier = Modifier.testTag("chat_persona_$idx"),
+                        text = {
+                            Text(
+                                text = persona.shortLabel,
+                                maxLines = 1,
+                                fontWeight = if (selectedPersonaIdx == idx) FontWeight.Bold else FontWeight.Medium
+                            )
+                        }
                     )
                 }
+            }
+            IconButton(
+                onClick = { viewModel.clearChat() },
+                modifier = Modifier.testTag("chat_clear_btn")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.chat_clear_desc),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
         // Chat Messages List
-        Box(
+        LazyColumn(
+            state = listState,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(vertical = 6.dp)
         ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingVertical(8.dp)
-            ) {
-                items(messages) { message ->
+            items(messages, key = { it.id }) { message ->
+                if (message.text.isNotBlank()) {
                     ChatBubble(message = message)
                 }
-                if (chatState is UiState.Loading) {
-                    item {
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.CenterStart
+            }
+            if (chatState is UiState.Loading) {
+                item {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, SahelSandOchre.copy(alpha = 0.4f)),
+                            modifier = Modifier.padding(2.dp)
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                tonalElevation = 2.dp,
-                                modifier = Modifier.padding(4.dp)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                                    Text("Gemini is thinking...", style = MaterialTheme.typography.bodyMedium)
-                                }
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = SahelCrimson
+                                )
+                                Text(
+                                    text = stringResource(R.string.chat_thinking),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
                             }
                         }
                     }
                 }
-            }
-
-            // Clear button FAB-like at top right or inside top bar
-            IconButton(
-                onClick = { viewModel.clearChat() },
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp)
-            ) {
-                Icon(Icons.Default.Delete, contentDescription = "Clear Chat")
             }
         }
 
@@ -126,24 +156,50 @@ fun ChatScreen(viewModel: AiViewModel) {
                 text = (chatState as UiState.Error).message,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(vertical = 4.dp)
+                modifier = Modifier.padding(horizontal = 4.dp)
             )
         }
 
+        // Toggleable active Ramal cast context pill
+        val judgeFig = activeTheme.houses.getOrNull(14)
+        FilterChip(
+            selected = includeCast,
+            onClick = { viewModel.setIncludeCastInChat(!includeCast) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.GridView,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+            },
+            label = {
+                val suffix = if (judgeFig != null) " (M15 : ${judgeFig.nameFr})" else ""
+                Text(
+                    text = stringResource(R.string.chat_include_cast) + suffix,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            },
+            modifier = Modifier
+                .defaultMinSize(minHeight = 48.dp)
+                .testTag("chat_include_cast_chip")
+        )
+
         // Input Bar
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedTextField(
                 value = inputText,
                 onValueChange = { inputText = it },
-                placeholder = { Text("Ask Gemini anything...") },
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(24.dp),
+                placeholder = { Text(stringResource(R.string.chat_placeholder)) },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("chat_input"),
+                shape = RoundedCornerShape(22.dp),
                 maxLines = 4
             )
 
@@ -154,9 +210,19 @@ fun ChatScreen(viewModel: AiViewModel) {
                         inputText = ""
                     }
                 },
-                modifier = Modifier.size(48.dp)
+                enabled = inputText.isNotBlank() && chatState !is UiState.Loading,
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag("chat_send_btn"),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = SahelCrimson,
+                    contentColor = SahelGoldRim
+                )
             ) {
-                Icon(Icons.Default.Send, contentDescription = "Send Message")
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Send,
+                    contentDescription = stringResource(R.string.chat_send_desc)
+                )
             }
         }
     }
@@ -166,12 +232,12 @@ fun ChatScreen(viewModel: AiViewModel) {
 fun ChatBubble(message: ChatMessage) {
     val isUser = message.isUser
     val backgroundColor = if (isUser) {
-        MaterialTheme.colorScheme.primary
+        SahelCrimson
     } else {
         MaterialTheme.colorScheme.surfaceVariant
     }
     val contentColor = if (isUser) {
-        MaterialTheme.colorScheme.onPrimary
+        SahelGoldRim
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -188,17 +254,15 @@ fun ChatBubble(message: ChatMessage) {
                 bottomEnd = if (isUser) 4.dp else 16.dp
             ),
             color = backgroundColor,
-            tonalElevation = if (isUser) 0.dp else 2.dp,
+            border = if (isUser) null else BorderStroke(1.dp, SahelSandOchre.copy(alpha = 0.35f)),
             modifier = Modifier.widthIn(max = 320.dp)
         ) {
             Text(
                 text = message.text,
                 color = contentColor,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(12.dp)
             )
         }
     }
 }
-
-private fun PaddingVertical(dp: androidx.compose.ui.unit.Dp) = PaddingValues(vertical = dp)

@@ -1,6 +1,9 @@
 package com.example.data
 
 import android.util.Log
+import com.example.geomancy.GeomancyEngine
+import com.example.geomancy.GeomanticElement
+import com.example.geomancy.GeomanticFigure
 import com.example.khatam.KhatamOrder
 import com.example.khatam.KhatamSquareResult
 import com.example.khatam.parseKhatamSquareJson
@@ -220,6 +223,83 @@ class AiRepository {
         }
 
         return parseKhatamSquareJson(jsonString, intent = intent)
+    }
+
+    fun streamRamalInterpretation(
+        question: String,
+        houses: List<GeomanticFigure>,
+        isCustomOverride: Boolean
+    ): Flow<String> {
+        val effectiveQuestion = question.trim().ifBlank {
+            "Lecture générale complète de ce tirage : situation du consultant, forces en présence, issue et conseil spirituel."
+        }
+        val formatHouse: (Int) -> String = { idx ->
+            val fig = houses[idx]
+            val meta = GeomancyEngine.housesMeta[idx]
+            "M${meta.number} (${meta.nameFr} / ${meta.nameAr}) : ${fig.nameAr} — ${fig.nameFr} (${fig.tradName}), " +
+                "Élément=${fig.element.labelFr}, Qualité=${fig.quality.labelFr}, Mouvement=${fig.movement.labelFr}, " +
+                "Points=${fig.dotCount}, Astre=${fig.planetFr}, Signe=${fig.zodiacFr}"
+        }
+        val counts = GeomanticElement.entries.associateWith { elem ->
+            houses.count { it.element == elem }
+        }
+        val overrideNote = if (isCustomOverride) {
+            "Note méthodologique : L'utilisateur a ajusté manuellement certaines Filles ou Nièces en mode Étude ; les Témoins (M13–M14), le Juge (M15) et le Conclave (M16) ont été recalculés à partir des rangs présents."
+        } else {
+            "Note méthodologique : Tirage canonique complet dérivé des 4 Mères (M1–M4) selon les règles classiques d'Ilm al-Ramal."
+        }
+        val recurring = houses.groupingBy { it.id }
+            .eachCount()
+            .filterValues { it >= 2 }
+            .entries
+            .sortedByDescending { it.value }
+            .joinToString(", ") { (id, count) ->
+                val f = GeomancyEngine.figureById(id)
+                val positions = houses.indices.filter { houses[it].id == id }.joinToString("+") { "M${it + 1}" }
+                "${f.nameFr} (${f.nameAr}) ×$count [$positions]"
+            }.ifBlank { "Aucune répétition majeure" }
+
+        val mothersBlock = (0..3).joinToString("\n") { "- ${formatHouse(it)}" }
+        val daughtersBlock = (4..7).joinToString("\n") { "- ${formatHouse(it)}" }
+        val nephewsBlock = (8..11).joinToString("\n") { "- ${formatHouse(it)}" }
+        val courtBlock = (12..15).joinToString("\n") { "- ${formatHouse(it)}" }
+
+        val prompt = """
+            Tu es un maître érudit et respectueux en Ilm al-Ramal (علم الرمل) et Khatam Souleyman (خاتم سليمان), s'appuyant fidèlement sur les traités classiques : Madaan ul Ramal, Al-Falk Al-Mashhoun, Bulugh al-Amal et Kitāb fī ‘Ilm al-Ramal.
+            Réponds en français limpide, structuré et profond, sans utiliser de suites ASCII de points/tirets. Utilise uniquement les noms arabes et français des figures.
+
+            Question / intention du consultant :
+            "$effectiveQuestion"
+
+            $overrideNote
+
+            Équilibre élémentaire du Takht (sur 16 maisons) :
+            - Feu (نار) : ${counts[GeomanticElement.FEU] ?: 0}
+            - Air (هواء) : ${counts[GeomanticElement.AIR] ?: 0}
+            - Eau (ماء) : ${counts[GeomanticElement.EAU] ?: 0}
+            - Terre (تراب) : ${counts[GeomanticElement.TERRE] ?: 0}
+            Passations / répétitions notables : $recurring
+
+            1) Les 4 Mères (الأمهات — M1 à M4) :
+            $mothersBlock
+
+            2) Les 4 Filles (البنات — M5 à M8) :
+            $daughtersBlock
+
+            3) Les 4 Nièces (الأحفاد — M9 à M12) :
+            $nephewsBlock
+
+            4) Les Témoins, le Juge et le Conclave (الشاهدان والميزان والعاقبة — M13 à M16) :
+            $courtBlock
+
+            Structure attendue :
+            1. Lecture des 4 Mères (M1–M4) : état du consultant, ressources, entourage et fondement.
+            2. Dynamique des Filles (M5–M8) et des Nièces (M9–M12) : évolution, obstacles, projets, alliances et passages (passations).
+            3. Sentence des Témoins (M13–M14), du Juge M15 (parité ${if (houses[14].dotCount % 2 == 0) "paire conforme" else "impaire — avertissement d'étude"}) et du Conclave M16 (M15+M1).
+            4. Équilibre élémentaire & synthèse claire répondant directement à la question.
+            5. Recommandation spirituelle sobre (Zikr, nom divin ou verset de la Fātiḥa harmonisé avec la figure dominante).
+        """.trimIndent()
+        return streamText(prompt)
     }
 
     suspend fun consultRamalAndKhatam(question: String): String {

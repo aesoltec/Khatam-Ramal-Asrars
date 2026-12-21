@@ -1,9 +1,13 @@
 package com.example.ui
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AiRepository
+import com.example.data.AppThemeMode
+import com.example.data.LocalRamalStore
+import com.example.data.SavedRamalReading
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticFigure
 import com.example.geomancy.GeomanticShieldTheme
@@ -12,6 +16,7 @@ import com.example.khatam.FawatihDaySpec
 import com.example.khatam.KhatamOrder
 import com.example.khatam.KhatamUiState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +47,14 @@ sealed interface UiState {
     data class Error(val message: String) : UiState
 }
 
+sealed interface RamalInterpretationState {
+    data object Idle : RamalInterpretationState
+    data object Loading : RamalInterpretationState
+    data class Streaming(val partialText: String) : RamalInterpretationState
+    data class Success(val fullText: String) : RamalInterpretationState
+    data class Error(val message: String) : RamalInterpretationState
+}
+
 class AiViewModel(
     private val repository: AiRepository = AiRepository()
 ) : ViewModel() {
@@ -58,25 +71,74 @@ class AiViewModel(
     private val _notationMode = MutableStateFlow(2)
     val notationMode: StateFlow<Int> = _notationMode.asStateFlow()
 
+    private var localStore: LocalRamalStore? = null
+
+    private val _themeMode = MutableStateFlow(AppThemeMode.SYSTEM)
+    val themeMode: StateFlow<AppThemeMode> = _themeMode.asStateFlow()
+
+    private val _savedReadings = MutableStateFlow<List<SavedRamalReading>>(emptyList())
+    val savedReadings: StateFlow<List<SavedRamalReading>> = _savedReadings.asStateFlow()
+
+    private val _includeCastInChat = MutableStateFlow(false)
+    val includeCastInChat: StateFlow<Boolean> = _includeCastInChat.asStateFlow()
+
+    // Tracks which Daughter/Nephew indices (4..11) were manually overridden for study
+    private val _overriddenHouseIndices = MutableStateFlow<Set<Int>>(emptySet())
+    val overriddenHouseIndices: StateFlow<Set<Int>> = _overriddenHouseIndices.asStateFlow()
+
+    private val _ramalInterpretationState = MutableStateFlow<RamalInterpretationState>(RamalInterpretationState.Idle)
+    val ramalInterpretationState: StateFlow<RamalInterpretationState> = _ramalInterpretationState.asStateFlow()
+
+    private var ramalInterpretationJob: Job? = null
+
+    fun initStorage(context: Context) {
+        if (localStore != null) return
+        val store = LocalRamalStore(context.applicationContext)
+        localStore = store
+        _themeMode.value = store.loadThemeMode()
+        _notationMode.value = store.loadDefaultNotationMode()
+        _savedReadings.value = store.loadReadings()
+    }
+
+    fun setThemeMode(mode: AppThemeMode) {
+        _themeMode.value = mode
+        localStore?.saveThemeMode(mode)
+    }
+
+    fun setIncludeCastInChat(include: Boolean) {
+        _includeCastInChat.value = include
+    }
+
     fun setActiveTab(tabIndex: Int) {
         _activeTab.value = tabIndex
     }
 
     fun setNotationMode(mode: Int) {
-        _notationMode.value = mode
+        val clamped = mode.coerceIn(0, 2)
+        _notationMode.value = clamped
+        localStore?.saveDefaultNotationMode(clamped)
     }
 
     fun setActiveShieldTheme(theme: GeomanticShieldTheme) {
         _activeShieldTheme.value = theme
+        _overriddenHouseIndices.value = emptySet()
+        resetRamalInterpretation()
     }
 
     fun openShieldInTakht(theme: GeomanticShieldTheme) {
         _activeShieldTheme.value = theme
+        _overriddenHouseIndices.value = emptySet()
         _activeTab.value = 3
     }
 
+    fun resetRamalInterpretation() {
+        ramalInterpretationJob?.cancel()
+        ramalInterpretationJob = null
+        _ramalInterpretationState.value = RamalInterpretationState.Idle
+    }
+
     fun generateRandomShield() {
-        val random = kotlin.random.Random(System.currentTimeMillis())
+        val random = kotlin.random.Random(System.nanoTime())
         val m1 = GeomancyEngine.findFigureByRows(List(4) { random.nextBoolean() })
         val m2 = GeomancyEngine.findFigureByRows(List(4) { random.nextBoolean() })
         val m3 = GeomancyEngine.findFigureByRows(List(4) { random.nextBoolean() })
@@ -86,6 +148,20 @@ class AiViewModel(
             titleFr = "Tirage Sacré du Sable (Al-Ramal)",
             titleAr = "تخت مضروب بالرمل",
             sourceRef = "Méthode traditionnelle : 4 Mères → Filles → Nièces → Témoins → Juge M15 → Conclave M16"
+        )
+    }
+
+    fun applySixteenSandStrikes(rowsByMother: List<List<Boolean>>) {
+        if (rowsByMother.size < 4 || rowsByMother.any { it.size < 4 }) return
+        val m1 = GeomancyEngine.findFigureByRows(rowsByMother[0].take(4))
+        val m2 = GeomancyEngine.findFigureByRows(rowsByMother[1].take(4))
+        val m3 = GeomancyEngine.findFigureByRows(rowsByMother[2].take(4))
+        val m4 = GeomancyEngine.findFigureByRows(rowsByMother[3].take(4))
+        buildCustomShield(
+            m1, m2, m3, m4,
+            titleFr = "Tirage par 16 Frappes de Sable",
+            titleAr = "ضرب الرمل بست عشرة نقرة",
+            sourceRef = "Frappes rituelles directes sur les 4 Mères (Feu, Air, Eau, Terre)"
         )
     }
 
@@ -101,6 +177,8 @@ class AiViewModel(
         val houses = GeomancyEngine.buildShieldFromMothers(m1, m2, m3, m4)
         val judge = houses[14]
         val aqiba = houses[15]
+        _overriddenHouseIndices.value = emptySet()
+        resetRamalInterpretation()
         _activeShieldTheme.value = GeomanticShieldTheme(
             id = "custom_${System.currentTimeMillis()}",
             titleFr = titleFr,
@@ -117,11 +195,135 @@ class AiViewModel(
         )
     }
 
+    fun updateCastHouseFigure(houseIndex: Int, figure: GeomanticFigure) {
+        val current = _activeShieldTheme.value.houses.toMutableList()
+        if (current.size < 16 || houseIndex !in 0..11) return
+
+        resetRamalInterpretation()
+
+        if (houseIndex in 0..3) {
+            current[houseIndex] = figure
+            buildCustomShield(
+                m1 = current[0],
+                m2 = current[1],
+                m3 = current[2],
+                m4 = current[3],
+                titleFr = "Tirage Sélectionné (Mères M1–M4)",
+                titleAr = "تخت مختار بالأمهات",
+                sourceRef = "Sélection manuelle des 4 Mères • Dérivation canonique automatique"
+            )
+            return
+        }
+
+        current[houseIndex] = figure
+        val updatedOverrides = _overriddenHouseIndices.value.toMutableSet().apply { add(houseIndex) }
+
+        if (houseIndex in 4..7) {
+            current[10] = GeomancyEngine.combineFigures(current[4], current[5])
+            current[11] = GeomancyEngine.combineFigures(current[6], current[7])
+            updatedOverrides.remove(10)
+            updatedOverrides.remove(11)
+        }
+
+        current[12] = GeomancyEngine.combineFigures(current[8], current[9])
+        current[13] = GeomancyEngine.combineFigures(current[10], current[11])
+        current[14] = GeomancyEngine.combineFigures(current[12], current[13])
+        current[15] = GeomancyEngine.combineFigures(current[14], current[0])
+
+        val judge = current[14]
+        val aqiba = current[15]
+        _overriddenHouseIndices.value = updatedOverrides
+        _activeShieldTheme.value = GeomanticShieldTheme(
+            id = "study_${System.currentTimeMillis()}",
+            titleFr = "Mode Étude — Tirage Personnalisé",
+            titleAr = "تخت دراسي مخصص",
+            sourceRef = "Ajustement direct de ${updatedOverrides.sorted().joinToString(", ") { "M${it + 1}" }} • Témoins & Juge recalculés",
+            descriptionFr = "Mères : ${current[0].nameFr}, ${current[1].nameFr}, ${current[2].nameFr}, ${current[3].nameFr}.",
+            interpretationBullets = listOf(
+                "Maisons modifiées manuellement : ${updatedOverrides.sorted().joinToString(", ") { "M${it + 1}" }}.",
+                "M13 & M14 (Témoins) : ${current[12].nameFr} & ${current[13].nameFr}.",
+                "M15 (Juge) : ${judge.nameAr} (${judge.nameFr}) — ${judge.dotCount} points (Parité ${if (judge.dotCount % 2 == 0) "paire valide" else "impaire"}).",
+                "M16 (Conclave) : ${aqiba.nameAr} (${aqiba.nameFr}) — ${aqiba.quality.labelFr}."
+            ),
+            houses = current
+        )
+    }
+
+    fun recomputeCanonicalFromMothers() {
+        val current = _activeShieldTheme.value.houses
+        if (current.size < 4) return
+        buildCustomShield(
+            m1 = current[0],
+            m2 = current[1],
+            m3 = current[2],
+            m4 = current[3],
+            titleFr = "Tirage Canonique Recalculé",
+            titleAr = "تخت مشتق من الأمهات",
+            sourceRef = "Dérivation canonique restaurée à partir des 4 Mères (M1–M4)"
+        )
+    }
+
+    fun saveCurrentReading(question: String, interpretationText: String): SavedRamalReading? {
+        val store = localStore ?: return null
+        val theme = _activeShieldTheme.value
+        if (theme.houses.size < 16) return null
+        val reading = SavedRamalReading(
+            id = "ramal_${System.currentTimeMillis()}",
+            timestampMs = System.currentTimeMillis(),
+            titleFr = theme.titleFr,
+            titleAr = theme.titleAr,
+            question = question.trim(),
+            houseIds = theme.houses.map { it.id },
+            overriddenIndices = _overriddenHouseIndices.value,
+            interpretationText = interpretationText.trim()
+        )
+        _savedReadings.value = store.saveReading(reading)
+        return reading
+    }
+
+    fun loadSavedReading(reading: SavedRamalReading) {
+        if (reading.houseIds.size < 16) return
+        resetRamalInterpretation()
+        val houses = reading.houseIds.map { GeomancyEngine.figureById(it) }
+        val judge = houses[14]
+        val aqiba = houses[15]
+        _overriddenHouseIndices.value = reading.overriddenIndices
+        _activeShieldTheme.value = GeomanticShieldTheme(
+            id = reading.id,
+            titleFr = reading.titleFr.ifBlank { "Tirage Ilm al-Ramal" },
+            titleAr = reading.titleAr.ifBlank { "تخت الرمل" },
+            sourceRef = "Chargé depuis l'historique local (${LocalRamalStore.formatTimestampFr(reading.timestampMs)})",
+            descriptionFr = "Mères : ${(0..3).joinToString(", ") { houses[it].nameFr }}.",
+            interpretationBullets = listOf(
+                "M1 (Consultant) : ${houses[0].nameAr} (${houses[0].nameFr}) — ${houses[0].quality.labelFr}.",
+                "M13 & M14 (Témoins) : ${houses[12].nameFr} & ${houses[13].nameFr}.",
+                "M15 (Juge) : ${judge.nameAr} (${judge.nameFr}) — ${judge.dotCount} pts.",
+                "M16 (Conclave) : ${aqiba.nameAr} (${aqiba.nameFr}) — ${aqiba.quality.labelFr}."
+            ),
+            houses = houses
+        )
+        _ramalInterpretationState.value = if (reading.interpretationText.isNotBlank()) {
+            RamalInterpretationState.Success(reading.interpretationText)
+        } else {
+            RamalInterpretationState.Idle
+        }
+    }
+
+    fun deleteSavedReading(id: String) {
+        val store = localStore ?: return
+        _savedReadings.value = store.deleteReading(id)
+    }
+
+    fun clearAllSavedReadings() {
+        val store = localStore ?: return
+        _savedReadings.value = store.clearAllReadings()
+    }
+
     // Chat state
     private val _messages = MutableStateFlow<List<ChatMessage>>(
         listOf(
             ChatMessage(
-                text = "As-salamu alaykum. Welcome to Khatam Souleyman & Ilm al-Ramal Spiritual Companion. How can I assist you with zikr, protection, or geomantic insights today?",
+                text = "As-salāmu ‘alaykum. Bienvenue dans votre compagnon Khatam Souleyman (خاتم سليمان) & ‘Ilm al-Ramal (علم الرمل). Comment puis-je vous guider aujourd’hui ?",
                 isUser = false
             )
         )
@@ -139,7 +341,7 @@ class AiViewModel(
     private val _khatamState = MutableStateFlow<KhatamUiState>(KhatamUiState.Idle)
     val khatamState: StateFlow<KhatamUiState> = _khatamState.asStateFlow()
 
-    private var currentPersona: String = "Maître Khatam & Ramal Expert"
+    private var currentPersona: String = "Maître Ramal (علم الرمل)"
 
     val weeklyZikrList = listOf(
         DayZikr(
@@ -205,8 +407,23 @@ class AiViewModel(
         viewModelScope.launch {
             _chatState.value = UiState.Loading
             try {
-                val systemPrompt = "You are $currentPersona, expert in Khatam Souleyman (sceau de Salomon) and Ilm al-Ramal (علم الرمل). Answer with spiritual wisdom, traditional zikr instructions, and geomantic principles."
-                val fullPrompt = "$systemPrompt\n\nUser: $userText"
+                val roleGuidance = when {
+                    currentPersona.contains("Khatam") -> "Spécialiste des carrés magiques (Awfāq), du Sceau de Salomon (خاتم سليمان), des Noms Divins et des règles de construction."
+                    currentPersona.contains("Fātiḥa") -> "Guide spirituel versé dans les versets de sourate Al-Fātiḥa, les Asrār et les Zikr quotidiens des sept jours."
+                    currentPersona.contains("Abjad") -> "Érudit en ‘Ilm al-Ḥurūf (science des lettres arabes), calcul Abjad Kabīr / Bazdaḥ et correspondances élémentaires."
+                    currentPersona.contains("Manuscrits") -> "Pédagogue fidèle aux traités classiques : Khatam Souleyman, Bulugh al-Amal, Madaan ul Ramal et Kitāb fī ‘Ilm al-Ramal."
+                    else -> "Maître érudit en ‘Ilm al-Ramal (علم الرمل), lecture des 16 Maisons, figures canoniques, Témoins (M13–M14), Juge (M15) et Conclave (M16)."
+                }
+                val castContext = if (_includeCastInChat.value && _activeShieldTheme.value.houses.size >= 16) {
+                    "\n\n" + LocalRamalStore.formatCastContextForChat(
+                        titleFr = _activeShieldTheme.value.titleFr,
+                        houses = _activeShieldTheme.value.houses,
+                        overriddenIndices = _overriddenHouseIndices.value
+                    )
+                } else ""
+
+                val systemPrompt = "Tu es $currentPersona. $roleGuidance Réponds toujours en français clair, respectueux et structuré, en employant la terminologie arabe authentique sans suites ASCII de points/tirets."
+                val fullPrompt = "$systemPrompt$castContext\n\nConsultant : $userText"
 
                 val aiMsgId = java.util.UUID.randomUUID().toString()
                 var accumulated = ""
@@ -228,29 +445,54 @@ class AiViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e(VM_TAG, "Chat streaming failed", e)
-                _chatState.value = UiState.Error(e.localizedMessage ?: "Failed to generate response.")
+                _chatState.value = UiState.Error(e.localizedMessage ?: "Échec de la génération de la réponse.")
                 _messages.value = _messages.value.filter { it.text.isNotBlank() }
             }
         }
     }
 
-    fun consultRamal(question: String) {
-        if (question.isBlank()) return
-        viewModelScope.launch {
-            _ramalState.value = UiState.Loading
+    fun interpretActiveCast(question: String) {
+        val houses = _activeShieldTheme.value.houses
+        if (houses.size < 16) return
+        ramalInterpretationJob?.cancel()
+        ramalInterpretationJob = viewModelScope.launch {
+            _ramalInterpretationState.value = RamalInterpretationState.Loading
+            var accumulated = ""
             try {
-                val result = repository.consultRamalAndKhatam(question)
-                _ramalState.value = UiState.Success(result)
+                repository.streamRamalInterpretation(
+                    question = question,
+                    houses = houses,
+                    isCustomOverride = _overriddenHouseIndices.value.isNotEmpty()
+                ).collect { partial ->
+                    accumulated = partial
+                    _ramalInterpretationState.value = RamalInterpretationState.Streaming(accumulated)
+                }
+                if (accumulated.isBlank()) {
+                    _ramalInterpretationState.value = RamalInterpretationState.Error(
+                        "Le modèle Gemini a retourné une interprétation vide. Veuillez réessayer."
+                    )
+                } else {
+                    _ramalInterpretationState.value = RamalInterpretationState.Success(accumulated)
+                    saveCurrentReading(question = question, interpretationText = accumulated)
+                }
             } catch (e: TimeoutCancellationException) {
-                Log.e(VM_TAG, "Ramal consultation timed out", e)
-                _ramalState.value = UiState.Error("La consultation a expiré. Veuillez réessayer.")
+                Log.e(VM_TAG, "Ramal interpretation timed out", e)
+                _ramalInterpretationState.value = RamalInterpretationState.Error(
+                    "La consultation a expiré. Veuillez réessayer."
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(VM_TAG, "Ramal consultation failed", e)
-                _ramalState.value = UiState.Error(e.localizedMessage ?: "Consultation failed.")
+                Log.e(VM_TAG, "Ramal interpretation failed", e)
+                _ramalInterpretationState.value = RamalInterpretationState.Error(
+                    e.localizedMessage ?: "Impossible d'interpréter ce tirage pour le moment."
+                )
             }
         }
+    }
+
+    fun consultRamal(question: String) {
+        interpretActiveCast(question)
     }
 
     fun generateKhatamSquare(
@@ -298,7 +540,7 @@ class AiViewModel(
     fun clearChat() {
         _messages.value = listOf(
             ChatMessage(
-                text = "Chat cleared. How can I assist you?",
+                text = "Conversation effacée. Comment puis-je vous accompagner ?",
                 isUser = false
             )
         )

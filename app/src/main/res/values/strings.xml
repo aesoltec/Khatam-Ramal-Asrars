@@ -1,4 +1,55 @@
 <resources>
     <string name="app_name">Khatam &amp; Ramal</string>
-</resources>
+    <string name="ramal_title">Ilm al-Ramal (علم الرمل)</string>
+    <string name="ramal_subtitle">Tirage des 16 Maisons • Mères, Filles, Nièces &amp; Interprétation IA</string>
+    <string name="ramal_cast_random">Tirage aléatoire</string>
+    <string name="ramal_sand_strikes">16 Frappes</string>
+    <string name="ramal_open_takht">Takht</string>
+    <string name="ramal_study_mode_banner">Mode Étude actif : certaines Filles ou Nièces ont été modifiées manuellement.</string>
+    <string name="ramal_recompute_canonical">Recalculer</string>
+    <string name="ramal_shield_preview_show">Voir le Bouclier complet (16 Maisons)</string>
+    <string name="ramal_shield_preview_hide">Masquer le Bouclier complet</string>
+    <string name="ramal_quick_topics">Intentions rapides</string>
+    <string name="ramal_question_label">Votre question (optionnelle)</string>
+    <string name="ramal_question_placeholder">Laissez vide pour une lecture générale complète, ou précisez votre intention…</string>
+    <string name="ramal_interpret_btn">Interpréter ce tirage</string>
+    <string name="ramal_interpreting_status">Analyse des 16 Maisons par l’érudit IA…</string>
+    <string name="ramal_interpretation_title">Interprétation du Tirage</string>
+    <string name="ramal_copy_interpretation">Copier</string>
+    <string name="ramal_copied_toast">Interprétation copiée</string>
+    <string name="ramal_retry">Réessayer</string>
+    <string name="ramal_save_toast">Tirage enregistré localement</string>
+    <string name="ramal_share_desc">Partager ce tirage</string>
+    <string name="ramal_history_desc">Historique des tirages</string>
+    <string name="ramal_save_desc">Enregistrer ce tirage</string>
 
+    <string name="nav_chat">Chat</string>
+    <string name="nav_khatam">Khatam</string>
+    <string name="nav_ramal">Ramal</string>
+    <string name="nav_themes">Thèmes</string>
+    <string name="nav_cours">Cours</string>
+    <string name="nav_settings">Paramètres</string>
+    <string name="nav_back">Retour</string>
+
+    <string name="topbar_chat">Dialogue Spirituel • خاتم</string>
+    <string name="topbar_khatam">Khatam Souleyman</string>
+    <string name="topbar_ramal">Ilm al-Ramal • علم الرمل</string>
+    <string name="topbar_themes">Takht &amp; Thèmes</string>
+    <string name="topbar_cours">Manuscrits Traduits</string>
+
+    <string name="chat_thinking">Réflexion en cours…</string>
+    <string name="chat_placeholder">Posez une question spirituelle ou géomantique…</string>
+    <string name="chat_send_desc">Envoyer le message</string>
+    <string name="chat_clear_desc">Effacer la conversation</string>
+    <string name="chat_include_cast">Inclure le tirage actif</string>
+
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_theme_title">Apparence</string>
+    <string name="settings_theme_subtitle">Choisissez le thème clair, sombre ou système</string>
+    <string name="settings_notation_title">Notation géomantique</string>
+    <string name="settings_notation_subtitle">Style d’affichage par défaut des 16 figures</string>
+    <string name="settings_history_title">Historique local</string>
+    <string name="settings_library_title">Bibliothèque des manuscrits</string>
+    <string name="settings_about_title">À propos</string>
+    <string name="settings_about_body">Khatam &amp; Ramal — Version 1.0\nCompagnon d’étude en ‘Ilm al-Ramal (علم الرمل), Khatam Souleyman (خاتم سليمان) et Zikr quotidien. Vos tirages et préférences restent stockés uniquement sur cet appareil.</string>
+</resources>
