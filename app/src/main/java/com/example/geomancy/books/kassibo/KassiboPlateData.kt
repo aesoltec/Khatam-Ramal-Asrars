@@ -39,6 +39,7 @@ object KassiboPlateData {
         KassiboPlateFigureEntry(
             sourceNumber = 2,
             sourceName = "Adama",
+            scanVariantName = "Adam",
             verifiedFigureId = 2,
             sourcePageRef = PLATE_13_SOURCE_REF
         ),
@@ -51,6 +52,7 @@ object KassiboPlateData {
         KassiboPlateFigureEntry(
             sourceNumber = 4,
             sourceName = "Albayada",
+            scanVariantName = "Albayad",
             verifiedFigureId = 4,
             sourcePageRef = PLATE_13_SOURCE_REF
         ),
@@ -99,9 +101,9 @@ object KassiboPlateData {
         KassiboPlateFigureEntry(
             sourceNumber = 12,
             sourceName = "Nunkoro",
-            verifiedFigureId = null,
+            verifiedFigureId = 12,
             sourcePageRef = PLATE_13_SOURCE_REF,
-            note = "Tracé incomplet sur le scan : trois rangées visibles (2-2-1). Correspondance à vérifier."
+            note = "Nunkoro figure en M12 du système au repos. Son tracé comporte quatre niveaux, 2-2-1-1 (Nusra Dakhila)."
         ),
         KassiboPlateFigureEntry(
             sourceNumber = 13,
@@ -119,6 +121,7 @@ object KassiboPlateData {
         KassiboPlateFigureEntry(
             sourceNumber = 15,
             sourceName = "Mori Sumana",
+            scanVariantName = "Mori Sounana",
             verifiedFigureId = 16,
             sourcePageRef = PLATE_13_SOURCE_REF
         ),

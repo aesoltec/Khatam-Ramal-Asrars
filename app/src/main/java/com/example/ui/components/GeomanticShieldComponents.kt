@@ -249,14 +249,13 @@ fun GeomanticShieldBoard(
     slotSubLabels: List<String>? = null,
     highlightedFigureId: Int? = null,
     selectedHouseNumber: Int? = null,
+    sourceNames: List<String>? = null,
+    sourceGlyphRows: Map<Int, List<Int>> = emptyMap(),
     onHouseClick: (houseIndex0Based: Int) -> Unit = {}
 ) {
     if (houses.size < 16) return
-    if (isTaskinLayout) {
-        TaskinSequenceBoard(houses, notationMode, slotSubLabels, onHouseClick)
-        return
-    }
-    val isSandMode = notationMode == 2
+    // Le cadre du Takht est commun aux thèmes, tables et Taskasīn.
+    val isSandMode = true
     val lineColor = if (isSandMode) Color(0xFF6E421B).copy(alpha = 0.72f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
     val judge = houses.getOrElse(14) { GeomancyEngine.allFigures[14] }
     val boardShape = RoundedCornerShape(if (compact) 10.dp else 13.dp)
@@ -325,7 +324,7 @@ fun GeomanticShieldBoard(
             .then(sandBackgroundModifier),
         verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
     ) {
-        if (!compact) {
+        if (true) {
             // Header Takht du Sahel + Médaillon losange talismanique
             Row(
                 modifier = Modifier
@@ -343,9 +342,9 @@ fun GeomanticShieldBoard(
                     )
                     Text(
                         text = if (isTaskinLayout) {
-                            "Thème géomantique des 16 demeures (Droite → Gauche)"
+                            "Suite de 16 figures · lecture de droite à gauche"
                         } else {
-                            "Tracé sacré dans le sable doré du désert"
+                            "Thème des 16 maisons · lecture de droite à gauche"
                         },
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
                         color = if (isSandMode) Color(0xFF4C3016) else MaterialTheme.colorScheme.onSurfaceVariant
@@ -354,7 +353,7 @@ fun GeomanticShieldBoard(
 
                 SahelianTalismanDiamond(
                     figure = judge,
-                    sizeDp = 38.dp
+                    sizeDp = if (compact) 28.dp else 38.dp
                 )
             }
             HorizontalDivider(
@@ -380,6 +379,8 @@ fun GeomanticShieldBoard(
                     isTaskinSlot = isTaskinLayout,
                     useManuscriptName = useManuscriptNames,
                     subLabel = slotSubLabels?.getOrNull(idx),
+                    displayNameOverride = sourceNames?.getOrNull(idx),
+                    sourceRows = sourceGlyphRows[idx + 1],
                     isHighlighted = highlightedFigureId == houses[idx].id,
                     isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
                     isSelected = selectedHouseNumber == hNum,
@@ -408,6 +409,8 @@ fun GeomanticShieldBoard(
                     isTaskinSlot = isTaskinLayout,
                     useManuscriptName = useManuscriptNames,
                     subLabel = slotSubLabels?.getOrNull(idx),
+                    displayNameOverride = sourceNames?.getOrNull(idx),
+                    sourceRows = sourceGlyphRows[idx + 1],
                     isHighlighted = highlightedFigureId == houses[idx].id,
                     isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
                     isSelected = selectedHouseNumber == hNum,
@@ -436,6 +439,8 @@ fun GeomanticShieldBoard(
                 isTaskinSlot = isTaskinLayout,
                 useManuscriptName = useManuscriptNames,
                 subLabel = slotSubLabels?.getOrNull(13),
+                displayNameOverride = sourceNames?.getOrNull(13),
+                sourceRows = sourceGlyphRows[13 + 1],
                 isHighlighted = highlightedFigureId == houses[13].id,
                 isDimmed = highlightedFigureId != null && highlightedFigureId != houses[13].id,
                 isSelected = selectedHouseNumber == 14,
@@ -453,6 +458,8 @@ fun GeomanticShieldBoard(
                 isTaskinSlot = isTaskinLayout,
                 useManuscriptName = useManuscriptNames,
                 subLabel = slotSubLabels?.getOrNull(12),
+                displayNameOverride = sourceNames?.getOrNull(12),
+                sourceRows = sourceGlyphRows[12 + 1],
                 isHighlighted = highlightedFigureId == houses[12].id,
                 isDimmed = highlightedFigureId != null && highlightedFigureId != houses[12].id,
                 isSelected = selectedHouseNumber == 13,
@@ -481,6 +488,8 @@ fun GeomanticShieldBoard(
                 isTaskinSlot = isTaskinLayout,
                 useManuscriptName = useManuscriptNames,
                 subLabel = slotSubLabels?.getOrNull(14),
+                displayNameOverride = sourceNames?.getOrNull(14),
+                sourceRows = sourceGlyphRows[14 + 1],
                 isHighlighted = highlightedFigureId == houses[14].id,
                 isDimmed = highlightedFigureId != null && highlightedFigureId != houses[14].id,
                 isSelected = selectedHouseNumber == 15,
@@ -500,7 +509,7 @@ fun GeomanticShieldBoard(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1
                 )
-                HorizontalDivider(
+                if (!isTaskinLayout) HorizontalDivider(
                     modifier = Modifier.padding(top = 2.dp),
                     thickness = 1.5.dp,
                     color = lineColor
@@ -516,6 +525,8 @@ fun GeomanticShieldBoard(
                 isTaskinSlot = isTaskinLayout,
                 useManuscriptName = useManuscriptNames,
                 subLabel = slotSubLabels?.getOrNull(15),
+                displayNameOverride = sourceNames?.getOrNull(15),
+                sourceRows = sourceGlyphRows[15 + 1],
                 isHighlighted = highlightedFigureId == houses[15].id,
                 isDimmed = highlightedFigureId != null && highlightedFigureId != houses[15].id,
                 isSelected = selectedHouseNumber == 16,
@@ -524,7 +535,7 @@ fun GeomanticShieldBoard(
             )
         }
 
-        if (!compact) {
+        if (true) {
             Spacer(Modifier.height(6.dp))
             SahelianChevronBorder(
                 modifier = Modifier
@@ -574,13 +585,15 @@ private fun ShieldHouseCell(
     isTaskinSlot: Boolean = false,
     useManuscriptName: Boolean = false,
     subLabel: String? = null,
+    displayNameOverride: String? = null,
+    sourceRows: List<Int>? = null,
     isHighlighted: Boolean,
     isDimmed: Boolean,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val isSandMode = notationMode == 2
+    val isSandMode = true
     val elementColor = if (isSandMode) Color(0xFF7E1528) else Color(figure.element.colorHex)
     val bgColor = when {
         isSelected -> if (isSandMode) Color(0xFFF7E2BA).copy(alpha = 0.78f) else MaterialTheme.colorScheme.primaryContainer
@@ -593,6 +606,7 @@ private fun ShieldHouseCell(
         else -> BorderStroke(1.dp, if (isSandMode) Color(0xFF7A491E).copy(alpha = 0.45f) else elementColor.copy(alpha = 0.42f))
     }
     val displayLabel = when {
+        displayNameOverride != null -> displayNameOverride
         useManuscriptName && wideLabel -> "${figure.nameAr} • ${figure.nameFr}"
         useManuscriptName -> figure.nameFr
         wideLabel -> "${figure.nameFr} • ${figure.tradName}"
@@ -635,16 +649,32 @@ private fun ShieldHouseCell(
                     textAlign = TextAlign.Center
                 )
             }
-            GeomanticFigureGlyph(
-                rows = figure.rows,
-                notationMode = notationMode,
-                dotRadiusDp = if (compact) 2.2.dp else 2.7.dp,
-                onSandSurface = isSandMode,
-                modifier = Modifier
-                    .width(if (compact) 26.dp else 32.dp)
-                    .height(if (compact) 28.dp else 34.dp)
-                    .padding(vertical = 2.dp)
-            )
+            if (sourceRows != null) {
+                // Certains tracés imprimés ne correspondent pas à quatre rangées canoniques.
+                Canvas(Modifier.width(if (compact) 26.dp else 32.dp)
+                    .height(if (compact) 28.dp else 34.dp).padding(vertical = 3.dp)) {
+                    sourceRows.forEachIndexed { index, count ->
+                        val y = size.height * (index + 0.5f) / sourceRows.size
+                        val xs = if (count == 2) listOf(0.32f, 0.68f) else listOf(0.5f)
+                        xs.forEach { x ->
+                            drawCircle(Color(0xFF30200D), (size.width * 0.075f).coerceAtMost(2.7.dp.toPx()),
+                                Offset(size.width * x, y))
+                        }
+                    }
+                }
+            } else {
+                GeomanticFigureGlyph(
+                    rows = figure.rows,
+                    notationMode = notationMode,
+                    dotRadiusDp = if (compact) 2.2.dp else 2.7.dp,
+                    inkColor = Color(0xFF30200D),
+                    onSandSurface = true,
+                    modifier = Modifier
+                        .width(if (compact) 26.dp else 32.dp)
+                        .height(if (compact) 28.dp else 34.dp)
+                        .padding(vertical = 2.dp)
+                )
+            }
             if (!subLabel.isNullOrBlank()) {
                 Text(
                     text = subLabel,
@@ -985,7 +1015,7 @@ fun ManualMothersComposerDialog(
 }
 
 
-/** A Taskīn is an ordered sequence. It has no derived witnesses or judge. */
+/** Un Taskīn conserve ses figures et leur ordre dans le cadre visuel commun. */
 @Composable
 fun TaskinSequenceBoard(
     figures: List<GeomanticFigure>,
@@ -993,33 +1023,11 @@ fun TaskinSequenceBoard(
     labels: List<String>? = null,
     onFigureClick: (Int) -> Unit = {}
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Suite de figures • droite → gauche",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary)
-        Column(Modifier.horizontalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            figures.chunked(8).forEachIndexed { rowIndex, row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    row.indices.reversed().forEach { columnIndex ->
-                        val index = rowIndex * 8 + columnIndex
-                        val figure = row[columnIndex]
-                        Surface(
-                            modifier = Modifier.width(76.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            onClick = { onFigureClick(index) }
-                        ) {
-                            Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("${index + 1}", style = MaterialTheme.typography.labelSmall)
-                                GeomanticFigureGlyph(rows = figure.rows, notationMode = notationMode,
-                                    dotRadiusDp = 2.dp, modifier = Modifier.fillMaxWidth().height(32.dp))
-                                Text(labels?.getOrNull(index)?.takeIf { it.isNotBlank() } ?: figure.tradName,
-                                    style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    GeomanticShieldBoard(
+        houses = figures,
+        notationMode = notationMode,
+        isTaskinLayout = true,
+        slotSubLabels = labels,
+        onHouseClick = onFigureClick
+    )
 }

@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -313,52 +315,14 @@ private fun EmbeddedPageVisualCard(
                     if (isKassiboPlate) {
                         KassiboSourcePlate(notationMode) { inspectedFigure = it }
                     } else {
-                    Text(
-                        text = "Planche des 16 Figures Canoniques (1 → 16)",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    GeomancyEngine.allFigures.chunked(4).forEach { rowFigs ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            rowFigs.forEach { fig ->
-                                Surface(
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.surface
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(4.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = "${fig.id}. ${fig.nameAr}",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        GeomanticFigureGlyph(
-                                            rows = fig.rows,
-                                            notationMode = notationMode,
-                                            dotRadiusDp = 2.2.dp,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(28.dp)
-                                        )
-                                        Text(
-                                            text = fig.lettersAr,
-                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
-                                            color = MaterialTheme.colorScheme.secondary
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                        Text("Planche des 16 figures canoniques",
+                            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary)
+                        GeomanticShieldBoard(
+                            houses = GeomancyEngine.allFigures,
+                            notationMode = notationMode,
+                            onHouseClick = { idx -> inspectedFigure = GeomancyEngine.allFigures[idx] }
+                        )
                     }
                 }
 
@@ -1356,36 +1320,24 @@ private fun KassiboSourcePlate(
     notationMode: Int,
     onInspect: (GeomanticFigure) -> Unit
 ) {
-    Text("Les seize figures — Kassibo, PDF p. 13 / imp. 552",
+    val entries = KassiboPlateData.plate13Figures
+    val figures = remember { entries.map { entry ->
+        KassiboPlateData.resolveVerifiedFigure(entry) ?: GeomancyEngine.figureById(12)
+    } }
+    Text("Les seize figures géomantiques dans le système au repos",
         style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary)
-    Text("Numéros de la planche originale. Lecture de droite à gauche.",
+    Text("Kassibo · PDF p. 13 / page imprimée 552",
         style = MaterialTheme.typography.bodySmall)
-    KassiboPlateData.plate13Figures.chunked(4).forEach { row ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            row.asReversed().forEach { entry ->
-                val figure = KassiboPlateData.resolveVerifiedFigure(entry)
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    onClick = { if (figure != null) onInspect(figure) },
-                    enabled = figure != null
-                ) {
-                    Column(Modifier.padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${entry.sourceNumber}. ${entry.sourceName}",
-                            style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        if (figure != null) {
-                            GeomanticFigureGlyph(rows = figure.rows, notationMode = notationMode,
-                                dotRadiusDp = 2.2.dp, modifier = Modifier.fillMaxWidth().height(34.dp))
-                        } else {
-                            Text("Tracé à vérifier", style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
-            }
+    GeomanticShieldBoard(
+        houses = figures,
+        notationMode = notationMode,
+        compact = false,
+        sourceNames = entries.map { it.sourceName },
+        onHouseClick = { index ->
+            val figure = KassiboPlateData.resolveVerifiedFigure(entries[index])
+            if (figure != null) onInspect(figure)
         }
-    }
+    )
     Text(KassiboPlateData.DISTINCT_TABLES_PP_9_10_NOTE, style = MaterialTheme.typography.bodySmall)
 }

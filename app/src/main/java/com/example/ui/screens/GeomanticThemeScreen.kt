@@ -449,94 +449,19 @@ private fun FiguresPlateSubTab(
         contentPadding = PaddingValues(bottom = 16.dp)
     ) {
         item {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(
-                        text = "Planche des 16 Figures Canoniques (Bulugh p. 49)",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = "Touchez une figure pour voir son astre, signe zodiacal, mouvement, qualité, lettres Abjad et valeur Bazdaḥ.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        items(GeomancyEngine.allFigures.chunked(2)) { pair ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                pair.forEach { fig ->
-                    val elemColor = Color(fig.element.colorHex)
-                    Card(
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 112.dp)
-                            .testTag("figure_plate_${fig.id}")
-                            .clickable { onFigureClick(fig) },
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, elemColor.copy(alpha = 0.4f)),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = elemColor.copy(alpha = 0.10f)
-                            ) {
-                                GeomanticFigureGlyph(
-                                    rows = fig.rows,
-                                    notationMode = notationMode,
-                                    dotRadiusDp = 2.8.dp,
-                                    modifier = Modifier
-                                        .size(36.dp, 46.dp)
-                                        .padding(4.dp)
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "${fig.id}. ${fig.nameAr}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = elemColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = fig.nameFr,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "${fig.tradName} • ${fig.lettersAr}",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "${fig.element.labelFr} • Bazdaḥ ${fig.bazdahValue}",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
-                                    color = MaterialTheme.colorScheme.secondary,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Planche des 16 figures canoniques",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary)
+                GeomanticShieldBoard(
+                    houses = GeomancyEngine.allFigures,
+                    notationMode = notationMode,
+                    onHouseClick = { index -> onFigureClick(GeomancyEngine.allFigures[index]) }
+                )
+                Text("Touchez une figure pour consulter sa fiche.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
