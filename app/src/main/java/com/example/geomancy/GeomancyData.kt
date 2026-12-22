@@ -8,7 +8,17 @@ enum class GeomanticElement(
     FEU("Feu", "نار", 0xFFC63D2F),
     AIR("Air", "هواء", 0xFF2E7D5B),
     EAU("Eau", "ماء", 0xFF28649C),
-    TERRE("Terre", "تراب", 0xFF9C6B2C)
+    TERRE("Terre", "تراب", 0xFF9C6B2C);
+
+    companion object {
+        fun fromKeyOrNull(raw: String): GeomanticElement? = when (raw.trim().uppercase()) {
+            "FEU", "FIRE", "NAR", "نار" -> FEU
+            "AIR", "HAWA", "هواء" -> AIR
+            "EAU", "WATER", "MA", "ماء" -> EAU
+            "TERRE", "EARTH", "TURAB", "تراب" -> TERRE
+            else -> null
+        }
+    }
 }
 
 enum class GeomanticQuality(val labelFr: String, val labelAr: String) {
@@ -23,6 +33,62 @@ enum class GeomanticMovement(val labelFr: String, val labelAr: String) {
     THABIT("Fixe (Thābit)", "ثابت"),
     MUNQALIB("Mobile (Munqalib)", "منقلب")
 }
+
+/**
+ * Provenance explicite d'une classification ou règle géomantique.
+ * Ordre de priorité strict : BOOK_EXPLICIT > UNIVERSAL_FALLBACK > UNKNOWN.
+ */
+enum class DataProvenance(val labelFr: String) {
+    BOOK_EXPLICIT("Classification explicite du livre"),
+    UNIVERSAL_FALLBACK("Classification universelle de secours (provisoire)"),
+    UNKNOWN("Inconnue / correspondance non établie")
+}
+
+enum class VerificationStatus(val labelFr: String) {
+    VERIFIED("Vérifié visuellement sur l'original"),
+    PROVISIONAL("Provisoire (valeur de secours)"),
+    UNVERIFIED("Non vérifié"),
+    PRINTING_ANOMALY("Anomalie d'impression / doublon signalé")
+}
+
+data class ElementClassification(
+    val figureId: Int,
+    val element: GeomanticElement?,
+    val provenance: DataProvenance,
+    val status: VerificationStatus,
+    val sourceRef: String,
+    val note: String = ""
+)
+
+data class BookTaskinSpec(
+    val id: String,
+    val nameAr: String,
+    val nameFr: String,
+    val figureIds: List<Int>,
+    val printedFigureIds: List<Int> = figureIds,
+    val constructionRule: String,
+    val usageRule: String,
+    val pdfPages: List<Int>,
+    val printedPages: List<String>,
+    val verificationStatus: VerificationStatus,
+    val notes: String = ""
+)
+
+data class PendingVerification(
+    val id: String,
+    val description: String,
+    val pdfPages: List<Int>,
+    val printedPages: List<String>
+)
+
+data class FallbackDiscrepancy(
+    val figureId: Int,
+    val figureNameFr: String,
+    val legacyTradName: String,
+    val legacyElement: GeomanticElement,
+    val fallbackElement: GeomanticElement?,
+    val issueFr: String
+)
 
 data class GeomanticFigure(
     val id: Int,
@@ -82,14 +148,18 @@ data class AbjadLetter(
     val figureId: Int
 )
 
-object GeomancyEngine {
+/**
+ * Référentiel géométrique universel commun à tous les ouvrages.
+ * Contient les 16 figures canoniques (IDs 1..16 et codes binaires 1/2),
+ * les 16 maisons de référence et la classification élémentaire de secours provisoire.
+ */
+object GeomancyData {
 
     /**
-     * Les 16 figures canoniques d'Ilm al-Ramal vérifiées sur :
-     * - Bulugh al-Amal (Al-Toukhi), p. 49 (PDF p. 50)
-     * - Al-Falk Al-Mashhoun (Al-Bahri), pp. 25–60
-     * - Madaan ul Ramal (Lucknow), pp. 17–43
+     * Les 16 figures universelles (IDs 1..16 stables dans toute l'application).
      * Convention : rows = [Feu, Air, Eau, Terre], false = 1 point (Fard), true = 2 points/trait (Zouj).
+     * Attention : le champ [GeomanticFigure.element] conserve la valeur historique héritée de l'application ;
+     * pour résoudre l'élément avec provenance explicite et priorité par livre, utiliser [resolveElement].
      */
     val allFigures: List<GeomanticFigure> = listOf(
         GeomanticFigure(
@@ -398,69 +468,79 @@ object GeomancyEngine {
         )
     )
 
-    private val figureByIdMap: Map<Int, GeomanticFigure> = allFigures.associateBy { it.id }
-
-    fun figureById(id: Int): GeomanticFigure = figureByIdMap[id] ?: allFigures.first()
-
-    fun findFigureByRows(rows: List<Boolean>): GeomanticFigure {
-        return allFigures.firstOrNull { it.rows == rows } ?: allFigures.first()
-    }
+    /**
+     * Classification élémentaire universelle de secours (provisoire, tradition ouest-africaine).
+     * Ne remplace JAMAIS une classification explicitement présente dans un ouvrage.
+     *
+     * Correspondance avec les IDs stables 1..16 (vérifiée sur les noms traditionnels `tradName`) :
+     * - ID 16 (« Ousmana ») n'apparaît pas sous ce nom dans la liste de référence où #15 est « Zounana = Air » :
+     *   elle est donc marquée UNVERIFIED avec element = null afin de ne pas supposer une équivalence non confirmée.
+     */
+    val universalFallbackElements: Map<Int, ElementClassification> = listOf(
+        ElementClassification(1, GeomanticElement.FEU, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #1)", "Sédjou / Djanfa Almami = Feu"),
+        ElementClassification(2, GeomanticElement.FEU, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #2)", "Adama = Feu"),
+        ElementClassification(3, GeomanticElement.AIR, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #3)", "Malidou / Malidjou = Air"),
+        ElementClassification(4, GeomanticElement.EAU, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #4)", "Bayaro = Eau"),
+        ElementClassification(5, GeomanticElement.FEU, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #9)", "Kalalaw = Feu (legacy GeomancyData = EAU)"),
+        ElementClassification(6, GeomanticElement.EAU, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #13)", "Lawsana = Eau (legacy GeomancyData = AIR)"),
+        ElementClassification(7, GeomanticElement.AIR, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #7)", "Lomara = Air"),
+        ElementClassification(8, GeomanticElement.TERRE, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #8)", "Mangouchi / Mangoussi = Terre"),
+        ElementClassification(9, GeomanticElement.TERRE, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #10)", "Solomana / Solomani = Terre (legacy GeomancyData = FEU)"),
+        ElementClassification(10, GeomanticElement.TERRE, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #14)", "Tontigui = Terre (legacy GeomancyData = EAU)"),
+        ElementClassification(11, GeomanticElement.AIR, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #11)", "Badra / Saw Badra / Badra Ali = Air"),
+        ElementClassification(12, GeomanticElement.TERRE, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #12)", "Nouhkoro / Nouhoun = Terre"),
+        ElementClassification(13, GeomanticElement.EAU, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #5)", "Taliki = Eau"),
+        ElementClassification(14, GeomanticElement.EAU, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #6)", "Inzan = Eau (legacy GeomancyData = TERRE)"),
+        ElementClassification(15, GeomanticElement.FEU, DataProvenance.UNIVERSAL_FALLBACK, VerificationStatus.PROVISIONAL, "Référentiel de secours (ouest-africain #16)", "Sigué / Siké / Moussa = Feu (legacy GeomancyData = TERRE)"),
+        ElementClassification(
+            figureId = 16,
+            element = null,
+            provenance = DataProvenance.UNKNOWN,
+            status = VerificationStatus.UNVERIFIED,
+            sourceRef = "Référentiel de secours (ouest-africain #15)",
+            note = "Équivalence non confirmée entre 'Ousmana' (ID 16, 2121 Qabḍ Dākhil) et 'Zounana = Air' (#15 de la liste de secours)."
+        )
+    ).associateBy { it.figureId }
 
     /**
-     * Addition géomantique traditionnelle (Darb / التوليد) :
-     * Pair + Pair = Pair (2), Impair + Impair = Pair (2), Pair + Impair = Impair (1).
-     * Comme false = 1 (Fard) et true = 2 (Zouj), le résultat est simplement (a == b).
+     * Liste explicite des écarts entre la liste de secours ouest-africaine et les valeurs héritées de GeomancyData.kt.
      */
-    fun combineFigures(a: GeomanticFigure, b: GeomanticFigure): GeomanticFigure {
-        val combinedRows = List(4) { i -> a.rows[i] == b.rows[i] }
-        return findFigureByRows(combinedRows)
-    }
-
-    fun oppositeFigure(fig: GeomanticFigure): GeomanticFigure {
-        return findFigureByRows(fig.rows.map { !it })
-    }
+    val fallbackDiscrepancies: List<FallbackDiscrepancy> = listOf(
+        FallbackDiscrepancy(5, "Naqi al-Khad", "Kalalaw", GeomanticElement.EAU, GeomanticElement.FEU, "Élément hérité EAU vs secours FEU (#9)"),
+        FallbackDiscrepancy(6, "Utba Kharija", "Lawsana", GeomanticElement.AIR, GeomanticElement.EAU, "Élément hérité AIR vs secours EAU (#13)"),
+        FallbackDiscrepancy(9, "Nusra Kharija", "Solomani", GeomanticElement.FEU, GeomanticElement.TERRE, "Élément hérité FEU vs secours TERRE (#10)"),
+        FallbackDiscrepancy(10, "Uqla", "Tontigui", GeomanticElement.EAU, GeomanticElement.TERRE, "Élément hérité EAU vs secours TERRE (#14)"),
+        FallbackDiscrepancy(14, "Qabd Kharij", "Inzan", GeomanticElement.TERRE, GeomanticElement.EAU, "Élément hérité TERRE vs secours EAU (#6)"),
+        FallbackDiscrepancy(15, "Jama'a", "Moussa", GeomanticElement.TERRE, GeomanticElement.FEU, "Élément hérité TERRE vs secours FEU (#16)"),
+        FallbackDiscrepancy(16, "Qabd Dakhil", "Ousmana", GeomanticElement.FEU, null, "Nom 'Zounana = Air' absent des tradName ; correspondance Ousmana ↔ Zounana à confirmer")
+    )
 
     /**
-     * Extraction complète d'un Takht à 16 maisons à partir des 4 Mères (M1..M4).
+     * Résolution stricte par priorité :
+     * 1. Classification explicitement donnée par le livre (BOOK_EXPLICIT).
+     * 2. Classification universelle de secours (UNIVERSAL_FALLBACK).
+     * 3. Donnée inconnue (UNKNOWN).
      */
-    fun buildShieldFromMothers(
-        m1: GeomanticFigure,
-        m2: GeomanticFigure,
-        m3: GeomanticFigure,
-        m4: GeomanticFigure
-    ): List<GeomanticFigure> {
-        val mothers = listOf(m1, m2, m3, m4)
-        // Filles M5..M8 lues horizontalement depuis les rangs des 4 Mères
-        val d1 = findFigureByRows(mothers.map { it.rows[0] })
-        val d2 = findFigureByRows(mothers.map { it.rows[1] })
-        val d3 = findFigureByRows(mothers.map { it.rows[2] })
-        val d4 = findFigureByRows(mothers.map { it.rows[3] })
-
-        // Nièces M9..M12
-        val n1 = combineFigures(m1, m2)
-        val n2 = combineFigures(m3, m4)
-        val n3 = combineFigures(d1, d2)
-        val n4 = combineFigures(d3, d4)
-
-        // Témoins M13 (Droit = n1+n2) & M14 (Gauche = n3+n4)
-        val w1 = combineFigures(n1, n2)
-        val w2 = combineFigures(n3, n4)
-
-        // Juge M15 = M13 + M14
-        val judge = combineFigures(w1, w2)
-
-        // Conclave / Aqiba M16 = M15 + M1
-        val aqiba = combineFigures(judge, m1)
-
-        return listOf(m1, m2, m3, m4, d1, d2, d3, d4, n1, n2, n3, n4, w1, w2, judge, aqiba)
+    fun resolveElement(
+        figureId: Int,
+        bookClassification: ElementClassification?
+    ): ElementClassification {
+        if (bookClassification != null && bookClassification.element != null) {
+            return bookClassification
+        }
+        val fallback = universalFallbackElements[figureId]
+        if (fallback != null && fallback.element != null) {
+            return fallback
+        }
+        return ElementClassification(
+            figureId = figureId,
+            element = null,
+            provenance = DataProvenance.UNKNOWN,
+            status = VerificationStatus.UNVERIFIED,
+            sourceRef = fallback?.sourceRef ?: "Non référencé",
+            note = fallback?.note ?: "Aucune classification explicite ni correspondance de secours confirmée."
+        )
     }
-
-    // Opérations de rapport (Al-Falk p. 40 & Bulugh p. 93)
-    fun nazar(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(2)) // + Al-Ihyan
-    fun nutq(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(7)) // + Humra
-    fun ittisal(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(4)) // + Al-Bayad
-    fun infisal(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(8)) // + Ankis
-    fun shahid(fig: GeomanticFigure): GeomanticFigure = combineFigures(fig, figureById(14)) // + Qabd Kharij
 
     val housesMeta: List<HouseMeta> = listOf(
         HouseMeta(1, "النفس والحياة", "La Vie / Le Consultant", "Âme, corps, intention", GeomanticElement.FEU, "Mères"),
@@ -482,7 +562,75 @@ object GeomancyEngine {
     )
 
     /**
-     * Les 8 Tasaqīn authentiques extraits des manuscrits (Al-Falk, Bulugh, Madaan).
+     * Les 28 lettres de l'Abjad avec leur valeur numérique et leur figure en Taskīn al-Ḥurūf (Bulugh p. 49).
+     */
+    val abjadLetters: List<AbjadLetter> = listOf(
+        AbjadLetter("ا", "Alif", 1, 2),
+        AbjadLetter("ب", "Ba", 2, 8),
+        AbjadLetter("ج", "Jim", 3, 7),
+        AbjadLetter("د", "Dal", 4, 4),
+        AbjadLetter("ه", "Ha", 5, 9),
+        AbjadLetter("و", "Waw", 6, 12),
+        AbjadLetter("ز", "Zay", 7, 3),
+        AbjadLetter("ح", "Hha", 8, 6),
+        AbjadLetter("ط", "Ta", 9, 1),
+        AbjadLetter("ي", "Ya", 10, 5),
+        AbjadLetter("ك", "Kaf", 20, 16),
+        AbjadLetter("ل", "Lam", 30, 14),
+        AbjadLetter("م", "Mim", 40, 15),
+        AbjadLetter("ن", "Nun", 50, 10),
+        AbjadLetter("س", "Sin", 60, 11),
+        AbjadLetter("ع", "Ayn", 70, 13),
+        AbjadLetter("ف", "Fa", 80, 2),
+        AbjadLetter("ص", "Sad", 90, 8),
+        AbjadLetter("ق", "Qaf", 100, 7),
+        AbjadLetter("ر", "Ra", 200, 4),
+        AbjadLetter("ش", "Shin", 300, 9),
+        AbjadLetter("ت", "Ta'", 400, 12),
+        AbjadLetter("ث", "Tha", 500, 3),
+        AbjadLetter("خ", "Kha", 600, 6),
+        AbjadLetter("ذ", "Dhal", 700, 1),
+        AbjadLetter("ض", "Dad", 800, 5),
+        AbjadLetter("ظ", "Za", 900, 16),
+        AbjadLetter("غ", "Ghayn", 1000, 14)
+    )
+}
+
+/**
+ * Façade de compatibilité pour les écrans existants.
+ * Délègue le référentiel universel à [GeomancyData] et les calculs géométriques à [GeometryEngine].
+ */
+object GeomancyEngine {
+
+    val allFigures: List<GeomanticFigure> get() = GeomancyData.allFigures
+    val housesMeta: List<HouseMeta> get() = GeomancyData.housesMeta
+    val abjadLetters: List<AbjadLetter> get() = GeomancyData.abjadLetters
+
+    fun figureById(id: Int): GeomanticFigure = GeometryEngine.figureById(id)
+
+    fun findFigureByRows(rows: List<Boolean>): GeomanticFigure = GeometryEngine.findFigureByRows(rows)
+
+    fun combineFigures(a: GeomanticFigure, b: GeomanticFigure): GeomanticFigure =
+        GeometryEngine.combineFigures(a, b)
+
+    fun oppositeFigure(fig: GeomanticFigure): GeomanticFigure =
+        GeometryEngine.oppositeFigure(fig)
+
+    fun buildShieldFromMothers(
+        m1: GeomanticFigure,
+        m2: GeomanticFigure,
+        m3: GeomanticFigure,
+        m4: GeomanticFigure
+    ): List<GeomanticFigure> = GeometryEngine.buildShieldFromMothers(m1, m2, m3, m4)
+
+    fun nazar(fig: GeomanticFigure): GeomanticFigure = GeometryEngine.nazar(fig)
+    fun nutq(fig: GeomanticFigure): GeomanticFigure = GeometryEngine.nutq(fig)
+    fun ittisal(fig: GeomanticFigure): GeomanticFigure = GeometryEngine.ittisal(fig)
+    fun infisal(fig: GeomanticFigure): GeomanticFigure = GeometryEngine.infisal(fig)
+    fun shahid(fig: GeomanticFigure): GeomanticFigure = GeometryEngine.shahid(fig)
+
+    /**
+     * Les 8 Tasaqīn globaux existants (conservés pour compatibilité UI en attendant la migration livre par livre).
      */
     val allTaskins: List<TaskinDefinition> = listOf(
         TaskinDefinition(
@@ -579,10 +727,10 @@ object GeomancyEngine {
                 "Conclusion M16 (M15 + M1) = Humra : vigilance et force d'action."
             ),
             houses = buildShieldFromMothers(
-                figureById(2), // Al-Ihyan
-                figureById(5), // Naqi al-Khad
-                figureById(9), // Nusra Kharija
-                figureById(6)  // Utba Kharija
+                figureById(2),
+                figureById(5),
+                figureById(9),
+                figureById(6)
             )
         ),
         GeomanticShieldTheme(
@@ -597,10 +745,10 @@ object GeomancyEngine {
                 "M16 = Jama'a (8 pts) : rassemblement complet de toutes les figures."
             ),
             houses = buildShieldFromMothers(
-                figureById(7), // Humra
-                figureById(2), // Al-Ihyan
-                figureById(6), // Utba Kharija
-                figureById(5)  // Naqi al-Khad
+                figureById(7),
+                figureById(2),
+                figureById(6),
+                figureById(5)
             )
         ),
         GeomanticShieldTheme(
@@ -616,10 +764,10 @@ object GeomancyEngine {
                 "Vérifie toujours la parité du Juge M15 (nombre pair de points total) avant de conclure sur M16."
             ),
             houses = buildShieldFromMothers(
-                figureById(2),  // Al-Ihyan
-                figureById(16), // Qabd Dakhil
-                figureById(12), // Nusra Dakhila
-                figureById(15)  // Jama'a
+                figureById(2),
+                figureById(16),
+                figureById(12),
+                figureById(15)
             )
         ),
         GeomanticShieldTheme(
@@ -635,10 +783,10 @@ object GeomancyEngine {
                 "M15 (Uqla) & M16 (Naqi al-Khad) : bouclier fidèle aux 16 figures de la lithographie p. 101."
             ),
             houses = buildShieldFromMothers(
-                figureById(4),  // Al-Bayad (M1)
-                figureById(13), // Tariq (M2)
-                figureById(14), // Qabd Kharij (M3)
-                figureById(11)  // Ijtima' (M4)
+                figureById(4),
+                figureById(13),
+                figureById(14),
+                figureById(11)
             )
         ),
         GeomanticShieldTheme(
@@ -653,10 +801,10 @@ object GeomancyEngine {
                 "Témoins M13 (Al-Ihyan) & M14 (Humra) → Juge M15 (Nusra Kharija) & M16 (Qabd Dakhil)."
             ),
             houses = buildShieldFromMothers(
-                figureById(10), // Uqla
-                figureById(8),  // Ankis
-                figureById(16), // Qabd Dakhil
-                figureById(16)  // Qabd Dakhil
+                figureById(10),
+                figureById(8),
+                figureById(16),
+                figureById(16)
             )
         ),
         GeomanticShieldTheme(
@@ -671,10 +819,10 @@ object GeomancyEngine {
                 "M13 (Al-Ihyan), M14 (Humra), M15 (Nusra Kharija), M16 (Ijtima')."
             ),
             houses = buildShieldFromMothers(
-                figureById(14), // Qabd Kharij
-                figureById(5),  // Naqi al-Khad
-                figureById(9),  // Nusra Kharija
-                figureById(16)  // Qabd Dakhil
+                figureById(14),
+                figureById(5),
+                figureById(9),
+                figureById(16)
             )
         ),
         GeomanticShieldTheme(
@@ -690,45 +838,11 @@ object GeomancyEngine {
                 "Confirmation du consultant : « La question porte sur un blocage d'argent, non sur une maladie corporelle ! »"
             ),
             houses = buildShieldFromMothers(
-                figureById(1), // Al-Jawdala
-                figureById(2), // Al-Ihyan
-                figureById(2), // Al-Ihyan
-                figureById(7)  // Humra
+                figureById(1),
+                figureById(2),
+                figureById(2),
+                figureById(7)
             )
         )
-    )
-
-    /**
-     * Les 28 lettres de l'Abjad avec leur valeur numérique et leur figure en Taskīn al-Ḥurūf (Bulugh p. 49).
-     */
-    val abjadLetters: List<AbjadLetter> = listOf(
-        AbjadLetter("ا", "Alif", 1, 2),
-        AbjadLetter("ب", "Ba", 2, 8),
-        AbjadLetter("ج", "Jim", 3, 7),
-        AbjadLetter("د", "Dal", 4, 4),
-        AbjadLetter("ه", "Ha", 5, 9),
-        AbjadLetter("و", "Waw", 6, 12),
-        AbjadLetter("ز", "Zay", 7, 3),
-        AbjadLetter("ح", "Hha", 8, 6),
-        AbjadLetter("ط", "Ta", 9, 1),
-        AbjadLetter("ي", "Ya", 10, 5),
-        AbjadLetter("ك", "Kaf", 20, 16),
-        AbjadLetter("ل", "Lam", 30, 14),
-        AbjadLetter("م", "Mim", 40, 15),
-        AbjadLetter("ن", "Nun", 50, 10),
-        AbjadLetter("س", "Sin", 60, 11),
-        AbjadLetter("ع", "Ayn", 70, 13),
-        AbjadLetter("ف", "Fa", 80, 2),
-        AbjadLetter("ص", "Sad", 90, 8),
-        AbjadLetter("ق", "Qaf", 100, 7),
-        AbjadLetter("ر", "Ra", 200, 4),
-        AbjadLetter("ش", "Shin", 300, 9),
-        AbjadLetter("ت", "Ta'", 400, 12),
-        AbjadLetter("ث", "Tha", 500, 3),
-        AbjadLetter("خ", "Kha", 600, 6),
-        AbjadLetter("ذ", "Dhal", 700, 1),
-        AbjadLetter("ض", "Dad", 800, 5),
-        AbjadLetter("ظ", "Za", 900, 16),
-        AbjadLetter("غ", "Ghayn", 1000, 14)
     )
 }

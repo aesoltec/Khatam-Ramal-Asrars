@@ -1,23 +1,18 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.FormatListBulleted
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,406 +21,188 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.CoursePageKey
 import com.example.data.ManuscriptCatalog
 import com.example.data.ManuscriptId
 import com.example.data.PageVisual
+import com.example.geomancy.DataProvenance
+import com.example.geomancy.GeomancyData
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticElement
 import com.example.geomancy.GeomanticFigure
+import com.example.geomancy.VerificationStatus
+import com.example.geomancy.books.bulugh.BulughBookData
+import com.example.geomancy.books.bulugh.GeomancyDataBulugh
 import com.example.ui.AiViewModel
-import com.example.ui.components.CourseRichBodyText
+import com.example.ui.courses.CourseDestination
+import com.example.ui.courses.CourseLibraryView
+import com.example.ui.courses.CourseReaderView
+import com.example.ui.courses.CourseTocView
 import com.example.ui.components.FigurePlateDetailDialog
 import com.example.ui.components.GeomanticFigureGlyph
 import com.example.ui.components.GeomanticShieldBoard
 import com.example.ui.components.RichNaturesPlateCard
 import com.example.ui.components.RichWitnessesSchemaCard
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ManuscriptCourseScreen(viewModel: AiViewModel) {
+fun ManuscriptCourseScreen(
+    viewModel: AiViewModel,
+    onListStateCreated: ((CoursePageKey, LazyListState) -> Unit)? = null
+) {
     val notationMode by viewModel.notationMode.collectAsStateWithLifecycle()
-
-    var selectedManuscript by remember { mutableStateOf(ManuscriptId.BULUGH) }
-    val pageByManuscript = remember {
-        mutableStateMapOf(
-            ManuscriptId.MADAAN to 1,
-            ManuscriptId.FALK to 1,
-            ManuscriptId.BULUGH to 1,
-            ManuscriptId.KITAB_196 to 1,
-            ManuscriptId.KHATAM to 1,
-            ManuscriptId.HEBERT to 1,
-            ManuscriptId.KASSIBO to 1,
-            ManuscriptId.QAWL_JAMI to 1,
-            ManuscriptId.AIDE_GEOMANCIE to 1,
-            ManuscriptId.AMALI_RAML to 1
-        )
-    }
-    val completedPagesByManuscript = remember {
-        mutableStateMapOf<ManuscriptId, Set<Int>>()
-    }
-
-    var showTocSheet by remember { mutableStateOf(false) }
-    var showJumpDialog by remember { mutableStateOf(false) }
-
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val navState = viewModel.courseNavState
     val context = LocalContext.current
-    val currentPageNum = (pageByManuscript[selectedManuscript] ?: 1).coerceIn(1, selectedManuscript.totalPages)
-    val pageContent = remember(context, selectedManuscript, currentPageNum) {
-        ManuscriptCatalog.buildPage(context, selectedManuscript, currentPageNum)
-    }
-    val tocSections = remember(selectedManuscript) {
-        ManuscriptCatalog.tocByManuscript[selectedManuscript].orEmpty()
-    }
-    val completedSet = completedPagesByManuscript[selectedManuscript].orEmpty()
-    val isCurrentCompleted = currentPageNum in completedSet
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        // Header + TOC Button
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text(
-                    text = "Cours & Manuscrits",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            FilledTonalButton(
-                onClick = { showTocSheet = true },
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                modifier = Modifier
-                    .defaultMinSize(minHeight = 48.dp)
-                    .testTag("open_toc_sheet_btn"),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Icon(Icons.Default.FormatListBulleted, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Table des matières", style = MaterialTheme.typography.labelMedium)
-            }
+    when (val dest = navState.destination) {
+        is CourseDestination.Library -> {
+            CourseLibraryView(
+                navState = navState,
+                onResumeBook = { ms ->
+                    navState.resumeLastRead(ms)
+                    viewModel.persistCourseProgress()
+                },
+                onOpenToc = { ms ->
+                    navState.openToc(ms)
+                    viewModel.persistCourseProgress()
+                },
+                onOpenBook = { ms ->
+                    navState.openBookReader(ms, restoreSavedScroll = true)
+                    viewModel.persistCourseProgress()
+                }
+            )
         }
 
-        // 5 Manuscript Tabs with exact PDF page counts
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            items(ManuscriptId.entries) { ms ->
-                val isSel = ms == selectedManuscript
-                FilterChip(
-                    selected = isSel,
-                    onClick = { selectedManuscript = ms },
-                    label = {
-                        Text(
-                            text = ms.shortLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium
-                        )
-                    },
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
-                        .testTag("manuscript_tab_${ms.name}")
-                )
+        is CourseDestination.Toc -> {
+            BackHandler {
+                navState.openLibrary()
+                viewModel.persistCourseProgress()
             }
+            CourseTocView(
+                manuscript = dest.manuscript,
+                navState = navState,
+                onBackToLibrary = {
+                    navState.openLibrary()
+                    viewModel.persistCourseProgress()
+                },
+                onSelectPage = { pageNum ->
+                    navState.jumpToPage(
+                        manuscript = dest.manuscript,
+                        targetPage = pageNum,
+                        restoreSavedScroll = true
+                    )
+                    viewModel.persistCourseProgress()
+                },
+                onResume = {
+                    navState.resumeLastRead(dest.manuscript)
+                    viewModel.persistCourseProgress()
+                }
+            )
         }
 
-        // Page Navigation Bar with Jump Dialog & Progress
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = {
-                        if (currentPageNum > 1) pageByManuscript[selectedManuscript] = currentPageNum - 1
-                    },
-                    enabled = currentPageNum > 1,
-                    modifier = Modifier.testTag("prev_page_btn")
-                ) {
-                    Icon(Icons.Default.ChevronLeft, contentDescription = "Page précédente")
-                }
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clickable { showJumpDialog = true }
-                        .testTag("jump_to_page_btn"),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = "Page $currentPageNum / ${selectedManuscript.totalPages}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = "${completedSet.size} lues • Appuyer pour aller à une page",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                IconButton(
-                    onClick = {
-                        if (currentPageNum < selectedManuscript.totalPages) {
-                            pageByManuscript[selectedManuscript] = currentPageNum + 1
-                        }
-                    },
-                    enabled = currentPageNum < selectedManuscript.totalPages,
-                    modifier = Modifier.testTag("next_page_btn")
-                ) {
-                    Icon(Icons.Default.ChevronRight, contentDescription = "Page suivante")
+        is CourseDestination.Reader -> {
+            val ms = dest.manuscript
+            val pdfPage = dest.pdfPage.coerceIn(1, ms.totalPages)
+            val currentPageKey = remember(ms, pdfPage) { CoursePageKey(ms, pdfPage) }
+            val bulughData = remember(context, ms) {
+                if (ms == ManuscriptId.BULUGH) GeomancyDataBulugh.load(context) else null
+            }
+            val bulughFigureResolver = remember(bulughData) {
+                if (bulughData != null) {
+                    { id: Int -> GeomancyDataBulugh.resolveFigure(id, bulughData) }
+                } else {
+                    { id: Int -> GeomancyEngine.figureById(id) }
                 }
             }
-        }
+            val pageContent = remember(context, ms, pdfPage) {
+                ManuscriptCatalog.buildPage(context, ms, pdfPage)
+            }
 
-        // Main Manuscript Page Content + Embedded Interactive Visual
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                item {
-                    Text(
-                        text = pageContent.arabicTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = pageContent.frenchTitle,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Bookmark,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = pageContent.originalReference,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary
+            BackHandler {
+                navState.openToc(ms)
+                viewModel.persistCourseProgress()
+            }
+
+            CourseReaderView(
+                manuscript = ms,
+                pdfPage = pdfPage,
+                pageContent = pageContent,
+                navState = navState,
+                themeMode = themeMode,
+                notationMode = notationMode,
+                figureResolver = bulughFigureResolver,
+                provenanceContent = if (bulughData != null && pdfPage in BULUGH_AUDIT_PDF_PAGES) {
+                    {
+                        BulughProvenanceCard(
+                            pdfPage = pdfPage,
+                            bookData = bulughData
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
-                    HorizontalDivider()
-                }
-
-                pageContent.visual?.let { visual ->
-                    item {
+                } else {
+                    null
+                },
+                visualContent = pageContent.visual?.let { visual ->
+                    {
                         EmbeddedPageVisualCard(
                             visual = visual,
                             notationMode = notationMode,
                             onOpenShieldInTakht = { theme -> viewModel.openShieldInTakht(theme) },
-                            onOpenTakhtTab = { viewModel.setActiveTab(3) }
+                            onOpenTakhtTab = { viewModel.setActiveTab(3) },
+                            bulughData = bulughData
                         )
                     }
-                }
-
-                item {
-                    CourseRichBodyText(
-                        bodyText = pageContent.bodyText,
-                        notationMode = notationMode
+                },
+                onSetThemeMode = { viewModel.setThemeMode(it) },
+                onBackToLibrary = { leavingScroll ->
+                    navState.openLibrary(leavingScroll = currentPageKey to leavingScroll)
+                    viewModel.persistCourseProgress()
+                },
+                onOpenToc = { leavingScroll ->
+                    navState.openToc(ms, leavingScroll = currentPageKey to leavingScroll)
+                    viewModel.persistCourseProgress()
+                },
+                onGoPrevious = { leavingScroll ->
+                    navState.goPrevious(leavingScroll = leavingScroll)
+                    viewModel.persistCourseProgress()
+                },
+                onGoNext = { leavingScroll ->
+                    navState.goNext(leavingScroll = leavingScroll)
+                    viewModel.persistCourseProgress()
+                },
+                onJumpToPage = { target, leavingScroll ->
+                    navState.jumpToPage(
+                        manuscript = ms,
+                        targetPage = target,
+                        restoreSavedScroll = true,
+                        leavingScroll = currentPageKey to leavingScroll
                     )
-                }
-
-                item {
-                    OutlinedButton(
-                        onClick = {
-                            val updated = if (isCurrentCompleted) {
-                                completedSet - currentPageNum
-                            } else {
-                                completedSet + currentPageNum
-                            }
-                            completedPagesByManuscript[selectedManuscript] = updated
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = 48.dp)
-                            .testTag("toggle_page_completed_btn"),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isCurrentCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                            contentDescription = null,
-                            tint = if (isCurrentCompleted) Color(0xFF2E7D5B) else MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(if (isCurrentCompleted) "Page assimilée ✓" else "Marquer cette page comme assimilée")
-                    }
-                }
-            }
+                    viewModel.persistCourseProgress()
+                },
+                onToggleCompleted = {
+                    navState.togglePageCompleted(ms, pdfPage)
+                    viewModel.persistCourseProgress()
+                },
+                onPersistProgress = {
+                    viewModel.persistCourseProgress()
+                },
+                onListStateCreated = onListStateCreated
+            )
         }
-    }
-
-    // Table of Contents ModalBottomSheet
-    if (showTocSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showTocSheet = false }
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Table des matières — ${selectedManuscript.titleFr}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = "${selectedManuscript.titleAr} • ${selectedManuscript.totalPages} pages PDF",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                HorizontalDivider()
-
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp)
-                ) {
-                    items(tocSections) { sec ->
-                        val isActiveSec = currentPageNum in sec.startPage..sec.endPage
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = 52.dp)
-                                .testTag("toc_section_${sec.startPage}")
-                                .clickable {
-                                    pageByManuscript[selectedManuscript] = sec.startPage
-                                    showTocSheet = false
-                                },
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (isActiveSec) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                            border = if (isActiveSec) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = sec.arabicTitle,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    Text(
-                                        text = sec.frenchTitle,
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                }
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = if (sec.startPage == sec.endPage) "p.${sec.startPage}" else "pp.${sec.startPage}–${sec.endPage}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // Quick Page Jump Dialog
-    if (showJumpDialog) {
-        var input by remember(currentPageNum) { mutableStateOf(currentPageNum.toString()) }
-        AlertDialog(
-            onDismissRequest = { showJumpDialog = false },
-            title = { Text("Aller à la page (1–${selectedManuscript.totalPages})") },
-            text = {
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { raw -> input = raw.filter { it.isDigit() } },
-                    label = { Text("Numéro de page PDF") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            },
-            confirmButton = {
-                Button(onClick = {
-                    val target = input.toIntOrNull()?.coerceIn(1, selectedManuscript.totalPages)
-                    if (target != null) {
-                        pageByManuscript[selectedManuscript] = target
-                    }
-                    showJumpDialog = false
-                }) {
-                    Text("Ouvrir")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showJumpDialog = false }) {
-                    Text("Annuler")
-                }
-            }
-        )
     }
 }
+
 
 @Composable
 private fun EmbeddedPageVisualCard(
     visual: PageVisual,
     notationMode: Int,
     onOpenShieldInTakht: (com.example.geomancy.GeomanticShieldTheme) -> Unit,
-    onOpenTakhtTab: () -> Unit
+    onOpenTakhtTab: () -> Unit,
+    bulughData: BulughBookData? = null
 ) {
     var inspectedFigure by remember { mutableStateOf<GeomanticFigure?>(null) }
 
@@ -1311,16 +1088,28 @@ private fun EmbeddedPageVisualCard(
                     }
                 }
                 is PageVisual.FourNaturesPlate -> {
-                    val groups = remember {
-                        listOf(
-                            GeomanticElement.FEU to listOf(2, 16, 9, 1).map { GeomancyEngine.figureById(it) },
-                            GeomanticElement.AIR to listOf(7, 3, 11, 6).map { GeomancyEngine.figureById(it) },
-                            GeomanticElement.EAU to listOf(4, 5, 13, 10).map { GeomancyEngine.figureById(it) },
-                            GeomanticElement.TERRE to listOf(12, 14, 8, 15).map { GeomancyEngine.figureById(it) }
-                        )
+                    val bulughTable = bulughData?.defaultElementTable
+                    val groups = remember(bulughData, bulughTable) {
+                        if (bulughData != null && bulughTable != null) {
+                            ELEMENT_DISPLAY_ORDER.mapNotNull { elem ->
+                                val ids = bulughTable.groups[elem] ?: return@mapNotNull null
+                                elem to ids.map { GeomancyDataBulugh.resolveFigure(it, bulughData) }
+                            }
+                        } else {
+                            listOf(
+                                GeomanticElement.FEU to listOf(2, 16, 9, 1).map { GeomancyEngine.figureById(it) },
+                                GeomanticElement.AIR to listOf(7, 3, 11, 6).map { GeomancyEngine.figureById(it) },
+                                GeomanticElement.EAU to listOf(4, 5, 13, 10).map { GeomancyEngine.figureById(it) },
+                                GeomanticElement.TERRE to listOf(12, 14, 8, 15).map { GeomancyEngine.figureById(it) }
+                            )
+                        }
                     }
                     RichNaturesPlateCard(
-                        title = "Les Quatre Natures — الطبائع الأربع",
+                        title = if (bulughTable != null) {
+                            "Les Quatre Natures — الطبائع الأربع (Bāb 5 • vérifié p. ${bulughTable.printedPage} imp.)"
+                        } else {
+                            "Les Quatre Natures — الطبائع الأربع"
+                        },
                         groups = groups,
                         notationMode = notationMode,
                         onInspectFigure = { inspectedFigure = it }
@@ -1334,19 +1123,31 @@ private fun EmbeddedPageVisualCard(
                 }
 
                 is PageVisual.WitnessesAndNaturesPlate -> {
-                    val groups = remember {
-                        listOf(
-                            GeomanticElement.FEU to listOf(2, 16, 9, 1).map { GeomancyEngine.figureById(it) },
-                            GeomanticElement.AIR to listOf(7, 3, 11, 6).map { GeomancyEngine.figureById(it) },
-                            GeomanticElement.EAU to listOf(4, 5, 13, 10).map { GeomancyEngine.figureById(it) },
-                            GeomanticElement.TERRE to listOf(12, 14, 8, 15).map { GeomancyEngine.figureById(it) }
-                        )
+                    val bulughTable = bulughData?.defaultElementTable
+                    val groups = remember(bulughData, bulughTable) {
+                        if (bulughData != null && bulughTable != null) {
+                            ELEMENT_DISPLAY_ORDER.mapNotNull { elem ->
+                                val ids = bulughTable.groups[elem] ?: return@mapNotNull null
+                                elem to ids.map { GeomancyDataBulugh.resolveFigure(it, bulughData) }
+                            }
+                        } else {
+                            listOf(
+                                GeomanticElement.FEU to listOf(2, 16, 9, 1).map { GeomancyEngine.figureById(it) },
+                                GeomanticElement.AIR to listOf(7, 3, 11, 6).map { GeomancyEngine.figureById(it) },
+                                GeomanticElement.EAU to listOf(4, 5, 13, 10).map { GeomancyEngine.figureById(it) },
+                                GeomanticElement.TERRE to listOf(12, 14, 8, 15).map { GeomancyEngine.figureById(it) }
+                            )
+                        }
                     }
                     RichWitnessesSchemaCard(
                         title = "Les Témoins (Al-Shawāhid) & Le Juge (M15)"
                     )
                     RichNaturesPlateCard(
-                        title = "Les Quatre Natures — الطبائع الأربع (Bāb 5)",
+                        title = if (bulughTable != null) {
+                            "Les Quatre Natures — الطبائع الأربع (Bāb 5 • vérifié p. ${bulughTable.printedPage} imp.)"
+                        } else {
+                            "Les Quatre Natures — الطبائع الأربع (Bāb 5)"
+                        },
                         groups = groups,
                         notationMode = notationMode,
                         onInspectFigure = { inspectedFigure = it }
@@ -1380,3 +1181,153 @@ private data class KhatamDayInfo(
     val fatihLetter: String,
     val sealNum: Int
 )
+
+private val BULUGH_AUDIT_PDF_PAGES = setOf(10, 11, 12, 13, 18, 19, 50, 57, 58)
+
+private val ELEMENT_DISPLAY_ORDER = listOf(
+    GeomanticElement.FEU,
+    GeomanticElement.AIR,
+    GeomanticElement.EAU,
+    GeomanticElement.TERRE
+)
+
+@Composable
+private fun BulughProvenanceCard(
+    pdfPage: Int,
+    bookData: BulughBookData
+) {
+    val matchingTaskins = remember(pdfPage, bookData) {
+        bookData.taskins.filter { pdfPage in it.pdfPages }
+    }
+    val matchingMappings = remember(pdfPage, bookData) {
+        val marker = "PDF p. $pdfPage"
+        bookData.letterMappings.filter { mapping ->
+            mapping.sourceRef.contains(marker)
+        }
+    }
+    val matchingPending = remember(pdfPage, bookData) {
+        bookData.pendingVerifications.filter { pdfPage in it.pdfPages }
+    }
+    val showElementsSummary = pdfPage == 10 && bookData.defaultElementTable != null
+    val hasAnomaly = matchingTaskins.any { it.verificationStatus == VerificationStatus.PRINTING_ANOMALY } ||
+        matchingMappings.any { it.verificationStatus == VerificationStatus.PRINTING_ANOMALY } ||
+        matchingPending.isNotEmpty()
+
+    if (!showElementsSummary && matchingTaskins.isEmpty() && matchingMappings.isEmpty() && matchingPending.isEmpty()) {
+        return
+    }
+
+    val containerColor = if (hasAnomaly) {
+        MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f)
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+    }
+    val accentColor = if (hasAnomaly) {
+        MaterialTheme.colorScheme.tertiary
+    } else {
+        MaterialTheme.colorScheme.secondary
+    }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("bulugh_provenance_card"),
+        shape = RoundedCornerShape(12.dp),
+        color = containerColor,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f))
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = if (hasAnomaly) Icons.Default.Warning else Icons.Default.Info,
+                    contentDescription = if (hasAnomaly) "Anomalie ou vérification en attente" else "Provenance vérifiée",
+                    tint = accentColor,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Sources & vérifications — Bulūgh al-Amal",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            if (showElementsSummary) {
+                val explicitVerifiedCount = remember(bookData) {
+                    (1..16).count { id ->
+                        val resolved = GeomancyDataBulugh.resolveElement(id, bookData)
+                        resolved.provenance == DataProvenance.BOOK_EXPLICIT &&
+                            resolved.status == VerificationStatus.VERIFIED
+                    }
+                }
+                val overridesSummary = remember(bookData) {
+                    (1..16).mapNotNull { id ->
+                        val fallback = GeomancyData.resolveElement(id, null)
+                        val book = GeomancyDataBulugh.resolveElement(id, bookData)
+                        if (fallback.element != book.element) {
+                            val fromLabel = fallback.element?.labelFr ?: "Inconnu"
+                            val toLabel = book.element?.labelFr ?: "Inconnu"
+                            "ID $id : $fromLabel → $toLabel"
+                        } else {
+                            null
+                        }
+                    }.joinToString(", ")
+                }
+                Text(
+                    text = "$explicitVerifiedCount/16 figures explicitement classées (prioritaires sur le secours universel).",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (overridesSummary.isNotEmpty()) {
+                    Text(
+                        text = "Priorité livre vs secours : $overridesSummary",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            matchingTaskins.forEach { taskin ->
+                Text(
+                    text = "• ${taskin.nameFr} — ${taskin.verificationStatus.labelFr}",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (taskin.verificationStatus == VerificationStatus.PRINTING_ANOMALY) {
+                        FontWeight.SemiBold
+                    } else {
+                        FontWeight.Normal
+                    },
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            matchingMappings.forEach { mapping ->
+                Text(
+                    text = "• ${mapping.labelFr} — ${mapping.verificationStatus.labelFr}",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (mapping.verificationStatus == VerificationStatus.PRINTING_ANOMALY) {
+                        FontWeight.SemiBold
+                    } else {
+                        FontWeight.Normal
+                    },
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            matchingPending.forEach { pending ->
+                Text(
+                    text = "En attente : ${pending.description}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+

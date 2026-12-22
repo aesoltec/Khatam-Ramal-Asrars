@@ -11,23 +11,22 @@ val SahelGoldRim = Color(0xFFF5C869)       // Liseré doré précieux
 val SahelSandShadow = Color(0xFF2A180C)    // Ombre des cupules creusées dans le sable
 val SahelSandHighlight = Color(0xFFFDE8C0) // Lumière sur la crête des empreintes de sable
 
-// Light mode: Fine Sahelian Sand Dunes with deep ebony ink text
-val SandBackgroundLight = Color(0xFFF5E8D2)
-val SandSurfaceLight = Color(0xFFEAD5B5)
-val SandPrimaryLight = Color(0xFF9E5C23)
-val SandSecondaryLight = Color(0xFF7A411B)
+// Light mode: Soft Warm Parchment & Fine Sahelian Sand with deep ebony ink text
+val SandBackgroundLight = Color(0xFFF8F1E5)
+val SandSurfaceLight = Color(0xFFFDF8F0)
+val SandPrimaryLight = Color(0xFF8E4D17)
+val SandSecondaryLight = Color(0xFF6B3E21)
 val SandTertiaryLight = Color(0xFF7E1528)
-val SandOnBackground = Color(0xFF22150B)
-val SandOnSurface = Color(0xFF22150B)
+val SandOnBackground = Color(0xFF1F160E)
+val SandOnSurface = Color(0xFF1F160E)
 val SandOnPrimary = Color(0xFFFFFFFF)
 
-// Dark mode: Deep Sahelian Night Ground with golden sand & roasted earth surfaces
-val SandBackgroundDark = Color(0xFF17100A)
-val SandSurfaceDark = Color(0xFF251910)
-val SandPrimaryDark = Color(0xFFE5A93C)
-val SandSecondaryDark = Color(0xFFC77E3C)
-val SandTertiaryDark = Color(0xFF9E1B34)
-val SandOnBackgroundDark = Color(0xFFFAF1E4)
-val SandOnSurfaceDark = Color(0xFFFAF1E4)
-val SandOnPrimaryDark = Color(0xFF17100A)
-
+// Dark mode: Deep Sahelian Night with warm muted bronze/gold accents & soft ivory ink
+val SandBackgroundDark = Color(0xFF14100C)
+val SandSurfaceDark = Color(0xFF1F1812)
+val SandPrimaryDark = Color(0xFFE7B659)
+val SandSecondaryDark = Color(0xFFD29258)
+val SandTertiaryDark = Color(0xFFD96B7A)
+val SandOnBackgroundDark = Color(0xFFF5ECE0)
+val SandOnSurfaceDark = Color(0xFFF5ECE0)
+val SandOnPrimaryDark = Color(0xFF201408)

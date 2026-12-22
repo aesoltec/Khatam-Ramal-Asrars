@@ -520,7 +520,8 @@ private fun InlineRichText(
 @Composable
 fun CourseRichBodyText(
     bodyText: String,
-    notationMode: Int
+    notationMode: Int,
+    figureResolver: (Int) -> GeomanticFigure = { GeomancyEngine.figureById(it) }
 ) {
     val blocks = remember(bodyText) { parseCourseBlocks(bodyText) }
     var inspectedFigure by remember(bodyText) { mutableStateOf<GeomanticFigure?>(null) }
@@ -583,17 +584,23 @@ fun CourseRichBodyText(
                 }
 
                 is RichBlock.ShieldBoardBlock -> {
+                    val resolvedBlock = remember(block, figureResolver) {
+                        block.copy(figures = block.figures.map { figureResolver(it.id) })
+                    }
                     RichShieldBoardBlockCard(
-                        block = block,
+                        block = resolvedBlock,
                         notationMode = notationMode,
                         onInspectFigure = { inspectedFigure = it }
                     )
                 }
 
                 is RichBlock.NaturesBlock -> {
+                    val resolvedGroups = remember(block, figureResolver) {
+                        block.groups.map { (elem, figs) -> elem to figs.map { figureResolver(it.id) } }
+                    }
                     RichNaturesPlateCard(
                         title = block.title,
-                        groups = block.groups,
+                        groups = resolvedGroups,
                         notationMode = notationMode,
                         onInspectFigure = { inspectedFigure = it }
                     )

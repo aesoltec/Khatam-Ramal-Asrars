@@ -6,11 +6,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AiRepository
 import com.example.data.AppThemeMode
+import com.example.data.CourseProgressStore
 import com.example.data.LocalRamalStore
 import com.example.data.SavedRamalReading
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticFigure
 import com.example.geomancy.GeomanticShieldTheme
+import com.example.ui.courses.CourseNavigationState
 import com.example.khatam.AbjadCalculator
 import com.example.khatam.FawatihDaySpec
 import com.example.khatam.KhatamOrder
@@ -55,13 +57,38 @@ sealed interface RamalInterpretationState {
     data class Error(val message: String) : RamalInterpretationState
 }
 
+enum class MainDestination {
+    COURS,
+    RAMAL,
+    TAKHT,
+    MORE
+}
+
+enum class MoreSubScreen {
+    NONE,
+    KHATAM,
+    CHAT,
+    SETTINGS
+}
+
 class AiViewModel(
     private val repository: AiRepository = AiRepository()
 ) : ViewModel() {
 
-    // Shared app tab (0=Chat, 1=Khatam, 2=Ramal, 3=Thèmes, 4=Cours, 5=Settings)
-    private val _activeTab = MutableStateFlow(0)
+    // Primary 4-tab navigation (default: Cours)
+    private val _currentDestination = MutableStateFlow(MainDestination.COURS)
+    val currentDestination: StateFlow<MainDestination> = _currentDestination.asStateFlow()
+
+    private val _moreSubScreen = MutableStateFlow(MoreSubScreen.NONE)
+    val moreSubScreen: StateFlow<MoreSubScreen> = _moreSubScreen.asStateFlow()
+
+    // Backwards-compatible legacy tab index (0=Chat, 1=Khatam, 2=Ramal, 3=Takht, 4=Cours)
+    private val _activeTab = MutableStateFlow(4)
     val activeTab: StateFlow<Int> = _activeTab.asStateFlow()
+
+    // Shared course navigation & scroll persistence state
+    val courseNavState = CourseNavigationState()
+    private var courseProgressStore: CourseProgressStore? = null
 
     // Shared Geomantic Takht state (modifiable from Thèmes or Cours)
     private val _activeShieldTheme = MutableStateFlow(GeomancyEngine.workedManuscriptThemes.first())
@@ -93,11 +120,20 @@ class AiViewModel(
 
     fun initStorage(context: Context) {
         if (localStore != null) return
-        val store = LocalRamalStore(context.applicationContext)
+        val appCtx = context.applicationContext
+        val store = LocalRamalStore(appCtx)
         localStore = store
         _themeMode.value = store.loadThemeMode()
         _notationMode.value = store.loadDefaultNotationMode()
         _savedReadings.value = store.loadReadings()
+
+        val cStore = CourseProgressStore(appCtx)
+        courseProgressStore = cStore
+        courseNavState.restoreFromSnapshot(cStore.load())
+    }
+
+    fun persistCourseProgress() {
+        courseProgressStore?.save(courseNavState.toSnapshot())
     }
 
     fun setThemeMode(mode: AppThemeMode) {
@@ -109,8 +145,44 @@ class AiViewModel(
         _includeCastInChat.value = include
     }
 
+    fun navigateTo(destination: MainDestination) {
+        _currentDestination.value = destination
+        if (destination != MainDestination.MORE) {
+            _moreSubScreen.value = MoreSubScreen.NONE
+        }
+        _activeTab.value = when (destination) {
+            MainDestination.COURS -> 4
+            MainDestination.RAMAL -> 2
+            MainDestination.TAKHT -> 3
+            MainDestination.MORE -> when (_moreSubScreen.value) {
+                MoreSubScreen.CHAT -> 0
+                MoreSubScreen.KHATAM -> 1
+                MoreSubScreen.SETTINGS -> 5
+                MoreSubScreen.NONE -> 5
+            }
+        }
+    }
+
+    fun openMoreSubScreen(subScreen: MoreSubScreen) {
+        _currentDestination.value = MainDestination.MORE
+        _moreSubScreen.value = subScreen
+        _activeTab.value = when (subScreen) {
+            MoreSubScreen.CHAT -> 0
+            MoreSubScreen.KHATAM -> 1
+            MoreSubScreen.SETTINGS, MoreSubScreen.NONE -> 5
+        }
+    }
+
     fun setActiveTab(tabIndex: Int) {
-        _activeTab.value = tabIndex
+        when (tabIndex) {
+            0 -> openMoreSubScreen(MoreSubScreen.CHAT)
+            1 -> openMoreSubScreen(MoreSubScreen.KHATAM)
+            2 -> navigateTo(MainDestination.RAMAL)
+            3 -> navigateTo(MainDestination.TAKHT)
+            4 -> navigateTo(MainDestination.COURS)
+            5 -> openMoreSubScreen(MoreSubScreen.SETTINGS)
+            else -> navigateTo(MainDestination.COURS)
+        }
     }
 
     fun setNotationMode(mode: Int) {
@@ -128,7 +200,7 @@ class AiViewModel(
     fun openShieldInTakht(theme: GeomanticShieldTheme) {
         _activeShieldTheme.value = theme
         _overriddenHouseIndices.value = emptySet()
-        _activeTab.value = 3
+        navigateTo(MainDestination.TAKHT)
     }
 
     fun resetRamalInterpretation() {

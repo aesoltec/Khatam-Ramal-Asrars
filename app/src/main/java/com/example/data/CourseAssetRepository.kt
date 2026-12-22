@@ -13,6 +13,13 @@ data class CoursePageEntry(
     val translation: String
 )
 
+data class CoursePageMeta(
+    val pdfPage: Int,
+    val printedPage: String,
+    val arabicTitle: String,
+    val frenchTitle: String
+)
+
 object CourseAssetRepository {
     private val cache = ConcurrentHashMap<ManuscriptId, Map<Int, CoursePageEntry>>()
 
@@ -36,6 +43,20 @@ object CourseAssetRepository {
             loadManuscriptPages(context.applicationContext, manuscript)
         }
         return pages[pageNum]
+    }
+
+    fun getAllPagesMeta(context: Context, manuscript: ManuscriptId): Map<Int, CoursePageMeta> {
+        val pages = cache.getOrPut(manuscript) {
+            loadManuscriptPages(context.applicationContext, manuscript)
+        }
+        return pages.mapValues { (_, entry) ->
+            CoursePageMeta(
+                pdfPage = entry.pdfPage,
+                printedPage = entry.printedPage,
+                arabicTitle = entry.arabicTitle,
+                frenchTitle = entry.frenchTitle
+            )
+        }
     }
 
     private fun loadManuscriptPages(context: Context, manuscript: ManuscriptId): Map<Int, CoursePageEntry> {

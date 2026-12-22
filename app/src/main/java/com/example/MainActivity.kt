@@ -6,35 +6,87 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.GridOn
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BrightnessAuto
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.AppThemeMode
 import com.example.ui.AiViewModel
+import com.example.ui.MainDestination
+import com.example.ui.MoreSubScreen
 import com.example.ui.screens.ChatScreen
 import com.example.ui.screens.GeomanticThemeScreen
 import com.example.ui.screens.KhatamScreen
 import com.example.ui.screens.ManuscriptCourseScreen
+import com.example.ui.screens.MoreMenuScreen
 import com.example.ui.screens.RamalScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.MyApplicationTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+private data class NavDestinationSpec(
+    val destination: MainDestination,
+    val labelRes: Int,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector,
+    val testTag: String
+)
+
+private val PRIMARY_DESTINATIONS = listOf(
+    NavDestinationSpec(
+        destination = MainDestination.COURS,
+        labelRes = R.string.nav_cours,
+        selectedIcon = Icons.AutoMirrored.Filled.MenuBook,
+        unselectedIcon = Icons.AutoMirrored.Outlined.MenuBook,
+        testTag = "nav_dest_cours"
+    ),
+    NavDestinationSpec(
+        destination = MainDestination.RAMAL,
+        labelRes = R.string.nav_ramal,
+        selectedIcon = Icons.Filled.AutoAwesome,
+        unselectedIcon = Icons.Outlined.AutoAwesome,
+        testTag = "nav_dest_ramal"
+    ),
+    NavDestinationSpec(
+        destination = MainDestination.TAKHT,
+        labelRes = R.string.nav_themes,
+        selectedIcon = Icons.Filled.GridView,
+        unselectedIcon = Icons.Outlined.GridView,
+        testTag = "nav_dest_takht"
+    ),
+    NavDestinationSpec(
+        destination = MainDestination.MORE,
+        labelRes = R.string.nav_more,
+        selectedIcon = Icons.Filled.Apps,
+        unselectedIcon = Icons.Outlined.Apps,
+        testTag = "nav_dest_more"
+    )
+)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,131 +100,206 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 aiViewModel.initStorage(applicationContext)
             }
+            AppRootContent(viewModel = aiViewModel)
+        }
+    }
+}
 
-            val themeMode by aiViewModel.themeMode.collectAsStateWithLifecycle()
-            val systemDark = isSystemInDarkTheme()
-            val useDarkTheme = when (themeMode) {
-                AppThemeMode.SYSTEM -> systemDark
-                AppThemeMode.LIGHT -> false
-                AppThemeMode.DARK -> true
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppRootContent(viewModel: AiViewModel) {
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val systemDark = isSystemInDarkTheme()
+    val useDarkTheme = when (themeMode) {
+        AppThemeMode.SYSTEM -> systemDark
+        AppThemeMode.LIGHT -> false
+        AppThemeMode.DARK -> true
+    }
+
+    MyApplicationTheme(darkTheme = useDarkTheme) {
+        val currentDestination by viewModel.currentDestination.collectAsStateWithLifecycle()
+        val moreSubScreen by viewModel.moreSubScreen.collectAsStateWithLifecycle()
+        var showThemeMenu by remember { mutableStateOf(false) }
+
+        val inMoreSubScreen = currentDestination == MainDestination.MORE &&
+            moreSubScreen != MoreSubScreen.NONE
+
+        BackHandler(enabled = inMoreSubScreen) {
+            viewModel.openMoreSubScreen(MoreSubScreen.NONE)
+        }
+
+        val topBarTitle = if (inMoreSubScreen) {
+            when (moreSubScreen) {
+                MoreSubScreen.KHATAM -> stringResource(R.string.topbar_khatam)
+                MoreSubScreen.CHAT -> stringResource(R.string.topbar_chat)
+                MoreSubScreen.SETTINGS -> stringResource(R.string.settings_title)
+                MoreSubScreen.NONE -> stringResource(R.string.topbar_more)
             }
+        } else {
+            when (currentDestination) {
+                MainDestination.COURS -> stringResource(R.string.topbar_cours)
+                MainDestination.RAMAL -> stringResource(R.string.topbar_ramal)
+                MainDestination.TAKHT -> stringResource(R.string.topbar_themes)
+                MainDestination.MORE -> stringResource(R.string.topbar_more)
+            }
+        }
 
-            MyApplicationTheme(darkTheme = useDarkTheme) {
-                val selectedTab by aiViewModel.activeTab.collectAsStateWithLifecycle()
-                var showSettings by remember { mutableStateOf(false) }
-
-                BackHandler(enabled = showSettings) {
-                    showSettings = false
-                }
-
-                val items = listOf(
-                    Triple(stringResource(R.string.nav_chat), Icons.AutoMirrored.Filled.Chat, 0),
-                    Triple(stringResource(R.string.nav_khatam), Icons.Default.AutoStories, 1),
-                    Triple(stringResource(R.string.nav_ramal), Icons.Default.Psychology, 2),
-                    Triple(stringResource(R.string.nav_themes), Icons.Default.GridOn, 3),
-                    Triple(stringResource(R.string.nav_cours), Icons.Default.MenuBook, 4)
-                )
-
-                val topBarTitle = if (showSettings) {
-                    stringResource(R.string.settings_title)
-                } else {
-                    when (selectedTab) {
-                        0 -> stringResource(R.string.topbar_chat)
-                        1 -> stringResource(R.string.topbar_khatam)
-                        2 -> stringResource(R.string.topbar_ramal)
-                        3 -> stringResource(R.string.topbar_themes)
-                        else -> stringResource(R.string.topbar_cours)
-                    }
-                }
-
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    topBar = {
-                        TopAppBar(
-                            title = {
-                                Text(
-                                    text = topBarTitle,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            },
-                            navigationIcon = {
-                                if (showSettings) {
-                                    IconButton(
-                                        onClick = { showSettings = false },
-                                        modifier = Modifier.testTag("settings_back_btn")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = stringResource(R.string.nav_back),
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-                            },
-                            actions = {
-                                if (!showSettings) {
-                                    IconButton(
-                                        onClick = { showSettings = true },
-                                        modifier = Modifier.testTag("topbar_settings_btn")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Settings,
-                                            contentDescription = stringResource(R.string.nav_settings),
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                titleContentColor = MaterialTheme.colorScheme.primary
-                            )
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = topBarTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     },
-                    bottomBar = {
-                        if (!showSettings) {
-                            NavigationBar(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                contentColor = MaterialTheme.colorScheme.onSurface
+                    navigationIcon = {
+                        if (inMoreSubScreen) {
+                            IconButton(
+                                onClick = { viewModel.openMoreSubScreen(MoreSubScreen.NONE) },
+                                modifier = Modifier.testTag("more_sub_back_btn")
                             ) {
-                                items.forEach { (title, icon, index) ->
-                                    NavigationBarItem(
-                                        icon = { Icon(icon, contentDescription = title) },
-                                        label = { Text(title, maxLines = 1) },
-                                        selected = selectedTab == index,
-                                        onClick = { aiViewModel.setActiveTab(index) },
-                                        modifier = Modifier.testTag("nav_tab_$index"),
-                                        colors = NavigationBarItemDefaults.colors(
-                                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.nav_back),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    },
+                    actions = {
+                        Box {
+                            IconButton(
+                                onClick = { showThemeMenu = true },
+                                modifier = Modifier.testTag("topbar_theme_menu_btn")
+                            ) {
+                                Icon(
+                                    imageVector = when (themeMode) {
+                                        AppThemeMode.LIGHT -> Icons.Default.LightMode
+                                        AppThemeMode.DARK -> Icons.Default.DarkMode
+                                        AppThemeMode.SYSTEM -> Icons.Default.BrightnessAuto
+                                    },
+                                    contentDescription = stringResource(R.string.theme_menu_desc),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showThemeMenu,
+                                onDismissRequest = { showThemeMenu = false }
+                            ) {
+                                val options = listOf(
+                                    Triple(AppThemeMode.LIGHT, R.string.theme_light, Icons.Default.LightMode),
+                                    Triple(AppThemeMode.DARK, R.string.theme_dark, Icons.Default.DarkMode),
+                                    Triple(AppThemeMode.SYSTEM, R.string.theme_system, Icons.Default.BrightnessAuto)
+                                )
+                                options.forEach { (mode, labelRes, icon) ->
+                                    val selected = themeMode == mode
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(labelRes)) },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = icon,
+                                                contentDescription = null,
+                                                tint = if (selected) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                }
+                                            )
+                                        },
+                                        trailingIcon = if (selected) {
+                                            {
+                                                Icon(
+                                                    imageVector = Icons.Default.Check,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                        } else null,
+                                        onClick = {
+                                            viewModel.setThemeMode(mode)
+                                            showThemeMenu = false
+                                        },
+                                        modifier = Modifier.testTag("theme_menu_item_${mode.storageKey}")
                                     )
                                 }
                             }
                         }
-                    }
-                ) { innerPadding ->
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        titleContentColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+            },
+            bottomBar = {
+                if (!inMoreSubScreen) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        windowInsets = WindowInsets.navigationBars
                     ) {
-                        if (showSettings) {
-                            SettingsScreen(viewModel = aiViewModel)
-                        } else {
-                            when (selectedTab) {
-                                0 -> ChatScreen(aiViewModel)
-                                1 -> KhatamScreen(aiViewModel)
-                                2 -> RamalScreen(aiViewModel)
-                                3 -> GeomanticThemeScreen(aiViewModel)
-                                4 -> ManuscriptCourseScreen(aiViewModel)
-                            }
+                        PRIMARY_DESTINATIONS.forEach { spec ->
+                            val selected = currentDestination == spec.destination
+                            val label = stringResource(spec.labelRes)
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { viewModel.navigateTo(spec.destination) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) spec.selectedIcon else spec.unselectedIcon,
+                                        contentDescription = label
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = label,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                },
+                                alwaysShowLabel = true,
+                                modifier = Modifier.testTag(spec.testTag),
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
                         }
+                    }
+                }
+            }
+        ) { innerPadding ->
+            Surface(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                when (currentDestination) {
+                    MainDestination.COURS -> ManuscriptCourseScreen(viewModel)
+                    MainDestination.RAMAL -> RamalScreen(viewModel)
+                    MainDestination.TAKHT -> GeomanticThemeScreen(viewModel)
+                    MainDestination.MORE -> when (moreSubScreen) {
+                        MoreSubScreen.NONE -> MoreMenuScreen(
+                            viewModel = viewModel,
+                            onOpenKhatam = { viewModel.openMoreSubScreen(MoreSubScreen.KHATAM) },
+                            onOpenChat = { viewModel.openMoreSubScreen(MoreSubScreen.CHAT) },
+                            onOpenSettings = { viewModel.openMoreSubScreen(MoreSubScreen.SETTINGS) }
+                        )
+                        MoreSubScreen.KHATAM -> KhatamScreen(viewModel)
+                        MoreSubScreen.CHAT -> ChatScreen(viewModel)
+                        MoreSubScreen.SETTINGS -> SettingsScreen(viewModel = viewModel)
                     }
                 }
             }
