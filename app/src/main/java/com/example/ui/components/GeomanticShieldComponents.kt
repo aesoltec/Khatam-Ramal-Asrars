@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -251,6 +252,10 @@ fun GeomanticShieldBoard(
     onHouseClick: (houseIndex0Based: Int) -> Unit = {}
 ) {
     if (houses.size < 16) return
+    if (isTaskinLayout) {
+        TaskinSequenceBoard(houses, notationMode, slotSubLabels, onHouseClick)
+        return
+    }
     val isSandMode = notationMode == 2
     val lineColor = if (isSandMode) Color(0xFF6E421B).copy(alpha = 0.72f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
     val judge = houses.getOrElse(14) { GeomancyEngine.allFigures[14] }
@@ -977,4 +982,44 @@ fun ManualMothersComposerDialog(
             }
         }
     )
+}
+
+
+/** A Taskīn is an ordered sequence. It has no derived witnesses or judge. */
+@Composable
+fun TaskinSequenceBoard(
+    figures: List<GeomanticFigure>,
+    notationMode: Int,
+    labels: List<String>? = null,
+    onFigureClick: (Int) -> Unit = {}
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Suite de figures • droite → gauche",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary)
+        Column(Modifier.horizontalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            figures.chunked(8).forEachIndexed { rowIndex, row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    row.indices.reversed().forEach { columnIndex ->
+                        val index = rowIndex * 8 + columnIndex
+                        val figure = row[columnIndex]
+                        Surface(
+                            modifier = Modifier.width(76.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            onClick = { onFigureClick(index) }
+                        ) {
+                            Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("${index + 1}", style = MaterialTheme.typography.labelSmall)
+                                GeomanticFigureGlyph(rows = figure.rows, notationMode = notationMode,
+                                    dotRadiusDp = 2.dp, modifier = Modifier.fillMaxWidth().height(32.dp))
+                                Text(labels?.getOrNull(index)?.takeIf { it.isNotBlank() } ?: figure.tradName,
+                                    style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

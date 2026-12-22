@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.geomancy.books.kassibo.KassiboPlateData
 import com.example.data.CoursePageKey
 import com.example.data.ManuscriptCatalog
 import com.example.data.ManuscriptId
@@ -149,6 +150,8 @@ fun ManuscriptCourseScreen(
                     {
                         EmbeddedPageVisualCard(
                             visual = visual,
+                            isKassiboPlate = ms == ManuscriptId.KASSIBO && pdfPage == 13,
+                            pdfPage = pdfPage,
                             notationMode = notationMode,
                             onOpenShieldInTakht = { theme -> viewModel.openShieldInTakht(theme) },
                             onOpenTakhtTab = { viewModel.setActiveTab(3) },
@@ -199,6 +202,8 @@ fun ManuscriptCourseScreen(
 @Composable
 private fun EmbeddedPageVisualCard(
     visual: PageVisual,
+    isKassiboPlate: Boolean = false,
+    pdfPage: Int = 0,
     notationMode: Int,
     onOpenShieldInTakht: (com.example.geomancy.GeomanticShieldTheme) -> Unit,
     onOpenTakhtTab: () -> Unit,
@@ -244,8 +249,17 @@ private fun EmbeddedPageVisualCard(
                 }
 
                 is PageVisual.TaskinStrip -> {
-                    val taskinFigures = remember(visual.taskin) {
-                        visual.taskin.figureIds.map { GeomancyEngine.figureById(it) }
+                    val sourceTaskin = bulughData?.taskins?.firstOrNull {
+                        pdfPage in it.pdfPages && it.verificationStatus == VerificationStatus.VERIFIED && it.figureIds.size == 16
+                    }
+                    val taskinFigures = remember(visual.taskin, sourceTaskin) {
+                        val ids = if (bulughData != null) sourceTaskin?.figureIds.orEmpty() else visual.taskin.figureIds
+                        ids.map { GeomancyEngine.figureById(it) }
+                    }
+                    if (taskinFigures.isEmpty()) {
+                        Text("Taskīn de cette page à vérifier sur le PDF. Voir les références et anomalies signalées.",
+                            style = MaterialTheme.typography.bodySmall)
+                        return@Column
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -253,7 +267,7 @@ private fun EmbeddedPageVisualCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "${visual.taskin.nameAr} — ${visual.taskin.nameFr}",
+                            text = if (sourceTaskin != null) "${sourceTaskin.nameAr} — ${sourceTaskin.nameFr}" else "${visual.taskin.nameAr} — ${visual.taskin.nameFr}",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
@@ -264,7 +278,7 @@ private fun EmbeddedPageVisualCard(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                         ) {
                             Text(
-                                text = "Taskīn 8/4/2/2",
+                                text = "Taskīn • suite",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -273,7 +287,7 @@ private fun EmbeddedPageVisualCard(
                         }
                     }
                     Text(
-                        text = visual.taskin.ruleSummaryFr,
+                        text = sourceTaskin?.let { it.constructionRule + "\n" + it.usageRule } ?: visual.taskin.ruleSummaryFr,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -296,6 +310,9 @@ private fun EmbeddedPageVisualCard(
                 }
 
                 is PageVisual.FiguresPlate -> {
+                    if (isKassiboPlate) {
+                        KassiboSourcePlate(notationMode) { inspectedFigure = it }
+                    } else {
                     Text(
                         text = "Planche des 16 Figures Canoniques (1 → 16)",
                         style = MaterialTheme.typography.labelLarge,
@@ -341,6 +358,7 @@ private fun EmbeddedPageVisualCard(
                                 }
                             }
                         }
+                    }
                     }
                 }
 
@@ -1331,3 +1349,43 @@ private fun BulughProvenanceCard(
     }
 }
 
+
+
+@Composable
+private fun KassiboSourcePlate(
+    notationMode: Int,
+    onInspect: (GeomanticFigure) -> Unit
+) {
+    Text("Les seize figures — Kassibo, PDF p. 13 / imp. 552",
+        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary)
+    Text("Numéros de la planche originale. Lecture de droite à gauche.",
+        style = MaterialTheme.typography.bodySmall)
+    KassiboPlateData.plate13Figures.chunked(4).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            row.asReversed().forEach { entry ->
+                val figure = KassiboPlateData.resolveVerifiedFigure(entry)
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    onClick = { if (figure != null) onInspect(figure) },
+                    enabled = figure != null
+                ) {
+                    Column(Modifier.padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("${entry.sourceNumber}. ${entry.sourceName}",
+                            style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        if (figure != null) {
+                            GeomanticFigureGlyph(rows = figure.rows, notationMode = notationMode,
+                                dotRadiusDp = 2.2.dp, modifier = Modifier.fillMaxWidth().height(34.dp))
+                        } else {
+                            Text("Tracé à vérifier", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Text(KassiboPlateData.DISTINCT_TABLES_PP_9_10_NOTE, style = MaterialTheme.typography.bodySmall)
+}

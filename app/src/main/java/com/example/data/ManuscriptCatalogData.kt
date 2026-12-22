@@ -56,11 +56,11 @@ enum class ManuscriptId(
         totalPages = 94
     ),
     KASSIBO(
-        shortLabel = "Kassibo (56p)",
+        shortLabel = "Kassibo (57p)",
         titleFr = "La géomancie ouest-africaine",
         titleAr = "علم الرمل في غرب إفريقيا",
         authorAndEdition = "Bréhima Kassibo • Cahiers d'études africaines, 1992",
-        totalPages = 56
+        totalPages = 57
     ),
     QAWL_JAMI(
         shortLabel = "Cheikh Sās (58p)",
@@ -225,7 +225,7 @@ object ManuscriptCatalog {
             TocSection(23, 36, "الرمل البامباري والمصطلحات والرموز", "Le Laturu mandingue & bambara : les 16 figures Cèkisè"),
             TocSection(37, 42, "البنية الرياضية الثنائية والطبائع الأربع", "Logique combinatoire, algèbre modulo 2 & les 4 éléments"),
             TocSection(43, 48, "الأنظمة المختصرة والتحكيم الاجتماعي", "Pratiques divinatoires abrégées, oracles populaires & arbitrage"),
-            TocSection(49, 56, "الخلاصة النظرية وأصالة الفكر الرمزي", "Synthèse socio-anthropologique & bibliographie de référence")
+            TocSection(49, 57, "الخلاصة النظرية وأصالة الفكر الرمزي", "Synthèse socio-anthropologique & bibliographie de référence")
         ),
         ManuscriptId.QAWL_JAMI to listOf(
             TocSection(1, 4, "المقدمة وفلسفة الرمل وشروط الضرب", "Introduction, philosophie du Raml & règles rituelles"),
@@ -502,18 +502,8 @@ object ManuscriptCatalog {
             }
 
             ManuscriptId.KASSIBO -> when (pageNum) {
-                24 -> PageVisual.FiguresPlate
-                38 -> PageVisual.WorkedShield(themes[0])
-                40 -> PageVisual.FourNaturesPlate
-                41 -> PageVisual.AddadPairsPlate
-                else -> {
-                    val idx = (pageNum - 1) % 16
-                    val fig = figures[idx]
-                    PageVisual.FigureSpotlight(
-                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
-                        caption = "Géomancie ouest-africaine Kassibo (1992) — Cèkisè : ${fig.nameAr} (${fig.nameFr})"
-                    )
-                }
+                13 -> PageVisual.FiguresPlate // Planche source, PDF p. 13 / imp. 552
+                else -> null // Ne pas fabriquer un thème ou une figure d'après le numéro de page.
             }
 
             ManuscriptId.QAWL_JAMI -> when (pageNum) {
