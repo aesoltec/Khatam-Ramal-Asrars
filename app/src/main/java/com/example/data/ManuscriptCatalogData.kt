@@ -61,6 +61,41 @@ enum class ManuscriptId(
         titleAr = "علم الرمل في غرب إفريقيا",
         authorAndEdition = "Bréhima Kassibo • Cahiers d'études africaines, 1992",
         totalPages = 56
+    ),
+    QAWL_JAMI(
+        shortLabel = "Cheikh Sās (58p)",
+        titleFr = "Al-Qawl al-Jami' fi 'Ilm al-Raml",
+        titleAr = "القول الجامع في علم الرمل",
+        authorAndEdition = "Cheikh Mohammed Sās (الشيخ محمد ساس)",
+        totalPages = 58
+    ),
+    AIDE_GEOMANCIE(
+        shortLabel = "Guide Pratique (45p)",
+        titleFr = "Aide à la Géomancie",
+        titleAr = "دليل وتفسير علم الرمل",
+        authorAndEdition = "Guide pratique (Khamballah, Duval & Fludd)",
+        totalPages = 45
+    ),
+    AMALI_RAML(
+        shortLabel = "Amali Raml (125p)",
+        titleFr = "‘Amali Kitab Raml",
+        titleAr = "عملی کتاب رمل",
+        authorAndEdition = "Pandit Krishan Kumar Jaiteley Lahoria • Amritsar",
+        totalPages = 125
+    ),
+    KHULASAT_RAML(
+        shortLabel = "Khulāṣa (61p)",
+        titleFr = "Khulāṣat al-Raml (Fālnāmeh)",
+        titleAr = "خلاصة الرمل (مجموعة فالنامه رمل)",
+        authorAndEdition = "Recueil classique indo-persan de géomancie",
+        totalPages = 61
+    ),
+    MANBA_USUL(
+        shortLabel = "Al-Būnī (170p)",
+        titleFr = "Manba' Uṣūl al-Ḥikmah",
+        titleAr = "منبع أصول الحكمة",
+        authorAndEdition = "Imam Abū al-‘Abbās Aḥmad ibn ‘Alī al-Būnī • Le Caire",
+        totalPages = 170
     )
 }
 
@@ -191,6 +226,59 @@ object ManuscriptCatalog {
             TocSection(37, 42, "البنية الرياضية الثنائية والطبائع الأربع", "Logique combinatoire, algèbre modulo 2 & les 4 éléments"),
             TocSection(43, 48, "الأنظمة المختصرة والتحكيم الاجتماعي", "Pratiques divinatoires abrégées, oracles populaires & arbitrage"),
             TocSection(49, 56, "الخلاصة النظرية وأصالة الفكر الرمزي", "Synthèse socio-anthropologique & bibliographie de référence")
+        ),
+        ManuscriptId.QAWL_JAMI to listOf(
+            TocSection(1, 4, "المقدمة وفلسفة الرمل وشروط الضرب", "Introduction, philosophie du Raml & règles rituelles"),
+            TocSection(5, 12, "صفات الأشكال وتسكين الكواكب والطبائع", "16 Figures, planètes, 4 éléments, jours & métaux"),
+            TocSection(13, 19, "الأسماء والجهات والصنائع وفروع الرمل", "Noms berbères, directions, métiers & branches du Raml"),
+            TocSection(20, 21, "مثلثات الرمل الـ ٣٥ ومثلثات النحوس", "Étude des 35 Triplicités & triades maléfiques"),
+            TocSection(22, 29, "صفات البيوت الستة عشر والممازجة والاتصال", "Les 16 Maisons, allégorie de la Cité, aspects & jonctions"),
+            TocSection(30, 31, "تساكين الرمل (أبدح، الحروف، الزناتي، الحسان)", "Taskīn Abdaḥ, Ḥurūf Ṭamṭam, Zinātī, Ḥassān & Ṭabī‘a"),
+            TocSection(32, 34, "طرق استخراج الأمهات وقوانين الضرب", "Tirage des 4 Mères, Filles, Nièces & exemple complet"),
+            TocSection(35, 38, "حكم التخت ومساحته واستخراج الضمير", "Analyse du Thème (96 points) & extraction du Ḍamīr"),
+            TocSection(39, 42, "أحكام السفر والتجارة والمرض والأعمار", "Jugements du voyageur, commerce, santé & longévité"),
+            TocSection(43, 46, "أحكام الزواج والمرأة وتحليف الرمل", "Mariage, fidélité de l'épouse, serment & tribunal"),
+            TocSection(47, 49, "أحكام السرقة وهوية السارق واسترجاع المال", "Enquête sur les vols, profil du voleur & restitution"),
+            TocSection(50, 52, "أحكام قضاء الحاجة والوظيفة وتغلب السعود", "Accomplissement des vœux, travail & arbitrage"),
+            TocSection(53, 55, "الملوك والحكام وأحوال المسجون والخروج", "Destin des gouvernants, captivité & libération"),
+            TocSection(56, 58, "المدة، والاسم، والسحر والمس وخاتمة الكتاب", "Calcul du délai, détection des maléfices & conclusion")
+        ),
+        ManuscriptId.AIDE_GEOMANCIE to listOf(
+            TocSection(1, 2, "الفهرس وتاريخ علم الرمل", "Sommaire général & Histoire de la géomancie"),
+            TocSection(3, 6, "إجراءات القرعة وتكوين التخت والمراجع", "Procédure du tirage (16 lignes), Mères, Filles, Nièces & sources"),
+            TocSection(7, 9, "دليل الاستخدام والبيوت الاثني عشر", "Mode d'emploi : Consultant, question & Maisons 01 à 12"),
+            TocSection(10, 25, "دراسة الأشكال الستة عشر بالتفصيل", "Les 16 Figures géomantiques détaillées (Via à Fortuna Minor)"),
+            TocSection(26, 32, "الاتصالات والتكرار وسهم السعادة ومسار النقطة", "Aspects, Passations, Réactions mutuelles, Part de Fortune & Voie du Point"),
+            TocSection(33, 35, "تفسير الشهود والقاضي وقواعد التحكيم", "Interprétation des Témoins et du Juge & Organisation"),
+            TocSection(36, 40, "الأسئلة العامة والخاصة والطبائع الغالبة", "Questions Générales & Particulières (Maisons de la question)"),
+            TocSection(41, 45, "الأسئلة الاستثنائية والخصومة والأشياء الضائعة", "Questions Spéciales : Dualité, objets perdus, santé & durée de vie")
+        ),
+        ManuscriptId.AMALI_RAML to listOf(
+            TocSection(1, 10, "مقدمة علم رمل وتاريخه عند القدماء", "Histoire & fondements du Raml indo-persan"),
+            TocSection(11, 30, "سولہ اشکال رمل کے خواص، عناصر اور بروج", "Traité des 16 Figures géomantiques & planètes"),
+            TocSection(31, 50, "سولہ بیوت رمل اور ان کے احکام و دلالت", "Traité des 16 Maisons & domaines d'existence"),
+            TocSection(51, 70, "طریقہ قرعہ رمل اور تختہ زائچہ کی تیاری", "Tirage du Zaïcha, Mères, Filles et Tribunal"),
+            TocSection(71, 90, "استخراج ضمیر اور سوالات و جوابات", "Extraction du Damir et réponses aux questions"),
+            TocSection(91, 110, "احکام سفر، بیماری و شفا، تجارت اور رشتہ ناطہ", "Jugements pratiques (voyage, santé, mariage, commerce)"),
+            TocSection(111, 125, "خاص عملیات رمل اور خاتمہ کتاب", "Opérations avancées, remèdes et conclusion de l'ouvrage")
+        ),
+        ManuscriptId.KHULASAT_RAML to listOf(
+            TocSection(1, 4, "الغلاف ومقدمة فالنامه وفهرس المضامين", "Couverture, Khuṭba & Sommaire général (Fālnāmeh)"),
+            TocSection(5, 12, "فالنامه ۱۶ سوال کا — أسئلة الرمل الأساسية", "Fālnāmeh des 16 questions fondamentales du Raml"),
+            TocSection(13, 20, "استخراج الضمير وكشف مسائل السائل", "Extraction du Ḍamīr & interrogations du consultant"),
+            TocSection(21, 30, "فالنامه الأنبياء وأحكام الحمل والمرض", "Fālnāmeh prophétique, grossesse et consultation du malade"),
+            TocSection(31, 40, "أحكام الغائب والسفر والتجارة وضياع المال", "L'absent, les voyages, le commerce et biens perdus"),
+            TocSection(41, 50, "فالنامه حافظ شيرازي وأحكام الزراعة والصلح", "Fālnāmeh de Ḥāfiẓ Shīrāzī, agriculture & conciliation"),
+            TocSection(51, 61, "مسائل المحاكمة والأعداء وخاتمة الطبع", "Litiges, procès, ennemis & colophon de clôture")
+        ),
+        ManuscriptId.MANBA_USUL to listOf(
+            TocSection(1, 15, "مقدمة أصول الحكمة وأسرار الحروف الـ ٢٨", "Introduction aux sciences cachées & mystère des 28 lettres"),
+            TocSection(16, 35, "علم الأوفاق والمربعات العددية والروحانية", "Science des Carrés harmoniques (Awfāq 3×3, 4×4, 5×5)"),
+            TocSection(36, 60, "الفلك ودورات الكواكب ومنازل القمر", "Astrologie sacrée, 12 constellations & 28 demeures lunaires"),
+            TocSection(61, 90, "أصول علم الرمل والأشكال الستة عشر وتوليدها", "Fondements du Raml, les 16 figures & les 4 Mères"),
+            TocSection(91, 120, "تسكين البيوت وأحكام الضمير والكشف عن الخبيئة", "Taskīn des 16 Maisons, Ḍamīr & détection des trésors"),
+            TocSection(121, 150, "الدعوات المستجابة والأقسام الروحانية العظمى", "Invocations théurgiques majeures & serments spirituels"),
+            TocSection(151, 170, "الطلاسم الوقائية والأسرار وخاتمة الطبع", "Talismans de protection, remèdes & colophon d'Al-Bābī")
         )
     )
 
@@ -427,6 +515,98 @@ object ManuscriptCatalog {
                     )
                 }
             }
+
+            ManuscriptId.QAWL_JAMI -> when (pageNum) {
+                5 -> PageVisual.FiguresPlate
+                in 15..16 -> PageVisual.FourNaturesPlate
+                20, 21 -> PageVisual.MuthallathDamirPlate
+                23 -> PageVisual.TaskinStrip(taskins[6])
+                26, 28 -> PageVisual.HouseClassificationPlate
+                30 -> PageVisual.TaskinStrip(taskins[3])
+                31 -> PageVisual.TaskinStrip(taskins[0])
+                34 -> PageVisual.WorkedShield(themes[0])
+                37 -> PageVisual.DamirExtractionSchema
+                else -> {
+                    val idx = (pageNum - 1) % 16
+                    val fig = figures[idx]
+                    PageVisual.FigureSpotlight(
+                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
+                        caption = "Al-Qawl al-Jami' (Cheikh Sās) — Figure : ${fig.nameAr} (${fig.nameFr})"
+                    )
+                }
+            }
+
+            ManuscriptId.AIDE_GEOMANCIE -> when (pageNum) {
+                4 -> PageVisual.WorkedShield(themes[0])
+                in 10..25 -> {
+                    val idx = (pageNum - 10).coerceIn(0, 15)
+                    val fig = figures[idx]
+                    PageVisual.FigureSpotlight(
+                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
+                        caption = "Guide Pratique — Figure ${fig.nameFr} (${fig.nameAr})"
+                    )
+                }
+                26 -> PageVisual.HouseClassificationPlate
+                32 -> PageVisual.WitnessesSchema
+                33 -> PageVisual.WitnessesAndNaturesPlate
+                37 -> PageVisual.FourNaturesPlate
+                else -> {
+                    val idx = (pageNum - 1) % 16
+                    val fig = figures[idx]
+                    PageVisual.FigureSpotlight(
+                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
+                        caption = "Aide à la Géomancie — Figure ${fig.nameFr} (${fig.nameAr})"
+                    )
+                }
+            }
+
+            ManuscriptId.AMALI_RAML -> when (pageNum) {
+                20 -> PageVisual.FiguresPlate
+                40 -> PageVisual.HouseClassificationPlate
+                60 -> PageVisual.WorkedShield(themes[1])
+                80 -> PageVisual.WitnessesSchema
+                else -> {
+                    val idx = (pageNum - 1) % 16
+                    val fig = figures[idx]
+                    PageVisual.FigureSpotlight(
+                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
+                        caption = "‘Amali Kitab Raml (Urdu) — Figure : ${fig.nameAr} (${fig.nameFr})"
+                    )
+                }
+            }
+
+            ManuscriptId.KHULASAT_RAML -> when (pageNum) {
+                4 -> PageVisual.FiguresPlate
+                12 -> PageVisual.WorkedShield(themes[0])
+                20 -> PageVisual.WitnessesSchema
+                35 -> PageVisual.FourNaturesPlate
+                else -> {
+                    val idx = (pageNum - 1) % 16
+                    val fig = figures[idx]
+                    PageVisual.FigureSpotlight(
+                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
+                        caption = "Khulāṣat al-Raml — Figure associée : ${fig.nameAr} (${fig.nameFr})"
+                    )
+                }
+            }
+
+            ManuscriptId.MANBA_USUL -> when (pageNum) {
+                15 -> PageVisual.AbjadPlate
+                35 -> PageVisual.KhatamGridPlate
+                60 -> PageVisual.TaskinStrip(taskins[1])
+                75 -> PageVisual.FiguresPlate
+                90 -> PageVisual.FourNaturesPlate
+                105 -> PageVisual.WorkedShield(themes[1])
+                120 -> PageVisual.DamirExtractionSchema
+                else -> {
+                    val idx = (pageNum - 1) % 16
+                    val fig = figures[idx]
+                    PageVisual.FigureSpotlight(
+                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
+                        caption = "Manba' Uṣūl al-Ḥikmah (Al-Būnī) — Figure : ${fig.nameAr} (${fig.nameFr})"
+                    )
+                }
+            }
         }
     }
 
@@ -438,5 +618,10 @@ object ManuscriptCatalog {
         ManuscriptId.KHATAM -> KitabKhatamCourseData.khatamPageText(pageNum, section)
         ManuscriptId.HEBERT -> "Consultez le texte intégral de l'Analyse structurale des géomancies de J. C. Hébert (1961)."
         ManuscriptId.KASSIBO -> "Consultez le texte intégral de La géomancie ouest-africaine de Bréhima Kassibo (1992)."
+        ManuscriptId.QAWL_JAMI -> "Consultez le texte intégral d'Al-Qawl al-Jami' fi 'Ilm al-Raml de Cheikh Mohammed Sās."
+        ManuscriptId.AIDE_GEOMANCIE -> "Consultez le texte intégral d'Aide à la Géomancie (Guide pratique d'interprétation)."
+        ManuscriptId.AMALI_RAML -> "Consultez le texte intégral de ‘Amali Kitab Raml de Pandit Krishan Kumar Jaiteley Lahoria."
+        ManuscriptId.KHULASAT_RAML -> "Consultez le texte intégral de Khulāṣat al-Raml (مجموعة فالنامه رمل)."
+        ManuscriptId.MANBA_USUL -> "Consultez le texte intégral de Manba‘ Uṣūl al-Ḥikmah de l'Imam Al-Būnī."
     }
 }

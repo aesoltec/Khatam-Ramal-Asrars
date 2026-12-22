@@ -59,7 +59,10 @@ fun ManuscriptCourseScreen(viewModel: AiViewModel) {
             ManuscriptId.KITAB_196 to 1,
             ManuscriptId.KHATAM to 1,
             ManuscriptId.HEBERT to 1,
-            ManuscriptId.KASSIBO to 1
+            ManuscriptId.KASSIBO to 1,
+            ManuscriptId.QAWL_JAMI to 1,
+            ManuscriptId.AIDE_GEOMANCIE to 1,
+            ManuscriptId.AMALI_RAML to 1
         )
     }
     val completedPagesByManuscript = remember {
