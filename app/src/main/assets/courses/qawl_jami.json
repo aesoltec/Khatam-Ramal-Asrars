@@ -410,5 +410,168 @@
       "frenchTitle": "Règle des 7 éliminations, nature du djinn et colophon final",
       "translation": "### Règle des 7 éliminations, nature du djinn et colophon final\n\n**Texte arabe authentique :** قواعد الإسقاطات السبعة ونوعية الجن المتسلط وخاتمة الكتاب\n\nCe chapitre du traité *Al-Qawl al-Jami' fi 'Ilm al-Raml* du **Cheikh Mohammed Sās** expose les règles opératoires, l'analyse des figures géomantiques et les jugements traditionnels sur ce thème. La traduction française intégrale et l'annotation technique seront complétées dans la prochaine phase de numérisation."
     }
+  ],
+  "bookMeta": {
+    "author": "Cheikh Mohammed Sās",
+    "titleAr": "القول الجامع في علم الرمل",
+    "titleFr": "Al-Qawl al-Jami' fi 'Ilm al-Raml",
+    "verifiedSourcePages": [
+      5
+    ]
+  },
+  "elementClassifications": [
+    {
+      "id": "qawl_jami_p5_synoptic",
+      "chapterFr": "Chapitre 3 : Tableau synoptique des 16 figures, 4 éléments & 4 directions",
+      "pdfPage": 5,
+      "printedPage": "5",
+      "verificationStatus": "VERIFIED",
+      "directions": {
+        "FEU": "شرق (Est)",
+        "TERRE": "جنوب (Sud)",
+        "AIR": "غرب (Ouest)",
+        "EAU": "شمال (Nord)"
+      },
+      "groups": {
+        "FEU": [
+          2,
+          9,
+          1,
+          15
+        ],
+        "TERRE": [
+          8,
+          12,
+          5,
+          10
+        ],
+        "AIR": [
+          7,
+          3,
+          16,
+          11
+        ],
+        "EAU": [
+          4,
+          6,
+          14,
+          13
+        ]
+      },
+      "printedEntries": [
+        {
+          "figureId": 2,
+          "printedLettersAr": "أف",
+          "printedNameAr": "احيان",
+          "patternCode": "1222"
+        },
+        {
+          "figureId": 9,
+          "printedLettersAr": "هش",
+          "printedNameAr": "نصرة خارجة",
+          "patternCode": "1122"
+        },
+        {
+          "figureId": 1,
+          "printedLettersAr": "طذ",
+          "printedNameAr": "جودلة",
+          "patternCode": "1121"
+        },
+        {
+          "figureId": 15,
+          "printedLettersAr": "م",
+          "printedNameAr": "جماعة",
+          "patternCode": "2222"
+        },
+        {
+          "figureId": 8,
+          "printedLettersAr": "بص",
+          "printedNameAr": "انكيس",
+          "patternCode": "2221"
+        },
+        {
+          "figureId": 12,
+          "printedLettersAr": "وت",
+          "printedNameAr": "نصرة داخلة",
+          "patternCode": "2211"
+        },
+        {
+          "figureId": 5,
+          "printedLettersAr": "يض",
+          "printedNameAr": "نقي الخد",
+          "patternCode": "1211"
+        },
+        {
+          "figureId": 10,
+          "printedLettersAr": "ن",
+          "printedNameAr": "عقلة",
+          "patternCode": "1221"
+        },
+        {
+          "figureId": 7,
+          "printedLettersAr": "جق",
+          "printedNameAr": "حمرة",
+          "patternCode": "2122"
+        },
+        {
+          "figureId": 3,
+          "printedLettersAr": "زث",
+          "printedNameAr": "عتبة داخلة",
+          "patternCode": "2111",
+          "note": "Variante traditionnelle d'appellation : le tracé imprimé est 2111 (ID 3, Rāyat al-Faraḥ / Malidou dans le référentiel universel), désigné ici « زث عتبة داخلة » (‘Ataba Dākhila)."
+        },
+        {
+          "figureId": 16,
+          "printedLettersAr": "كظ",
+          "printedNameAr": "قبض داخل",
+          "patternCode": "2121"
+        },
+        {
+          "figureId": 11,
+          "printedLettersAr": "س",
+          "printedNameAr": "اجتماع",
+          "patternCode": "2112"
+        },
+        {
+          "figureId": 4,
+          "printedLettersAr": "در",
+          "printedNameAr": "بياض",
+          "patternCode": "2212"
+        },
+        {
+          "figureId": 6,
+          "printedLettersAr": "حخ",
+          "printedNameAr": "عتبة خارجة",
+          "patternCode": "1112"
+        },
+        {
+          "figureId": 14,
+          "printedLettersAr": "لغ",
+          "printedNameAr": "قبض خارج",
+          "patternCode": "1212"
+        },
+        {
+          "figureId": 13,
+          "printedLettersAr": "ع",
+          "printedNameAr": "طريق",
+          "patternCode": "1111"
+        }
+      ],
+      "note": "Vérifié visuellement sur la capture PDF p. 5 (Capture_d__cran_2026-12-22_113638_2a96399b.png)."
+    }
+  ],
+  "pendingVerifications": [
+    {
+      "id": "qawl_jami_taskins",
+      "description": "Vérifier visuellement les Tasaqīn imprimés (Abdaḥ, Ḥurūf, Zinātī, Ḥassān, Ṭabī‘a) sur les pages PDF 30–31.",
+      "pdfPages": [
+        30,
+        31
+      ],
+      "printedPages": [
+        "30",
+        "31"
+      ]
+    }
   ]
 }

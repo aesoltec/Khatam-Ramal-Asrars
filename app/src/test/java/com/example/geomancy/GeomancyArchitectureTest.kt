@@ -2,8 +2,14 @@ package com.example.geomancy
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.LocalRamalStore
+import com.example.data.ManuscriptCatalog
+import com.example.data.ManuscriptId
+import com.example.geomancy.books.al_fulk.GeomancyDataAlFulk
+import com.example.geomancy.books.al_qawl.GeomancyDataAlQawl
 import com.example.geomancy.books.bulugh.BulughBookData
 import com.example.geomancy.books.bulugh.GeomancyDataBulugh
+import com.example.geomancy.books.madaan.GeomancyDataMadaan
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -257,5 +263,175 @@ class GeomancyArchitectureTest {
         val unknown16 = GeomancyDataBulugh.resolveElement(16, emptyBook)
         assertNull(unknown16.element)
         assertEquals(DataProvenance.UNKNOWN, unknown16.provenance)
+    }
+
+    @Test
+    fun `al qawl parses verified p5 table overrides fallback and flags id3 anomaly`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val rawJson = context.assets.open(GeomancyDataAlQawl.ASSET_PATH)
+            .bufferedReader(Charsets.UTF_8)
+            .use { it.readText() }
+
+        val root = JSONObject(rawJson)
+        assertEquals(58, root.getJSONArray("pages").length())
+
+        GeomancyDataAlQawl.clearCacheForTesting()
+        val data = GeomancyDataAlQawl.load(context)
+        val table = data.defaultElementTable
+        assertNotNull(table)
+        assertEquals(5, table?.pdfPage)
+        assertEquals(VerificationStatus.VERIFIED, table?.verificationStatus)
+
+        assertEquals(GeomanticElement.FEU, GeomancyDataAlQawl.resolveElement(15, data).element)
+        assertEquals(DataProvenance.BOOK_EXPLICIT, GeomancyDataAlQawl.resolveElement(15, data).provenance)
+        assertEquals(GeomanticElement.TERRE, GeomancyDataAlQawl.resolveElement(12, data).element)
+        assertEquals(GeomanticElement.AIR, GeomancyDataAlQawl.resolveElement(16, data).element)
+        assertEquals(GeomanticElement.EAU, GeomancyDataAlQawl.resolveElement(14, data).element)
+        assertEquals(GeomanticElement.EAU, GeomancyDataAlQawl.resolveElement(6, data).element)
+
+        val id3 = GeomancyDataAlQawl.resolveElement(3, data)
+        assertEquals(GeomanticElement.AIR, id3.element)
+        assertEquals(VerificationStatus.VERIFIED, id3.status)
+        assertTrue(id3.note.contains("عتبة داخلة"))
+        assertTrue(id3.note.contains("2111"))
+        assertTrue(id3.note.contains("Variante traditionnelle"))
+
+        val diffs = GeomancyDataAlQawl.elementDifferencesFromUniversal(data)
+        assertTrue(diffs.isNotEmpty())
+        assertTrue(diffs.any { it.figureId == 16 && it.universalElement == null })
+        assertTrue(diffs.all { it.bookElement != it.universalElement })
+
+        assertEquals("شرق (Est)", GeomancyDataAlQawl.directionForElement(GeomanticElement.FEU, data))
+        assertEquals("جنوب (Sud)", GeomancyDataAlQawl.directionForElement(GeomanticElement.TERRE, data))
+        assertEquals("غرب (Ouest)", GeomancyDataAlQawl.directionForElement(GeomanticElement.AIR, data))
+        assertEquals("شمال (Nord)", GeomancyDataAlQawl.directionForElement(GeomanticElement.EAU, data))
+    }
+
+    @Test
+    fun `madaan and al fulk remain unverified and delegate to fallback`() {
+        assertEquals(VerificationStatus.UNVERIFIED, GeomancyDataMadaan.verificationStatus)
+        assertEquals(VerificationStatus.UNVERIFIED, GeomancyDataAlFulk.verificationStatus)
+
+        assertEquals(DataProvenance.UNIVERSAL_FALLBACK, GeomancyDataMadaan.resolveElement(1).provenance)
+        assertEquals(DataProvenance.UNKNOWN, GeomancyDataMadaan.resolveElement(16).provenance)
+
+        assertEquals(DataProvenance.UNIVERSAL_FALLBACK, GeomancyDataAlFulk.resolveElement(1).provenance)
+        assertEquals(DataProvenance.UNKNOWN, GeomancyDataAlFulk.resolveElement(16).provenance)
+    }
+
+    @Test
+    fun `worked themes falk_p29 falk_p34_nature and bulugh_marid match computed shields`() {
+        val themes = GeomancyEngine.workedManuscriptThemes.associateBy { it.id }
+
+        val falkP29 = themes["falk_p29"]
+        assertNotNull(falkP29)
+        falkP29?.let { theme ->
+            assertEquals(16, theme.houses[6].id)  // M7 = Qabd Dakhil
+            assertEquals(1, theme.houses[13].id)  // M14 = Al-Jawdala
+            assertEquals(9, theme.houses[14].id)  // M15 = Nusra Kharija
+            assertEquals(7, theme.houses[15].id)  // M16 = Humra
+            assertTrue(theme.interpretationBullets.any { it.contains("Qabd Dakhil (16)") })
+            assertTrue(theme.interpretationBullets.any { it.contains("Al-Jawdala, 1") })
+        }
+
+        val falkNature = themes["falk_p34_nature"]
+        assertNotNull(falkNature)
+        falkNature?.let { theme ->
+            val uniqueIds = theme.houses.map { it.id }.toSet()
+            assertEquals(15, uniqueIds.size)
+            assertFalse(uniqueIds.contains(15))
+            assertEquals(theme.houses[11].id, theme.houses[15].id) // M16 == M12
+            assertEquals(4, theme.houses[15].id) // Al-Bayad
+            assertTrue(theme.interpretationBullets.any { it.contains("Al-Jamā‘a (ID 15") })
+        }
+
+        val tabiaTaskin = GeomancyEngine.allTaskins.firstOrNull { it.id == "tabia" }
+        assertNotNull(tabiaTaskin)
+        tabiaTaskin?.let { taskin ->
+            assertEquals(16, taskin.figureIds.toSet().size)
+            assertEquals(15, taskin.figureIds.last())
+            assertTrue(taskin.ruleSummaryFr.contains("somme des 15 maisons"))
+        }
+
+        val bulughMarid = themes["bulugh_marid"]
+        assertNotNull(bulughMarid)
+        bulughMarid?.let { theme ->
+            assertEquals(listOf(1, 2, 2, 7), theme.houses.take(4).map { it.id })
+            assertEquals(10, theme.houses[5].id)  // M6 = Al-'Aqla
+            assertEquals(10, theme.houses[12].id) // M13 = Al-'Aqla
+            assertEquals(13, theme.houses[13].id) // M14 = Tariq
+            assertEquals(11, theme.houses[14].id) // M15 = Al-Ijtima'
+            assertEquals(5, theme.houses[15].id)  // M16 = Naqi al-Khad
+            assertTrue(theme.interpretationBullets.any { it.contains("Taskīn Abdaḥ") })
+            assertTrue(theme.interpretationBullets.any { it.contains("Naqī al-Khadd (ID 5)") })
+            assertTrue(theme.interpretationBullets.any { it.contains("Note d'audit") })
+        }
+    }
+
+    @Test
+    fun `unverified pages across cleaned manuscripts return null visual instead of modulo spotlight`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val unverifiedSamplePages = mapOf(
+            ManuscriptId.MADAAN to listOf(1, 50, 99),
+            ManuscriptId.FALK to listOf(1, 100, 400),
+            ManuscriptId.KITAB_196 to listOf(1, 40, 150),
+            ManuscriptId.QAWL_JAMI to listOf(1, 10, 50),
+            ManuscriptId.AIDE_GEOMANCIE to listOf(1, 9, 44),
+            ManuscriptId.AMALI_RAML to listOf(1, 25, 110),
+            ManuscriptId.KHULASAT_RAML to listOf(1, 15, 55),
+            ManuscriptId.MANBA_USUL to listOf(1, 50, 160),
+            ManuscriptId.HEBERT to listOf(1, 50, 90)
+        )
+
+        for ((manuscript, pages) in unverifiedSamplePages) {
+            for (pageNum in pages) {
+                val page = ManuscriptCatalog.buildPage(context, manuscript, pageNum)
+                assertNull(
+                    "Expected null visual for unverified $manuscript p.$pageNum, got ${page.visual}",
+                    page.visual
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `notation model resolver and store persist sahel al qawl and traditional taskin`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = LocalRamalStore(context)
+        assertEquals(NotationModel.SAHEL, NotationModel.fromKey(null))
+        assertEquals(NotationModel.SAHEL, NotationModel.fromKey("unknown"))
+
+        for (model in NotationModel.entries) {
+            store.saveNotationModel(model)
+            assertEquals(model, store.loadNotationModel())
+        }
+        store.saveNotationModel(NotationModel.SAHEL)
+
+        val alQawlData = GeomancyDataAlQawl.load(context)
+        val bulughData = GeomancyDataBulugh.load(context)
+        val fig3 = GeomancyEngine.figureById(3)
+        val fig16 = GeomancyEngine.figureById(16)
+
+        // Sahel: canonical West African names + universal fallback (ID 16 unconfirmed)
+        val sahel3 = NotationModelResolver.resolveFigure(fig3, NotationModel.SAHEL, alQawlData, bulughData)
+        assertEquals(fig3.canonicalName.ifBlank { fig3.tradName }, sahel3.primaryName)
+        val sahel16 = NotationModelResolver.resolveFigure(fig16, NotationModel.SAHEL, alQawlData, bulughData)
+        assertNull(sahel16.element.element)
+        assertEquals(DataProvenance.UNKNOWN, sahel16.element.provenance)
+
+        // Al-Qawl: verified p. 5 printed Arabic name (ID 3 = عتبة داخلة) + directions + ID 16 AIR
+        val alQawl3 = NotationModelResolver.resolveFigure(fig3, NotationModel.AL_QAWL, alQawlData, bulughData)
+        assertTrue(alQawl3.primaryName.contains("عتبة داخلة"))
+        assertEquals(GeomanticElement.AIR, alQawl3.element.element)
+        assertNotNull(alQawl3.directionLabel)
+        val alQawl16 = NotationModelResolver.resolveFigure(fig16, NotationModel.AL_QAWL, alQawlData, bulughData)
+        assertEquals(GeomanticElement.AIR, alQawl16.element.element)
+
+        // Traditional Taskīn: classical FR/AR names + verified Bulūgh Bāb 5 elements (ID 16 = TERRE)
+        val trad3 = NotationModelResolver.resolveFigure(fig3, NotationModel.TRADITIONAL_TASKIN, alQawlData, bulughData)
+        assertEquals(fig3.nameFr, trad3.primaryName)
+        assertEquals(fig3.nameAr, trad3.secondaryName)
+        val trad16 = NotationModelResolver.resolveFigure(fig16, NotationModel.TRADITIONAL_TASKIN, alQawlData, bulughData)
+        assertEquals(GeomanticElement.TERRE, trad16.element.element)
     }
 }

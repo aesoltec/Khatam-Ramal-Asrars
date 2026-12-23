@@ -105,8 +105,12 @@
     <string name="settings_title">Paramètres</string>
     <string name="settings_theme_title">Apparence</string>
     <string name="settings_theme_subtitle">Choisissez le thème clair, sombre ou système</string>
-    <string name="settings_notation_title">Notation géomantique</string>
-    <string name="settings_notation_subtitle">Style d’affichage par défaut des 16 figures</string>
+    <string name="settings_notation_title">Style visuel des figures</string>
+    <string name="settings_notation_subtitle">Rendu graphique par défaut des 16 figures</string>
+    <string name="settings_notation_model_title">Modèle de notation</string>
+    <string name="settings_notation_model_subtitle">Référentiel de noms et d’éléments : Sahel, Al-Qawl ou Taskīn traditionnel</string>
+    <string name="settings_notation_model_note">Les tableaux historiques vérifiés dans les cours conservent toujours leur tracé et leurs noms imprimés d’origine.</string>
+    <string name="settings_notation_model_preview">Aperçu sur la figure ID 3 (2111)</string>
     <string name="settings_history_title">Historique local</string>
     <string name="settings_library_title">Bibliothèque des manuscrits</string>
     <string name="settings_about_title">À propos</string>

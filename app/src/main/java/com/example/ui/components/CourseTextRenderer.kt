@@ -712,7 +712,7 @@ private fun RichShieldBoardBlockCard(
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                 ) {
                     Text(
-                        text = if (block.isTaskin) "Taskīn 8/4/2/2" else "Takht 8/4/2/2",
+                        text = if (block.isTaskin) "Taskīn 2×8" else "Takht 8/4/2/2",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,

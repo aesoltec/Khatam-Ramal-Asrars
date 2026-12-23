@@ -64,6 +64,7 @@ fun CourseReaderView(
     provenanceContent: (@Composable () -> Unit)?,
     visualContent: (@Composable () -> Unit)?,
     onSetThemeMode: (AppThemeMode) -> Unit,
+    onSetNotationMode: (Int) -> Unit = {},
     onBackToLibrary: (PageScrollPosition) -> Unit,
     onOpenToc: (PageScrollPosition) -> Unit,
     onGoPrevious: (PageScrollPosition) -> Unit,
@@ -603,6 +604,47 @@ fun CourseReaderView(
                                     .weight(1f)
                                     .defaultMinSize(minHeight = 48.dp)
                                     .testTag("reader_font_${(scale * 100).toInt()}"),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            )
+                        }
+                    }
+                }
+
+                // Figure notation selector
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.more_notation_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    val notations = listOf(
+                        2 to "Sable ✦",
+                        1 to "• / —",
+                        0 to "Éléments"
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        notations.forEach { (mode, label) ->
+                            val selected = notationMode == mode
+                            FilterChip(
+                                selected = selected,
+                                onClick = { onSetNotationMode(mode) },
+                                label = {
+                                    Text(
+                                        text = label,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("reader_notation_$mode"),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer

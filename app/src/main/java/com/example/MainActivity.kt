@@ -36,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.AppThemeMode
+import com.example.geomancy.LocalAlQawlBookData
+import com.example.geomancy.LocalBulughBookData
+import com.example.geomancy.LocalNotationModel
 import com.example.ui.AiViewModel
 import com.example.ui.MainDestination
 import com.example.ui.MoreSubScreen
@@ -109,6 +112,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppRootContent(viewModel: AiViewModel) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val notationModel by viewModel.notationModel.collectAsStateWithLifecycle()
+    val alQawlBookData by viewModel.alQawlBookData.collectAsStateWithLifecycle()
+    val bulughBookData by viewModel.bulughBookData.collectAsStateWithLifecycle()
     val systemDark = isSystemInDarkTheme()
     val useDarkTheme = when (themeMode) {
         AppThemeMode.SYSTEM -> systemDark
@@ -116,6 +122,11 @@ fun AppRootContent(viewModel: AiViewModel) {
         AppThemeMode.DARK -> true
     }
 
+    CompositionLocalProvider(
+        LocalNotationModel provides notationModel,
+        LocalAlQawlBookData provides alQawlBookData,
+        LocalBulughBookData provides bulughBookData
+    ) {
     MyApplicationTheme(darkTheme = useDarkTheme) {
         val currentDestination by viewModel.currentDestination.collectAsStateWithLifecycle()
         val moreSubScreen by viewModel.moreSubScreen.collectAsStateWithLifecycle()
@@ -304,5 +315,6 @@ fun AppRootContent(viewModel: AiViewModel) {
                 }
             }
         }
+    }
     }
 }

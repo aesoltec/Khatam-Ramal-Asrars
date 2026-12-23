@@ -123,7 +123,7 @@ fun TaskinsTabContent(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Thème géomantique du Taskīn (8 / 4 / 2 / 2 • Droite → Gauche)",
+                    text = "Suite ordonnée du Taskīn (2 rangées de 8 • Droite → Gauche)",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold

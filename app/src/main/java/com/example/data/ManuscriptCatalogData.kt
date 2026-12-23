@@ -127,6 +127,7 @@ sealed interface PageVisual {
     data object WitnessesAndNaturesPlate : PageVisual
     data object KassiboEzZenatiTable : PageVisual
     data object KassiboComparativeTablesP10 : PageVisual
+    data object AlQawlSynopticTableP5 : PageVisual
     data class LetterGridPlate(
         val titleAr: String,
         val titleFr: String,
@@ -339,10 +340,7 @@ object ManuscriptCatalog {
                 }
                 93 -> PageVisual.WitnessesSchema
                 in 104..106 -> PageVisual.WorkedShield(themes[4]) // Madaan p.101 imp. / PDF 104 case study
-                else -> PageVisual.FigureSpotlight(
-                    figures = figures.subList(((pageNum - 1) % 4) * 4, ((pageNum - 1) % 4) * 4 + 4),
-                    caption = "Quatuor élémentaire étudié sur ce feuillet"
-                )
+                else -> null // Ne pas fabriquer de figures par modulo de page sans vérification sur le PDF.
             }
 
             ManuscriptId.FALK -> when (pageNum) {
@@ -364,13 +362,7 @@ object ManuscriptCatalog {
                 }
                 in 360..362 -> PageVisual.WorkedShield(themes[6]) // Takht Damir p. 360 imp. / PDF 362
                 in 369..390 -> PageVisual.AbjadPlate
-                else -> {
-                    val start = ((pageNum - 1) % 4) * 4
-                    PageVisual.FigureSpotlight(
-                        figures = figures.subList(start, start + 4),
-                        caption = "Figures de référence de la section (Al-Falk Al-Mashhoun)"
-                    )
-                }
+                else -> null // Ne pas fabriquer de figures par modulo de page sans vérification sur le PDF.
             }
 
             ManuscriptId.BULUGH -> when (pageNum) {
@@ -473,14 +465,7 @@ object ManuscriptCatalog {
                 112, 113, 115 -> PageVisual.TaskinStrip(taskins[(pageNum - 112).coerceIn(0, taskins.lastIndex)])
                 118 -> PageVisual.WitnessesSchema
                 195 -> PageVisual.AbjadPlate
-                else -> {
-                    val idx = (pageNum - 1) % 16
-                    val fig = figures[idx]
-                    PageVisual.FigureSpotlight(
-                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
-                        caption = "Folio manuscrit $pageNum/196 — Figure associée : ${fig.nameAr} (${fig.nameFr})"
-                    )
-                }
+                else -> null // Ne pas fabriquer de figure par modulo de page sans vérification sur le PDF.
             }
 
             ManuscriptId.KHATAM -> when (pageNum) {
@@ -496,14 +481,7 @@ object ManuscriptCatalog {
                 29 -> PageVisual.CardinalDirectionsPlate
                 37 -> PageVisual.AddadPairsPlate
                 43 -> PageVisual.FourNaturesPlate
-                else -> {
-                    val idx = (pageNum - 1) % 16
-                    val fig = figures[idx]
-                    PageVisual.FigureSpotlight(
-                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
-                        caption = "Analyse comparative Hébert (1961) — Figure ${fig.nameAr} (${fig.nameFr})"
-                    )
-                }
+                else -> null // Ne pas fabriquer de figure par modulo de page sans vérification sur le PDF.
             }
 
             ManuscriptId.KASSIBO -> when (pageNum) {
@@ -514,7 +492,7 @@ object ManuscriptCatalog {
             }
 
             ManuscriptId.QAWL_JAMI -> when (pageNum) {
-                5 -> PageVisual.FiguresPlate
+                5 -> PageVisual.AlQawlSynopticTableP5
                 in 15..16 -> PageVisual.FourNaturesPlate
                 20, 21 -> PageVisual.MuthallathDamirPlate
                 23 -> PageVisual.TaskinStrip(taskins[6])
@@ -523,14 +501,7 @@ object ManuscriptCatalog {
                 31 -> PageVisual.TaskinStrip(taskins[0])
                 34 -> PageVisual.WorkedShield(themes[0])
                 37 -> PageVisual.DamirExtractionSchema
-                else -> {
-                    val idx = (pageNum - 1) % 16
-                    val fig = figures[idx]
-                    PageVisual.FigureSpotlight(
-                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
-                        caption = "Al-Qawl al-Jami' (Cheikh Sās) — Figure : ${fig.nameAr} (${fig.nameFr})"
-                    )
-                }
+                else -> null // Ne pas fabriquer de figure par modulo de page sans vérification sur le PDF.
             }
 
             ManuscriptId.AIDE_GEOMANCIE -> when (pageNum) {
@@ -547,14 +518,7 @@ object ManuscriptCatalog {
                 32 -> PageVisual.WitnessesSchema
                 33 -> PageVisual.WitnessesAndNaturesPlate
                 37 -> PageVisual.FourNaturesPlate
-                else -> {
-                    val idx = (pageNum - 1) % 16
-                    val fig = figures[idx]
-                    PageVisual.FigureSpotlight(
-                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
-                        caption = "Aide à la Géomancie — Figure ${fig.nameFr} (${fig.nameAr})"
-                    )
-                }
+                else -> null // Ne pas fabriquer de figure par modulo de page sans vérification sur le PDF.
             }
 
             ManuscriptId.AMALI_RAML -> when (pageNum) {
@@ -562,14 +526,7 @@ object ManuscriptCatalog {
                 40 -> PageVisual.HouseClassificationPlate
                 60 -> PageVisual.WorkedShield(themes[1])
                 80 -> PageVisual.WitnessesSchema
-                else -> {
-                    val idx = (pageNum - 1) % 16
-                    val fig = figures[idx]
-                    PageVisual.FigureSpotlight(
-                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
-                        caption = "‘Amali Kitab Raml (Urdu) — Figure : ${fig.nameAr} (${fig.nameFr})"
-                    )
-                }
+                else -> null // Ne pas fabriquer de figure par modulo de page sans vérification sur le PDF.
             }
 
             ManuscriptId.KHULASAT_RAML -> when (pageNum) {
@@ -577,14 +534,7 @@ object ManuscriptCatalog {
                 12 -> PageVisual.WorkedShield(themes[0])
                 20 -> PageVisual.WitnessesSchema
                 35 -> PageVisual.FourNaturesPlate
-                else -> {
-                    val idx = (pageNum - 1) % 16
-                    val fig = figures[idx]
-                    PageVisual.FigureSpotlight(
-                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
-                        caption = "Khulāṣat al-Raml — Figure associée : ${fig.nameAr} (${fig.nameFr})"
-                    )
-                }
+                else -> null // Ne pas fabriquer de figure par modulo de page sans vérification sur le PDF.
             }
 
             ManuscriptId.MANBA_USUL -> when (pageNum) {
@@ -595,14 +545,7 @@ object ManuscriptCatalog {
                 90 -> PageVisual.FourNaturesPlate
                 105 -> PageVisual.WorkedShield(themes[1])
                 120 -> PageVisual.DamirExtractionSchema
-                else -> {
-                    val idx = (pageNum - 1) % 16
-                    val fig = figures[idx]
-                    PageVisual.FigureSpotlight(
-                        figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
-                        caption = "Manba' Uṣūl al-Ḥikmah (Al-Būnī) — Figure : ${fig.nameAr} (${fig.nameFr})"
-                    )
-                }
+                else -> null // Ne pas fabriquer de figure par modulo de page sans vérification sur le PDF.
             }
         }
     }

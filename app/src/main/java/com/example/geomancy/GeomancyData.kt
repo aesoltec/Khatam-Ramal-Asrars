@@ -704,7 +704,7 @@ object GeomancyEngine {
             nameFr = "Taskīn Al-Ṭabī‘a (Nature)",
             nameAr = "تسكين الطبيعة",
             sourceRef = "Al-Falk Al-Mashhoun PDF pp. 36 & 58 (imp. 34 & 56)",
-            ruleSummaryFr = "Takht complet engendré par les 4 Mères (Humra, Al-Ihyan, Utba Kharija, Naqi al-Khad) sans aucune répétition sur les 16 maisons.",
+            ruleSummaryFr = "M1–M15 sont les 15 maisons uniques engendrées par les 4 Mères (Humra, Al-Ihyan, Utba Kharija, Naqi al-Khad). La 16e case (Al-Jamā‘a, ID 15) représente la somme des 15 maisons — et non M15+M1 (qui donnerait Al-Bayāḍ, ID 4, doublon de M12).",
             figureIds = listOf(7, 2, 6, 5, 3, 14, 12, 8, 9, 16, 1, 4, 10, 13, 11, 15)
         ),
         TaskinDefinition(
@@ -756,9 +756,9 @@ object GeomancyEngine {
             descriptionFr = "Thème complet tiré par les lettres ف ض ه ح : M1=Al-Ihyan, M2=Naqi al-Khad, M3=Nusra Kharija, M4=Utba Kharija.",
             interpretationBullets = listOf(
                 "Les 4 Mères : Al-Ihyan (ف), Naqi al-Khad (ض), Nusra Kharija (ه), Utba Kharija (ح).",
-                "Filles M5–M8 : Tariq, Nusra Dakhila, Qabd Kharij, Humra.",
-                "Témoins M13 (Ankis) & M14 (Naqi al-Khad) produisent le Juge M15 (Nusra Kharija — 4 pts pairs).",
-                "Conclusion M16 (M15 + M1) = Humra : vigilance et force d'action."
+                "Filles M5–M8 : Tariq (13), Nusra Dakhila (12), Qabd Dakhil (16), Humra (7).",
+                "Témoins M13 (Ankis, 8) & M14 (Al-Jawdala, 1) produisent le Juge M15 (Nusra Kharija, 9 — 4 pts pairs).",
+                "Conclusion M16 (M15 + M1) = Humra (7) : vigilance et force d'action."
             ),
             houses = buildShieldFromMothers(
                 figureById(2),
@@ -769,14 +769,15 @@ object GeomancyEngine {
         ),
         GeomanticShieldTheme(
             id = "falk_p34_nature",
-            titleFr = "Takht de la Nature — Sans répétition (p. 34 imp.)",
+            titleFr = "Takht de la Nature — 15 uniques + M16 calculé (p. 34 imp.)",
             titleAr = "تخت تسكين الطبيعة (صفحة ٣٤)",
             sourceRef = "Al-Falk Al-Mashhoun, p. 34 imp. (PDF p. 36)",
-            descriptionFr = "Le seul Takht engendré mathématiquement où les 16 figures apparaissent exactement une fois chacune.",
+            descriptionFr = "Bouclier calculé depuis les 4 Mères [7, 2, 6, 5] : les 15 premières maisons (M1–M15) sont uniques (Al-Jamā‘a absente), tandis que la règle M16 = M15+M1 donne Al-Bayāḍ (ID 4, doublon de M12).",
             interpretationBullets = listOf(
-                "M1 (Humra), M2 (Al-Ihyan), M3 (Utba Kharija), M4 (Naqi al-Khad).",
-                "M13 (Uqla) et M14 (Tariq) engendrent le Juge M15 = Ijtima' (4 pts pairs).",
-                "M16 = Jama'a (8 pts) : rassemblement complet de toutes les figures."
+                "M1 (Humra, 7), M2 (Al-Ihyan, 2), M3 (Utba Kharija, 6), M4 (Naqi al-Khad, 5).",
+                "M13 (Uqla, 10) et M14 (Tariq, 13) engendrent le Juge M15 = Ijtima' (11 — 4 pts pairs).",
+                "Bouclier calculé : M16 = M15 + M1 (11 + 7) = Al-Bayāḍ (ID 4, doublon de M12) — 15 figures uniques.",
+                "Taskīn Al-Ṭabī‘a : la 16e case imprimée est Al-Jamā‘a (ID 15, somme des 15 maisons M1–M15), distincte de M15 + M1."
             ),
             houses = buildShieldFromMothers(
                 figureById(7),
@@ -864,12 +865,12 @@ object GeomancyEngine {
             titleFr = "Thème appliqué du Malade & du Commerce (Bulugh p. 58 imp.)",
             titleAr = "تخت المريض وكسب المال — بلوغ الأمل (ص ٥٨)",
             sourceRef = "Bulugh al-Amal, Bāb fī Bayān al-Taskīn, pp. 57–59 imp. (PDF pp. 58–60)",
-            descriptionFr = "Cas clinique et financier authentique analysé par Sheikh Al-Tūkhī : M6 (Al-‘Aqla), M15 (Al-Ijtimā‘) et M14 (Al-Ankīs).",
+            descriptionFr = "Bouclier calculé depuis les mères [1, 2, 2, 7] (M6=Al-‘Aqla, M15=Al-Ijtimā‘). Les mères exactes du scan Bulūgh pp. 58–59 restent à confirmer.",
             interpretationBullets = listOf(
-                "M6 (Al-‘Aqla) : la question porte sur un malaise financier lié à l'autorité (Al-Ijtimā‘ en M10 dans le Taskīn d'Al-Zinātī).",
-                "M13 (Rāyat al-Faraḥ) et M14 (Al-Ankīs) mènent au Juge M15 (Al-Ijtimā‘ — 6 pts pairs).",
-                "M16 (Naṣra Khārija) : issue salutaire et déblocage progressif du négoce.",
-                "Confirmation du consultant : « La question porte sur un blocage d'argent, non sur une maladie corporelle ! »"
+                "M6 (Al-‘Aqla, 10) : reliée dans le texte (p. 59) à la 6e maison du Taskīn Abdaḥ où se trouve Al-Ijtimā‘ (ID 11).",
+                "Bouclier calculé [1, 2, 2, 7] : M13 (Al-‘Aqla, 10) et M14 (Ṭarīq, 13) mènent au Juge M15 (Al-Ijtimā‘, 11 — 4 pts pairs).",
+                "M16 (M15 + M1 = 11 + 1) = Naqī al-Khadd (ID 5).",
+                "Note d'audit : l'ancienne description mentionnait M13=Rāyat al-Faraḥ, M14=Ankīs et M16=Naṣra Khārija (et citait à tort Zinātī M10) — à vérifier sur le scan Bulūgh pp. 58–59."
             ),
             houses = buildShieldFromMothers(
                 figureById(1),

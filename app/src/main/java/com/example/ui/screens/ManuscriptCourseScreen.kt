@@ -40,13 +40,17 @@ import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticElement
 import com.example.geomancy.GeomanticFigure
 import com.example.geomancy.VerificationStatus
+import com.example.geomancy.books.al_qawl.AlQawlBookData
+import com.example.geomancy.books.al_qawl.GeomancyDataAlQawl
 import com.example.geomancy.books.bulugh.BulughBookData
 import com.example.geomancy.books.bulugh.GeomancyDataBulugh
+import com.example.ui.components.AlQawlSynopticTableP5Card
 import com.example.ui.AiViewModel
 import com.example.ui.courses.CourseDestination
 import com.example.ui.courses.CourseLibraryView
 import com.example.ui.courses.CourseReaderView
 import com.example.ui.courses.CourseTocView
+import com.example.ui.components.CanonicalFiguresReferenceGrid
 import com.example.ui.components.FigurePlateDetailDialog
 import com.example.ui.components.GeomanticFigureGlyph
 import com.example.ui.components.GeomanticShieldBoard
@@ -116,6 +120,9 @@ fun ManuscriptCourseScreen(
             val bulughData = remember(context, ms) {
                 if (ms == ManuscriptId.BULUGH) GeomancyDataBulugh.load(context) else null
             }
+            val alQawlData = remember(context, ms) {
+                if (ms == ManuscriptId.QAWL_JAMI) GeomancyDataAlQawl.load(context) else null
+            }
             val bulughFigureResolver = remember(bulughData) {
                 if (bulughData != null) {
                     { id: Int -> GeomancyDataBulugh.resolveFigure(id, bulughData) }
@@ -159,11 +166,13 @@ fun ManuscriptCourseScreen(
                             notationMode = notationMode,
                             onOpenShieldInTakht = { theme -> viewModel.openShieldInTakht(theme) },
                             onOpenTakhtTab = { viewModel.setActiveTab(3) },
-                            bulughData = bulughData
+                            bulughData = bulughData,
+                            alQawlData = alQawlData
                         )
                     }
                 },
                 onSetThemeMode = { viewModel.setThemeMode(it) },
+                onSetNotationMode = { viewModel.setNotationMode(it) },
                 onBackToLibrary = { leavingScroll ->
                     navState.openLibrary(leavingScroll = currentPageKey to leavingScroll)
                     viewModel.persistCourseProgress()
@@ -211,7 +220,8 @@ private fun EmbeddedPageVisualCard(
     notationMode: Int,
     onOpenShieldInTakht: (com.example.geomancy.GeomanticShieldTheme) -> Unit,
     onOpenTakhtTab: () -> Unit,
-    bulughData: BulughBookData? = null
+    bulughData: BulughBookData? = null,
+    alQawlData: AlQawlBookData? = null
 ) {
     var inspectedFigure by remember { mutableStateOf<GeomanticFigure?>(null) }
 
@@ -282,7 +292,7 @@ private fun EmbeddedPageVisualCard(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                         ) {
                             Text(
-                                text = "Taskīn • suite",
+                                text = "Taskīn • suite (2×8)",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -320,10 +330,10 @@ private fun EmbeddedPageVisualCard(
                         Text("Planche des 16 figures canoniques",
                             style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary)
-                        GeomanticShieldBoard(
-                            houses = GeomancyEngine.allFigures,
+                        CanonicalFiguresReferenceGrid(
+                            figures = GeomancyEngine.allFigures,
                             notationMode = notationMode,
-                            onHouseClick = { idx -> inspectedFigure = GeomancyEngine.allFigures[idx] }
+                            onFigureClick = { fig -> inspectedFigure = fig }
                         )
                     }
                 }
@@ -334,6 +344,16 @@ private fun EmbeddedPageVisualCard(
 
                 is PageVisual.KassiboComparativeTablesP10 -> {
                     KassiboPage10TablesCard()
+                }
+
+                is PageVisual.AlQawlSynopticTableP5 -> {
+                    if (alQawlData != null) {
+                        AlQawlSynopticTableP5Card(
+                            data = alQawlData,
+                            notationMode = notationMode,
+                            onInspectUniversal = { inspectedFigure = it }
+                        )
+                    }
                 }
 
                 is PageVisual.NisabMatrixPreview -> {

@@ -96,10 +96,12 @@ class KassiboCourseFidelityTest {
         assertEquals("Nouhkoro", m12.canonicalName)
         assertEquals("2211", m12.verifiedFourLevelPattern)
         assertEquals(12, m12.verifiedFigureId)
-        assertNotNull(m12.printingAnomalyNote)
-        assertTrue(m12.printingAnomalyNote!!.contains("2-2-1"))
-        assertTrue(m12.printingAnomalyNote!!.contains("2211"))
-        assertTrue(m12.printingAnomalyNote!!.contains("XII"))
+        val anomalyNote = m12.printingAnomalyNote
+        assertNotNull(anomalyNote)
+        anomalyNote ?: return
+        assertTrue(anomalyNote.contains("2-2-1"))
+        assertTrue(anomalyNote.contains("2211"))
+        assertTrue(anomalyNote.contains("XII"))
     }
 
     @Test

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticFigure
+import com.example.geomancy.NotationModel
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -35,6 +36,7 @@ data class SavedRamalReading(
 private const val PREFS_NAME = "khatam_ramal_prefs"
 private const val KEY_THEME_MODE = "theme_mode"
 private const val KEY_DEFAULT_NOTATION = "default_notation_mode"
+private const val KEY_NOTATION_MODEL = "notation_model"
 private const val KEY_SAVED_READINGS = "saved_ramal_readings"
 private const val MAX_SAVED_READINGS = 60
 
@@ -54,6 +56,13 @@ class LocalRamalStore(context: Context) {
 
     fun saveDefaultNotationMode(mode: Int) {
         prefs.edit().putInt(KEY_DEFAULT_NOTATION, mode.coerceIn(0, 2)).apply()
+    }
+
+    fun loadNotationModel(): NotationModel =
+        NotationModel.fromKey(prefs.getString(KEY_NOTATION_MODEL, NotationModel.SAHEL.storageKey))
+
+    fun saveNotationModel(model: NotationModel) {
+        prefs.edit().putString(KEY_NOTATION_MODEL, model.storageKey).apply()
     }
 
     fun loadReadings(): List<SavedRamalReading> {

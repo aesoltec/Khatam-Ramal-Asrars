@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +41,10 @@ import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticElement
 import com.example.geomancy.GeomanticFigure
 import com.example.geomancy.HouseMeta
+import com.example.geomancy.LocalAlQawlBookData
+import com.example.geomancy.LocalBulughBookData
+import com.example.geomancy.LocalNotationModel
+import com.example.geomancy.NotationModelResolver
 
 /**
  * Dessine une figure géomantique authentique à 4 rangs (Feu, Air, Eau, Terre).
@@ -74,20 +77,20 @@ fun GeomanticFigureGlyph(
         val stepY = usableH / 3f
         val cx = size.width / 2f
         val spreadX = minOf(size.width * 0.24f, radiusPx * 2.2f).coerceAtLeast(radiusPx * 1.6f)
-        val needsSandBacking = notationMode == 2 && !onSandSurface && inkColor.luminance() > 0.5f
+        val needsSandBacking = notationMode == 2 && !onSandSurface
 
         if (needsSandBacking) {
             val cr = 4.dp.toPx()
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFFE7CA95), Color(0xFFD2A565))
+                    colors = listOf(Color(0xFFE9CD98), Color(0xFFD2A565))
                 ),
                 cornerRadius = CornerRadius(cr, cr)
             )
             drawRoundRect(
-                color = Color(0xFFC7882E).copy(alpha = 0.6f),
+                color = Color(0xFFA6722B).copy(alpha = 0.72f),
                 cornerRadius = CornerRadius(cr, cr),
-                style = Stroke(width = 0.8.dp.toPx())
+                style = Stroke(width = 0.9.dp.toPx())
             )
         }
 
@@ -254,8 +257,7 @@ fun GeomanticShieldBoard(
     onHouseClick: (houseIndex0Based: Int) -> Unit = {}
 ) {
     if (houses.size < 16) return
-    // Le cadre du Takht est commun aux thèmes, tables et Taskasīn.
-    val isSandMode = true
+    val isSandMode = notationMode == 2
     val lineColor = if (isSandMode) Color(0xFF6E421B).copy(alpha = 0.72f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
     val judge = houses.getOrElse(14) { GeomancyEngine.allFigures[14] }
     val boardShape = RoundedCornerShape(if (compact) 10.dp else 13.dp)
@@ -324,8 +326,8 @@ fun GeomanticShieldBoard(
             .then(sandBackgroundModifier),
         verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
     ) {
-        if (true) {
-            // Header Takht du Sahel + Médaillon losange talismanique
+        if (!compact) {
+            // Header Takht du Sahel (médaillon du juge réservé au thème divinatoire)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -335,14 +337,14 @@ fun GeomanticShieldBoard(
             ) {
                 Column {
                     Text(
-                        text = if (isTaskinLayout) "تـسـكـيـن الـرمـل • ٨ / ٤ / ٢ / ٢" else "تـخـت الـرمـل • سـاحـل",
+                        text = if (isTaskinLayout) "تـسـكـيـن الـرمـل • ٢×٨" else "تـخـت الـرمـل • سـاحـل",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = if (isSandMode) Color(0xFF22150B) else MaterialTheme.colorScheme.primary
                     )
                     Text(
                         text = if (isTaskinLayout) {
-                            "Suite de 16 figures · lecture de droite à gauche"
+                            "Suite ordonnée 2 rangées × 8 · droite → gauche"
                         } else {
                             "Thème des 16 maisons · lecture de droite à gauche"
                         },
@@ -351,10 +353,12 @@ fun GeomanticShieldBoard(
                     )
                 }
 
-                SahelianTalismanDiamond(
-                    figure = judge,
-                    sizeDp = if (compact) 28.dp else 38.dp
-                )
+                if (!isTaskinLayout) {
+                    SahelianTalismanDiamond(
+                        figure = judge,
+                        sizeDp = 38.dp
+                    )
+                }
             }
             HorizontalDivider(
                 color = if (isSandMode) Color(0xFF7A491E).copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant,
@@ -363,179 +367,211 @@ fun GeomanticShieldBoard(
             Spacer(Modifier.height(2.dp))
         }
 
-        // Tier 1: M8 down to M1 (RTL)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
-        ) {
-            for (hNum in 8 downTo 1) {
-                val idx = hNum - 1
-                ShieldHouseCell(
-                    houseNumber = hNum,
-                    meta = GeomancyEngine.housesMeta[idx],
-                    figure = houses[idx],
-                    notationMode = notationMode,
-                    compact = compact,
-                    isTaskinSlot = isTaskinLayout,
-                    useManuscriptName = useManuscriptNames,
-                    subLabel = slotSubLabels?.getOrNull(idx),
-                    displayNameOverride = sourceNames?.getOrNull(idx),
-                    sourceRows = sourceGlyphRows[idx + 1],
-                    isHighlighted = highlightedFigureId == houses[idx].id,
-                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
-                    isSelected = selectedHouseNumber == hNum,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onHouseClick(idx) }
-                )
+        if (isTaskinLayout) {
+            // Un Taskīn est une suite ordonnée de 16 figures : 2 rangées de 8 (droite → gauche), sans arbre de dérivation.
+            val rowsRanges = listOf(8 downTo 1, 16 downTo 9)
+            rowsRanges.forEach { range ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
+                ) {
+                    for (slotNum in range) {
+                        val idx = slotNum - 1
+                        ShieldHouseCell(
+                            houseNumber = slotNum,
+                            meta = GeomancyEngine.housesMeta[idx],
+                            figure = houses[idx],
+                            notationMode = notationMode,
+                            compact = compact,
+                            isTaskinSlot = true,
+                            useManuscriptName = useManuscriptNames,
+                            subLabel = slotSubLabels?.getOrNull(idx),
+                            displayNameOverride = sourceNames?.getOrNull(idx),
+                            sourceRows = sourceGlyphRows[idx + 1],
+                            isHighlighted = highlightedFigureId == houses[idx].id,
+                            isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
+                            isSelected = selectedHouseNumber == slotNum,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onHouseClick(idx) }
+                        )
+                    }
+                }
             }
-        }
-
-        // Bracket lines Tier 1 (8) -> Tier 2 (4)
-        ShieldBracketConnectors(pairCount = 4, lineColor = lineColor, height = if (compact) 10.dp else 14.dp)
-
-        // Tier 2: M12 down to M9 (RTL)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)
-        ) {
-            for (hNum in 12 downTo 9) {
-                val idx = hNum - 1
-                ShieldHouseCell(
-                    houseNumber = hNum,
-                    meta = GeomancyEngine.housesMeta[idx],
-                    figure = houses[idx],
-                    notationMode = notationMode,
-                    compact = compact,
-                    isTaskinSlot = isTaskinLayout,
-                    useManuscriptName = useManuscriptNames,
-                    subLabel = slotSubLabels?.getOrNull(idx),
-                    displayNameOverride = sourceNames?.getOrNull(idx),
-                    sourceRows = sourceGlyphRows[idx + 1],
-                    isHighlighted = highlightedFigureId == houses[idx].id,
-                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
-                    isSelected = selectedHouseNumber == hNum,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onHouseClick(idx) }
-                )
-            }
-        }
-
-        // Bracket lines Tier 2 (4) -> Tier 3 (2)
-        ShieldBracketConnectors(pairCount = 2, lineColor = lineColor, height = if (compact) 10.dp else 14.dp)
-
-        // Tier 3: M14 (Left Witness) & M13 (Right Witness), centered under M12-M11 and M10-M9
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Spacer(modifier = Modifier.weight(0.6f))
-            ShieldHouseCell(
-                houseNumber = 14,
-                meta = GeomancyEngine.housesMeta[13],
-                figure = houses[13],
-                notationMode = notationMode,
-                compact = compact,
-                wideLabel = true,
-                isTaskinSlot = isTaskinLayout,
-                useManuscriptName = useManuscriptNames,
-                subLabel = slotSubLabels?.getOrNull(13),
-                displayNameOverride = sourceNames?.getOrNull(13),
-                sourceRows = sourceGlyphRows[13 + 1],
-                isHighlighted = highlightedFigureId == houses[13].id,
-                isDimmed = highlightedFigureId != null && highlightedFigureId != houses[13].id,
-                isSelected = selectedHouseNumber == 14,
-                modifier = Modifier.weight(3.2f),
-                onClick = { onHouseClick(13) }
-            )
-            Spacer(modifier = Modifier.weight(0.4f))
-            ShieldHouseCell(
-                houseNumber = 13,
-                meta = GeomancyEngine.housesMeta[12],
-                figure = houses[12],
-                notationMode = notationMode,
-                compact = compact,
-                wideLabel = true,
-                isTaskinSlot = isTaskinLayout,
-                useManuscriptName = useManuscriptNames,
-                subLabel = slotSubLabels?.getOrNull(12),
-                displayNameOverride = sourceNames?.getOrNull(12),
-                sourceRows = sourceGlyphRows[12 + 1],
-                isHighlighted = highlightedFigureId == houses[12].id,
-                isDimmed = highlightedFigureId != null && highlightedFigureId != houses[12].id,
-                isSelected = selectedHouseNumber == 13,
-                modifier = Modifier.weight(3.2f),
-                onClick = { onHouseClick(12) }
-            )
-            Spacer(modifier = Modifier.weight(0.6f))
-        }
-
-        // Bracket lines Tier 3 (M14 & M13) -> Tier 4 (M15 centered at 50%)
-        ShieldBracketConnectors(pairCount = 1, lineColor = lineColor, height = if (compact) 10.dp else 14.dp)
-
-        // Tier 4: M15 (Judge) centered; M16 (Conclave) on same row aligned right below M1
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Spacer(modifier = Modifier.weight(3.1f))
-            ShieldHouseCell(
-                houseNumber = 15,
-                meta = GeomancyEngine.housesMeta[14],
-                figure = houses[14],
-                notationMode = notationMode,
-                compact = compact,
-                wideLabel = false,
-                isTaskinSlot = isTaskinLayout,
-                useManuscriptName = useManuscriptNames,
-                subLabel = slotSubLabels?.getOrNull(14),
-                displayNameOverride = sourceNames?.getOrNull(14),
-                sourceRows = sourceGlyphRows[14 + 1],
-                isHighlighted = highlightedFigureId == houses[14].id,
-                isDimmed = highlightedFigureId != null && highlightedFigureId != houses[14].id,
-                isSelected = selectedHouseNumber == 15,
-                modifier = Modifier.weight(1.8f),
-                onClick = { onHouseClick(14) }
-            )
-            Column(
-                modifier = Modifier
-                    .weight(1.3f)
-                    .padding(horizontal = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+        } else {
+            // Tier 1: M8 down to M1 (RTL)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
             ) {
-                Text(
-                    text = if (isTaskinLayout) "15 • 16" else "M15+M1",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = if (compact) 7.5.sp else 8.5.sp),
-                    color = if (isSandMode) Color(0xFF4C2810) else MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1
+                for (hNum in 8 downTo 1) {
+                    val idx = hNum - 1
+                    ShieldHouseCell(
+                        houseNumber = hNum,
+                        meta = GeomancyEngine.housesMeta[idx],
+                        figure = houses[idx],
+                        notationMode = notationMode,
+                        compact = compact,
+                        isTaskinSlot = false,
+                        useManuscriptName = useManuscriptNames,
+                        subLabel = slotSubLabels?.getOrNull(idx),
+                        displayNameOverride = sourceNames?.getOrNull(idx),
+                        sourceRows = sourceGlyphRows[idx + 1],
+                        isHighlighted = highlightedFigureId == houses[idx].id,
+                        isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
+                        isSelected = selectedHouseNumber == hNum,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onHouseClick(idx) }
+                    )
+                }
+            }
+
+            // Bracket lines Tier 1 (8) -> Tier 2 (4)
+            ShieldBracketConnectors(pairCount = 4, lineColor = lineColor, height = if (compact) 10.dp else 14.dp)
+
+            // Tier 2: M12 down to M9 (RTL)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)
+            ) {
+                for (hNum in 12 downTo 9) {
+                    val idx = hNum - 1
+                    ShieldHouseCell(
+                        houseNumber = hNum,
+                        meta = GeomancyEngine.housesMeta[idx],
+                        figure = houses[idx],
+                        notationMode = notationMode,
+                        compact = compact,
+                        isTaskinSlot = false,
+                        useManuscriptName = useManuscriptNames,
+                        subLabel = slotSubLabels?.getOrNull(idx),
+                        displayNameOverride = sourceNames?.getOrNull(idx),
+                        sourceRows = sourceGlyphRows[idx + 1],
+                        isHighlighted = highlightedFigureId == houses[idx].id,
+                        isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
+                        isSelected = selectedHouseNumber == hNum,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onHouseClick(idx) }
+                    )
+                }
+            }
+
+            // Bracket lines Tier 2 (4) -> Tier 3 (2)
+            ShieldBracketConnectors(pairCount = 2, lineColor = lineColor, height = if (compact) 10.dp else 14.dp)
+
+            // Tier 3: M14 (Left Witness) & M13 (Right Witness), centered under M12-M11 and M10-M9
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.weight(0.6f))
+                ShieldHouseCell(
+                    houseNumber = 14,
+                    meta = GeomancyEngine.housesMeta[13],
+                    figure = houses[13],
+                    notationMode = notationMode,
+                    compact = compact,
+                    wideLabel = true,
+                    isTaskinSlot = false,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(13),
+                    displayNameOverride = sourceNames?.getOrNull(13),
+                    sourceRows = sourceGlyphRows[13 + 1],
+                    isHighlighted = highlightedFigureId == houses[13].id,
+                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[13].id,
+                    isSelected = selectedHouseNumber == 14,
+                    modifier = Modifier.weight(3.2f),
+                    onClick = { onHouseClick(13) }
                 )
-                if (!isTaskinLayout) HorizontalDivider(
-                    modifier = Modifier.padding(top = 2.dp),
-                    thickness = 1.5.dp,
-                    color = lineColor
+                Spacer(modifier = Modifier.weight(0.4f))
+                ShieldHouseCell(
+                    houseNumber = 13,
+                    meta = GeomancyEngine.housesMeta[12],
+                    figure = houses[12],
+                    notationMode = notationMode,
+                    compact = compact,
+                    wideLabel = true,
+                    isTaskinSlot = false,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(12),
+                    displayNameOverride = sourceNames?.getOrNull(12),
+                    sourceRows = sourceGlyphRows[12 + 1],
+                    isHighlighted = highlightedFigureId == houses[12].id,
+                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[12].id,
+                    isSelected = selectedHouseNumber == 13,
+                    modifier = Modifier.weight(3.2f),
+                    onClick = { onHouseClick(12) }
+                )
+                Spacer(modifier = Modifier.weight(0.6f))
+            }
+
+            // Bracket lines Tier 3 (M14 & M13) -> Tier 4 (M15 centered at 50%)
+            ShieldBracketConnectors(pairCount = 1, lineColor = lineColor, height = if (compact) 10.dp else 14.dp)
+
+            // Tier 4: M15 (Judge) centered; M16 (Conclave) on same row aligned right below M1
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.weight(3.1f))
+                ShieldHouseCell(
+                    houseNumber = 15,
+                    meta = GeomancyEngine.housesMeta[14],
+                    figure = houses[14],
+                    notationMode = notationMode,
+                    compact = compact,
+                    wideLabel = false,
+                    isTaskinSlot = false,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(14),
+                    displayNameOverride = sourceNames?.getOrNull(14),
+                    sourceRows = sourceGlyphRows[14 + 1],
+                    isHighlighted = highlightedFigureId == houses[14].id,
+                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[14].id,
+                    isSelected = selectedHouseNumber == 15,
+                    modifier = Modifier.weight(1.8f),
+                    onClick = { onHouseClick(14) }
+                )
+                Column(
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .padding(horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "M15+M1",
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = if (compact) 7.5.sp else 8.5.sp),
+                        color = if (isSandMode) Color(0xFF4C2810) else MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(top = 2.dp),
+                        thickness = 1.5.dp,
+                        color = lineColor
+                    )
+                }
+                ShieldHouseCell(
+                    houseNumber = 16,
+                    meta = GeomancyEngine.housesMeta[15],
+                    figure = houses[15],
+                    notationMode = notationMode,
+                    compact = compact,
+                    wideLabel = false,
+                    isTaskinSlot = false,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(15),
+                    displayNameOverride = sourceNames?.getOrNull(15),
+                    sourceRows = sourceGlyphRows[15 + 1],
+                    isHighlighted = highlightedFigureId == houses[15].id,
+                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[15].id,
+                    isSelected = selectedHouseNumber == 16,
+                    modifier = Modifier.weight(1.8f),
+                    onClick = { onHouseClick(15) }
                 )
             }
-            ShieldHouseCell(
-                houseNumber = 16,
-                meta = GeomancyEngine.housesMeta[15],
-                figure = houses[15],
-                notationMode = notationMode,
-                compact = compact,
-                wideLabel = false,
-                isTaskinSlot = isTaskinLayout,
-                useManuscriptName = useManuscriptNames,
-                subLabel = slotSubLabels?.getOrNull(15),
-                displayNameOverride = sourceNames?.getOrNull(15),
-                sourceRows = sourceGlyphRows[15 + 1],
-                isHighlighted = highlightedFigureId == houses[15].id,
-                isDimmed = highlightedFigureId != null && highlightedFigureId != houses[15].id,
-                isSelected = selectedHouseNumber == 16,
-                modifier = Modifier.weight(1.8f),
-                onClick = { onHouseClick(15) }
-            )
         }
 
-        if (true) {
+        if (!compact) {
             Spacer(Modifier.height(6.dp))
             SahelianChevronBorder(
                 modifier = Modifier
@@ -593,8 +629,18 @@ private fun ShieldHouseCell(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val isSandMode = true
-    val elementColor = if (isSandMode) Color(0xFF7E1528) else Color(figure.element.colorHex)
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+    val isLockedSource = displayNameOverride != null || useManuscriptName
+    val resolved = remember(figure, activeModel, alQawlData, bulughData, isLockedSource) {
+        if (isLockedSource) null
+        else NotationModelResolver.resolveFigure(figure, activeModel, alQawlData, bulughData)
+    }
+
+    val isSandMode = notationMode == 2
+    val effectiveElement = resolved?.element?.element ?: figure.element
+    val elementColor = if (isSandMode) Color(0xFF7E1528) else Color(effectiveElement.colorHex)
     val bgColor = when {
         isSelected -> if (isSandMode) Color(0xFFF7E2BA).copy(alpha = 0.78f) else MaterialTheme.colorScheme.primaryContainer
         isHighlighted -> if (isSandMode) Color(0xFFF2D49C).copy(alpha = 0.62f) else elementColor.copy(alpha = 0.16f)
@@ -609,6 +655,8 @@ private fun ShieldHouseCell(
         displayNameOverride != null -> displayNameOverride
         useManuscriptName && wideLabel -> "${figure.nameAr} • ${figure.nameFr}"
         useManuscriptName -> figure.nameFr
+        resolved != null && wideLabel -> "${resolved.primaryName} • ${resolved.secondaryName}"
+        resolved != null -> resolved.primaryName
         wideLabel -> "${figure.nameFr} • ${figure.tradName}"
         else -> figure.tradName
     }
@@ -649,6 +697,7 @@ private fun ShieldHouseCell(
                     textAlign = TextAlign.Center
                 )
             }
+            val glyphInk = if (isSandMode) Color(0xFF30200D) else MaterialTheme.colorScheme.onSurface
             if (sourceRows != null) {
                 // Certains tracés imprimés ne correspondent pas à quatre rangées canoniques.
                 Canvas(Modifier.width(if (compact) 26.dp else 32.dp)
@@ -657,7 +706,7 @@ private fun ShieldHouseCell(
                         val y = size.height * (index + 0.5f) / sourceRows.size
                         val xs = if (count == 2) listOf(0.32f, 0.68f) else listOf(0.5f)
                         xs.forEach { x ->
-                            drawCircle(Color(0xFF30200D), (size.width * 0.075f).coerceAtMost(2.7.dp.toPx()),
+                            drawCircle(glyphInk, (size.width * 0.075f).coerceAtMost(2.7.dp.toPx()),
                                 Offset(size.width * x, y))
                         }
                     }
@@ -667,8 +716,8 @@ private fun ShieldHouseCell(
                     rows = figure.rows,
                     notationMode = notationMode,
                     dotRadiusDp = if (compact) 2.2.dp else 2.7.dp,
-                    inkColor = Color(0xFF30200D),
-                    onSandSurface = true,
+                    inkColor = glyphInk,
+                    onSandSurface = isSandMode,
                     modifier = Modifier
                         .width(if (compact) 26.dp else 32.dp)
                         .height(if (compact) 28.dp else 34.dp)
@@ -1015,7 +1064,7 @@ fun ManualMothersComposerDialog(
 }
 
 
-/** Un Taskīn conserve ses figures et leur ordre dans le cadre visuel commun. */
+/** Un Taskīn conserve ses figures et leur ordre en 2 rangées de 8 (droite → gauche). */
 @Composable
 fun TaskinSequenceBoard(
     figures: List<GeomanticFigure>,
@@ -1030,4 +1079,132 @@ fun TaskinSequenceBoard(
         slotSubLabels = labels,
         onHouseClick = onFigureClick
     )
+}
+
+/** Planche de référence des 16 figures canoniques (grille 2 colonnes, sans arbre de dérivation). */
+@Composable
+fun CanonicalFiguresReferenceGrid(
+    figures: List<GeomanticFigure>,
+    notationMode: Int,
+    modifier: Modifier = Modifier,
+    onFigureClick: (GeomanticFigure) -> Unit
+) {
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        figures.chunked(2).forEach { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                pair.forEach { fig ->
+                    val resolved = remember(fig, activeModel, alQawlData, bulughData) {
+                        NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                    }
+                    val primaryName = resolved.primaryName
+                    val aliasText = if (activeModel == com.example.geomancy.NotationModel.SAHEL) {
+                        fig.aliases.filter { it.isNotBlank() && !it.equals(primaryName, ignoreCase = true) }
+                            .joinToString(" · ")
+                    } else {
+                        resolved.lettersAr
+                    }
+                    val elemLabel = resolved.element.element?.let { elem ->
+                        resolved.directionLabel?.substringBefore(" ")?.let { dir -> "${elem.labelFr} · $dir" }
+                            ?: elem.labelFr
+                    } ?: "Non confirmé"
+                    val elemColor = resolved.element.element?.let { Color(it.colorHex) }
+                        ?: MaterialTheme.colorScheme.outline
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 76.dp)
+                            .testTag("figure_plate_${fig.id}")
+                            .clickable { onFigureClick(fig) },
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        border = BorderStroke(1.dp, elemColor.copy(alpha = 0.45f))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                            ) {
+                                GeomanticFigureGlyph(
+                                    rows = fig.rows,
+                                    notationMode = notationMode,
+                                    dotRadiusDp = 2.6.dp,
+                                    inkColor = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier
+                                        .width(34.dp)
+                                        .height(44.dp)
+                                        .padding(4.dp)
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "ID ${fig.id}",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = fig.binaryCode,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    text = primaryName,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (aliasText.isNotEmpty()) {
+                                    Text(
+                                        text = aliasText,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                Text(
+                                    text = "${resolved.secondaryName} · $elemLabel",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                    color = elemColor,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+                if (pair.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
 }

@@ -27,6 +27,7 @@ import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticFigure
 import com.example.geomancy.GeomanticShieldTheme
 import com.example.ui.AiViewModel
+import com.example.ui.components.CanonicalFiguresReferenceGrid
 import com.example.ui.components.FigurePlateDetailDialog
 import com.example.ui.components.GeomanticFigureGlyph
 import com.example.ui.components.GeomanticShieldBoard
@@ -454,10 +455,10 @@ private fun FiguresPlateSubTab(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary)
-                GeomanticShieldBoard(
-                    houses = GeomancyEngine.allFigures,
+                CanonicalFiguresReferenceGrid(
+                    figures = GeomancyEngine.allFigures,
                     notationMode = notationMode,
-                    onHouseClick = { index -> onFigureClick(GeomancyEngine.allFigures[index]) }
+                    onFigureClick = onFigureClick
                 )
                 Text("Touchez une figure pour consulter sa fiche.",
                     style = MaterialTheme.typography.bodySmall,

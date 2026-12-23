@@ -12,6 +12,11 @@ import com.example.data.SavedRamalReading
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticFigure
 import com.example.geomancy.GeomanticShieldTheme
+import com.example.geomancy.NotationModel
+import com.example.geomancy.books.al_qawl.AlQawlBookData
+import com.example.geomancy.books.al_qawl.GeomancyDataAlQawl
+import com.example.geomancy.books.bulugh.BulughBookData
+import com.example.geomancy.books.bulugh.GeomancyDataBulugh
 import com.example.ui.courses.CourseNavigationState
 import com.example.khatam.AbjadCalculator
 import com.example.khatam.FawatihDaySpec
@@ -98,6 +103,15 @@ class AiViewModel(
     private val _notationMode = MutableStateFlow(2)
     val notationMode: StateFlow<Int> = _notationMode.asStateFlow()
 
+    private val _notationModel = MutableStateFlow(NotationModel.SAHEL)
+    val notationModel: StateFlow<NotationModel> = _notationModel.asStateFlow()
+
+    private val _alQawlBookData = MutableStateFlow<AlQawlBookData?>(null)
+    val alQawlBookData: StateFlow<AlQawlBookData?> = _alQawlBookData.asStateFlow()
+
+    private val _bulughBookData = MutableStateFlow<BulughBookData?>(null)
+    val bulughBookData: StateFlow<BulughBookData?> = _bulughBookData.asStateFlow()
+
     private var localStore: LocalRamalStore? = null
 
     private val _themeMode = MutableStateFlow(AppThemeMode.SYSTEM)
@@ -125,7 +139,10 @@ class AiViewModel(
         localStore = store
         _themeMode.value = store.loadThemeMode()
         _notationMode.value = store.loadDefaultNotationMode()
+        _notationModel.value = store.loadNotationModel()
         _savedReadings.value = store.loadReadings()
+        _alQawlBookData.value = runCatching { GeomancyDataAlQawl.load(appCtx) }.getOrNull()
+        _bulughBookData.value = runCatching { GeomancyDataBulugh.load(appCtx) }.getOrNull()
 
         val cStore = CourseProgressStore(appCtx)
         courseProgressStore = cStore
@@ -189,6 +206,11 @@ class AiViewModel(
         val clamped = mode.coerceIn(0, 2)
         _notationMode.value = clamped
         localStore?.saveDefaultNotationMode(clamped)
+    }
+
+    fun setNotationModel(model: NotationModel) {
+        _notationModel.value = model
+        localStore?.saveNotationModel(model)
     }
 
     fun setActiveShieldTheme(theme: GeomanticShieldTheme) {

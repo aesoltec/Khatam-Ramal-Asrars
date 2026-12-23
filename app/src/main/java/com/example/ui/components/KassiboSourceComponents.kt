@@ -15,18 +15,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,9 +49,9 @@ import com.example.geomancy.books.kassibo.KassiboPlateFigureEntry
 /**
  * Planche source de Kassibo (1992), PDF p. 13 / imp. 552.
  *
- * Respecte strictement la disposition imprimée 8 – 4 – 2 – 2 (droite → gauche),
- * SANS crochets de calcul ni diamant du juge (ce n'est pas un bouclier tiré).
- * Aucun repli silencieux vers une autre figure si verifiedFigureId est null.
+ * Toutes les 16 figures tiennent simultanément dans la largeur du téléphone en disposition
+ * fidèle 8–4–2–2 (droite → gauche), SANS défilement horizontal tronquant M1..M4,
+ * SANS crochets de calcul ni diamant du juge, et SANS repli silencieux vers une autre figure.
  */
 @Composable
 fun KassiboSourcePlate(
@@ -56,12 +60,13 @@ fun KassiboSourcePlate(
 ) {
     val entries = KassiboPlateData.plate13Figures
     val byNumber = remember(entries) { entries.associateBy { it.sourceNumber } }
+    var selectedEntry by remember { mutableStateOf<KassiboPlateFigureEntry?>(null) }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("kassibo_plate_13"),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
             text = "Les seize figures géomantiques dans le système au repos",
@@ -70,41 +75,41 @@ fun KassiboSourcePlate(
             color = MaterialTheme.colorScheme.primary
         )
         Text(
-            text = "Kassibo · ${KassiboPlateData.PLATE_13_SOURCE_REF} · Disposition imprimée 8 – 4 – 2 – 2 (droite → gauche)",
+            text = "Kassibo · ${KassiboPlateData.PLATE_13_SOURCE_REF} · Disposition 8–4–2–2 (droite → gauche)",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        // Rangée 1 : M8 → M1 (droite vers gauche)
+        // Rangée 1 : M8 → M1 — toutes les 8 figures visibles ensemble sans coupure
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             for (m in 8 downTo 1) {
                 val entry = byNumber[m] ?: continue
                 KassiboPlateCell(
                     entry = entry,
                     notationMode = notationMode,
-                    modifier = Modifier.width(86.dp),
-                    onInspect = onInspect
+                    compact = true,
+                    modifier = Modifier.weight(1f),
+                    onSelect = { selectedEntry = it }
                 )
             }
         }
 
-        // Rangée 2 : M12 → M9 (droite vers gauche)
+        // Rangée 2 : M12 → M9 (droite → gauche)
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             for (m in 12 downTo 9) {
                 val entry = byNumber[m] ?: continue
                 KassiboPlateCell(
                     entry = entry,
                     notationMode = notationMode,
+                    compact = false,
                     modifier = Modifier.weight(1f),
-                    onInspect = onInspect
+                    onSelect = { selectedEntry = it }
                 )
             }
         }
@@ -112,53 +117,63 @@ fun KassiboSourcePlate(
         // Rangée 3 : M14 → M13 (centrées)
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Spacer(modifier = Modifier.weight(0.5f))
+            Spacer(modifier = Modifier.weight(0.55f))
             byNumber[14]?.let {
                 KassiboPlateCell(
                     entry = it,
                     notationMode = notationMode,
-                    modifier = Modifier.weight(1.4f),
-                    onInspect = onInspect
+                    compact = false,
+                    modifier = Modifier.weight(1.35f),
+                    onSelect = { sel -> selectedEntry = sel }
                 )
             }
-            Spacer(modifier = Modifier.weight(0.4f))
+            Spacer(modifier = Modifier.weight(0.35f))
             byNumber[13]?.let {
                 KassiboPlateCell(
                     entry = it,
                     notationMode = notationMode,
-                    modifier = Modifier.weight(1.4f),
-                    onInspect = onInspect
+                    compact = false,
+                    modifier = Modifier.weight(1.35f),
+                    onSelect = { sel -> selectedEntry = sel }
                 )
             }
-            Spacer(modifier = Modifier.weight(0.5f))
+            Spacer(modifier = Modifier.weight(0.55f))
         }
 
-        // Rangée 4 : M15 (décalée vers le centre) et M16 (extrême droite sous M1)
+        // Rangée 4 : M15 (décalée vers le centre) et M16 (à droite sous M1)
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Spacer(modifier = Modifier.weight(1.2f))
             byNumber[15]?.let {
                 KassiboPlateCell(
                     entry = it,
                     notationMode = notationMode,
-                    modifier = Modifier.weight(1.3f),
-                    onInspect = onInspect
+                    compact = false,
+                    modifier = Modifier.weight(1.25f),
+                    onSelect = { sel -> selectedEntry = sel }
                 )
             }
-            Spacer(modifier = Modifier.weight(0.4f))
+            Spacer(modifier = Modifier.weight(0.3f))
             byNumber[16]?.let {
                 KassiboPlateCell(
                     entry = it,
                     notationMode = notationMode,
-                    modifier = Modifier.weight(1.3f),
-                    onInspect = onInspect
+                    compact = false,
+                    modifier = Modifier.weight(1.25f),
+                    onSelect = { sel -> selectedEntry = sel }
                 )
             }
         }
+
+        Text(
+            text = "Touchez une figure (M1–M16) pour consulter son ID interne, son nom canonique, ses variantes et son élément.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
         // Note explicite sur l'omission typographique M12 Nunkoro
         Surface(
@@ -188,7 +203,7 @@ fun KassiboSourcePlate(
             }
         }
 
-        // Note d'orientation Ali Kaïtina (pp. 34–36)
+        // Note de provenance pp. 9–10 et pp. 34–36
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(10.dp),
@@ -207,8 +222,8 @@ fun KassiboSourcePlate(
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "Éléments et orientations : Ali Kaïtina (${KassiboPlateData.SARAKAS_PP_34_36_REF}). " +
-                            "Conservés tels qu’imprimés (M15 Mori Sumana : Air, orientale ; M16 Jamati Moussa : Feu, occidentale).",
+                        text = "Éléments et orientations : Ali Kaïtina (${KassiboPlateData.SARAKAS_PP_34_36_REF}), " +
+                            "conservés tels qu’imprimés (M15 Mori Sumana : Air, orientale ; M16 Jamati Moussa : Feu, occidentale).",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -221,14 +236,28 @@ fun KassiboSourcePlate(
             }
         }
     }
+
+    selectedEntry?.let { entry ->
+        KassiboFigureDetailDialog(
+            entry = entry,
+            notationMode = notationMode,
+            onInspectUniversal = {
+                val fig = KassiboPlateData.resolveVerifiedFigure(entry)
+                selectedEntry = null
+                if (fig != null) onInspect(fig)
+            },
+            onDismiss = { selectedEntry = null }
+        )
+    }
 }
 
 @Composable
 private fun KassiboPlateCell(
     entry: KassiboPlateFigureEntry,
     notationMode: Int,
+    compact: Boolean,
     modifier: Modifier = Modifier,
-    onInspect: (GeomanticFigure) -> Unit
+    onSelect: (KassiboPlateFigureEntry) -> Unit
 ) {
     val resolvedFigure = remember(entry) { KassiboPlateData.resolveVerifiedFigure(entry) }
     val elementColor = entry.element?.let { Color(it.colorHex) } ?: MaterialTheme.colorScheme.outline
@@ -236,16 +265,10 @@ private fun KassiboPlateCell(
 
     Surface(
         modifier = modifier
-            .defaultMinSize(minHeight = 112.dp)
+            .defaultMinSize(minHeight = if (compact) 72.dp else 94.dp)
             .testTag("kassibo_plate_m${entry.sourceNumber}")
-            .then(
-                if (resolvedFigure != null) {
-                    Modifier.clickable { onInspect(resolvedFigure) }
-                } else {
-                    Modifier
-                }
-            ),
-        shape = RoundedCornerShape(10.dp),
+            .clickable { onSelect(entry) },
+        shape = RoundedCornerShape(if (compact) 7.dp else 10.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             width = if (hasAnomaly) 1.5.dp else 1.dp,
@@ -257,90 +280,231 @@ private fun KassiboPlateCell(
         )
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 5.dp, vertical = 6.dp),
+            modifier = Modifier.padding(
+                horizontal = if (compact) 2.dp else 4.dp,
+                vertical = if (compact) 4.dp else 6.dp
+            ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 3.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            if (compact) {
                 Text(
-                    text = "M${entry.sourceNumber}",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = elementColor
+                    text = "M${entry.sourceNumber}" + if (hasAnomaly) "*" else "",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = elementColor,
+                    maxLines = 1
                 )
-                Text(
-                    text = entry.verifiedFigureId?.let { "ID $it" } ?: "à vérifier",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "M${entry.sourceNumber}" + if (hasAnomaly) "*" else "",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = elementColor,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = entry.verifiedFigureId?.let { "ID $it" } ?: "?",
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
             }
 
             if (resolvedFigure != null) {
                 GeomanticFigureGlyph(
                     rows = resolvedFigure.rows,
                     notationMode = notationMode,
-                    dotRadiusDp = 2.4.dp,
+                    dotRadiusDp = if (compact) 1.9.dp else 2.2.dp,
                     inkColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
-                        .width(28.dp)
-                        .height(34.dp)
+                        .width(if (compact) 18.dp else 24.dp)
+                        .height(if (compact) 24.dp else 30.dp)
                 )
             } else {
                 Text(
-                    text = "Tracé\nà vérifier",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
-                    textAlign = TextAlign.Center,
+                    text = "?",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.error
                 )
             }
 
             Text(
-                text = entry.sourceName + if (hasAnomaly) " *" else "",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                text = entry.sourceName,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = if (compact) 7.5.sp else 9.sp,
+                    lineHeight = if (compact) 9.sp else 11.sp
+                ),
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
+                maxLines = if (compact) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
             )
 
-            if (!entry.canonicalName.equals(entry.sourceName, ignoreCase = true)) {
+            if (!compact) {
                 Text(
-                    text = "≈ ${entry.canonicalName}",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
-                    color = MaterialTheme.colorScheme.primary,
+                    text = buildString {
+                        append(entry.verifiedFourLevelPattern)
+                        entry.element?.let { append(" · ${it.labelFr}") }
+                    },
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.8.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center
                 )
-            }
-
-            Text(
-                text = buildString {
-                    append(entry.verifiedFourLevelPattern)
-                    entry.element?.let { append(" · ${it.labelFr}") }
-                },
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center
-            )
-
-            entry.orientation?.let { dir ->
-                Text(
-                    text = dir,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
-                    color = elementColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                entry.orientation?.let { dir ->
+                    Text(
+                        text = dir,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp),
+                        color = elementColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun KassiboFigureDetailDialog(
+    entry: KassiboPlateFigureEntry,
+    notationMode: Int,
+    onInspectUniversal: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val resolvedFigure = remember(entry) { KassiboPlateData.resolveVerifiedFigure(entry) }
+    val elementColor = entry.element?.let { Color(it.colorHex) } ?: MaterialTheme.colorScheme.outline
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (resolvedFigure != null) {
+                    GeomanticFigureGlyph(
+                        rows = resolvedFigure.rows,
+                        notationMode = notationMode,
+                        dotRadiusDp = 2.8.dp,
+                        inkColor = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .width(28.dp)
+                            .height(38.dp)
+                    )
+                }
+                Column {
+                    Text(
+                        text = "M${entry.sourceNumber} — ${entry.sourceName}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = entry.sourcePageRef,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                DetailRow("Nom imprimé (source)", entry.sourceName)
+                DetailRow("Nom canonique (Liste A)", entry.canonicalName)
+                if (entry.canonicalAliases.isNotEmpty()) {
+                    DetailRow("Alias canoniques", entry.canonicalAliases.joinToString(", "))
+                }
+                if (entry.sourceVariants.isNotEmpty()) {
+                    DetailRow("Variantes chez Kassibo", entry.sourceVariants.joinToString(", "))
+                }
+                DetailRow("Tracé à 4 niveaux", entry.verifiedFourLevelPattern)
+                DetailRow(
+                    "ID interne (vérifié)",
+                    entry.verifiedFigureId?.let { id ->
+                        resolvedFigure?.let { "ID $id (${it.nameFr} / ${it.nameAr})" } ?: "ID $id"
+                    } ?: "Non vérifié"
+                )
+                entry.element?.let { elem ->
+                    DetailRow(
+                        "Élément (Ali Kaïtina)",
+                        "${elem.labelFr} (${entry.orientation ?: "orientation non précisée"})",
+                        valueColor = elementColor
+                    )
+                    DetailRow("Source élément", entry.elementSourceRef)
+                }
+                entry.printingAnomalyNote?.let { anomaly ->
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f))
+                    ) {
+                        Text(
+                            text = anomaly,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.padding(8.dp)
+                        )
+                    }
+                }
+                if (entry.note.isNotBlank()) {
+                    Text(
+                        text = entry.note,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            if (resolvedFigure != null) {
+                TextButton(onClick = onInspectUniversal) {
+                    Text("Fiche complète")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Fermer")
+            }
+        }
+    )
+}
+
+@Composable
+private fun DetailRow(
+    label: String,
+    value: String,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            color = valueColor
+        )
     }
 }
 
@@ -354,6 +518,7 @@ fun KassiboEzZenatiTableCard(
     onInspect: (GeomanticFigure) -> Unit
 ) {
     val rows = KassiboPlateData.ezZenatiTableP9
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -367,7 +532,7 @@ fun KassiboEzZenatiTableCard(
             color = MaterialTheme.colorScheme.primary
         )
         Text(
-            text = "Kassibo · ${KassiboPlateData.TABLE_9_SOURCE_REF} · Tous les 16 tracés sont à quatre niveaux (distinct de pp. 10 et 13).",
+            text = "Kassibo · ${KassiboPlateData.TABLE_9_SOURCE_REF} · 16 tracés à quatre niveaux (faites glisser le tableau →).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -381,11 +546,11 @@ fun KassiboEzZenatiTableCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("N°", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(34.dp))
-                Text("Tracé", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(46.dp))
+                Text("Tracé", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(56.dp))
                 Text("ID int.", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(44.dp))
                 Text("Nom du signe", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(122.dp))
                 Text("Maison en ordre normal", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(165.dp))
-                Text("Élément & orientation", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(100.dp))
+                Text("Élément & orientation", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(104.dp))
                 Text("Planète / jour / métal", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(140.dp))
                 Text("Tradition arabe", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(155.dp))
             }
@@ -415,7 +580,7 @@ fun KassiboEzZenatiTableCard(
                         modifier = Modifier.width(34.dp)
                     )
                     Row(
-                        modifier = Modifier.width(46.dp),
+                        modifier = Modifier.width(56.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -423,11 +588,11 @@ fun KassiboEzZenatiTableCard(
                             GeomanticFigureGlyph(
                                 rows = resolved.rows,
                                 notationMode = notationMode,
-                                dotRadiusDp = 1.9.dp,
+                                dotRadiusDp = 1.8.dp,
                                 inkColor = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier
-                                    .width(18.dp)
-                                    .height(24.dp)
+                                    .width(16.dp)
+                                    .height(22.dp)
                             )
                         }
                         Text(row.fourLevelPattern, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp))
@@ -444,7 +609,7 @@ fun KassiboEzZenatiTableCard(
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (row.orderNumber == 3) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (row.orderNumber == 3) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.width(100.dp)
+                        modifier = Modifier.width(104.dp)
                     )
                     Text(row.planetDayMetal, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(140.dp))
                     Text(row.arabicTraditionName, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(155.dp))
