@@ -27,7 +27,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.geomancy.books.kassibo.KassiboPlateData
+import com.example.ui.components.KassiboEzZenatiTableCard
+import com.example.ui.components.KassiboPage10TablesCard
+import com.example.ui.components.KassiboSourcePlate
 import com.example.data.CoursePageKey
 import com.example.data.ManuscriptCatalog
 import com.example.data.ManuscriptId
@@ -324,6 +326,14 @@ private fun EmbeddedPageVisualCard(
                             onHouseClick = { idx -> inspectedFigure = GeomancyEngine.allFigures[idx] }
                         )
                     }
+                }
+
+                is PageVisual.KassiboEzZenatiTable -> {
+                    KassiboEzZenatiTableCard(notationMode) { inspectedFigure = it }
+                }
+
+                is PageVisual.KassiboComparativeTablesP10 -> {
+                    KassiboPage10TablesCard()
                 }
 
                 is PageVisual.NisabMatrixPreview -> {
@@ -1313,31 +1323,3 @@ private fun BulughProvenanceCard(
     }
 }
 
-
-
-@Composable
-private fun KassiboSourcePlate(
-    notationMode: Int,
-    onInspect: (GeomanticFigure) -> Unit
-) {
-    val entries = KassiboPlateData.plate13Figures
-    val figures = remember { entries.map { entry ->
-        KassiboPlateData.resolveVerifiedFigure(entry) ?: GeomancyEngine.figureById(12)
-    } }
-    Text("Les seize figures géomantiques dans le système au repos",
-        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary)
-    Text("Kassibo · PDF p. 13 / page imprimée 552",
-        style = MaterialTheme.typography.bodySmall)
-    GeomanticShieldBoard(
-        houses = figures,
-        notationMode = notationMode,
-        compact = false,
-        sourceNames = entries.map { it.sourceName },
-        onHouseClick = { index ->
-            val figure = KassiboPlateData.resolveVerifiedFigure(entries[index])
-            if (figure != null) onInspect(figure)
-        }
-    )
-    Text(KassiboPlateData.DISTINCT_TABLES_PP_9_10_NOTE, style = MaterialTheme.typography.bodySmall)
-}

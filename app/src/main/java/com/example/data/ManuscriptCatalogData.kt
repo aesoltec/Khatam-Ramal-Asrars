@@ -125,6 +125,8 @@ sealed interface PageVisual {
     data object FourNaturesPlate : PageVisual
     data object WitnessesSchema : PageVisual
     data object WitnessesAndNaturesPlate : PageVisual
+    data object KassiboEzZenatiTable : PageVisual
+    data object KassiboComparativeTablesP10 : PageVisual
     data class LetterGridPlate(
         val titleAr: String,
         val titleFr: String,
@@ -219,13 +221,16 @@ object ManuscriptCatalog {
             TocSection(91, 94, "فهرس الجداول الخمسة والعشرين والمراجع", "Inventaire des 25 tableaux & bibliographie historique (1845–1961)")
         ),
         ManuscriptId.KASSIBO to listOf(
-            TocSection(1, 7, "المقدمة والمسألة التاريخية للرمل الإفريقي", "Introduction & historiographie : l'emprunt et l'autonomie"),
-            TocSection(8, 14, "الطقوس والأدوات والنية والرمل", "Matérialité & rituel : le sable (turabu), le geste et le ḍamīr"),
-            TocSection(15, 22, "المصفوفة الكلاسيكية للشيخ الزناتي في إفريقيا", "La matrice classique d'Es-Zenati au Soudan occidental"),
-            TocSection(23, 36, "الرمل البامباري والمصطلحات والرموز", "Le Laturu mandingue & bambara : les 16 figures Cèkisè"),
-            TocSection(37, 42, "البنية الرياضية الثنائية والطبائع الأربع", "Logique combinatoire, algèbre modulo 2 & les 4 éléments"),
-            TocSection(43, 48, "الأنظمة المختصرة والتحكيم الاجتماعي", "Pratiques divinatoires abrégées, oracles populaires & arbitrage"),
-            TocSection(49, 57, "الخلاصة النظرية وأصالة الفكر الرمزي", "Synthèse socio-anthropologique & bibliographie de référence")
+            TocSection(1, 5, "المقدمة وأصل الرمل الكلاسيكي", "Introduction & origine de la géomancie classique (pp. 540–544)"),
+            TocSection(6, 8, "الأنظمة الغرب-إفريقية والدراسة المقارنة", "Les systèmes ouest-africains & étude comparative (pp. 545–547)"),
+            TocSection(9, 11, "الجداول المقارنة للزناتي وكايتينا", "Tableaux comparatifs (Ez Zenati p. 9, Noms & Ali Kaïtina p. 10)"),
+            TocSection(12, 20, "تاريخ البيوت والأشكال ولوحة ص ١٣", "Histoire des maisons et des figures & planche au repos p. 13 (pp. 551–559)"),
+            TocSection(21, 28, "الأنظمة المختصرة أو المتفرعة", "Les systèmes dégradés & analyses comparées (pp. 560–567)"),
+            TocSection(29, 31, "الأنظمة الإفريقية", "Les systèmes africains (pp. 568–570)"),
+            TocSection(32, 43, "قوة العلامات ورمزية الأشكال والصدقات", "Pouvoir des signes, symbolisme & sarakas d’Ali Kaïtina (pp. 571–582)"),
+            TocSection(44, 48, "الرمل والمجتمع الإفريقي", "Géomancie et société africaine (pp. 583–587)"),
+            TocSection(49, 53, "تلاقي الثقافات", "La convergence des cultures (pp. 588–592)"),
+            TocSection(54, 57, "الخاتمة والمراجع", "En guise de conclusion & bibliographie (pp. 593–596)")
         ),
         ManuscriptId.QAWL_JAMI to listOf(
             TocSection(1, 4, "المقدمة وفلسفة الرمل وشروط الضرب", "Introduction, philosophie du Raml & règles rituelles"),
@@ -502,7 +507,9 @@ object ManuscriptCatalog {
             }
 
             ManuscriptId.KASSIBO -> when (pageNum) {
-                13 -> PageVisual.FiguresPlate // Planche source, PDF p. 13 / imp. 552
+                9 -> PageVisual.KassiboEzZenatiTable // Tableau I d'Ez Zenati, PDF p. 9 / imp. 548
+                10 -> PageVisual.KassiboComparativeTablesP10 // Tableaux II & III, PDF p. 10 / imp. 549
+                13 -> PageVisual.FiguresPlate // Planche au repos, PDF p. 13 / imp. 552
                 else -> null // Ne pas fabriquer un thème ou une figure d'après le numéro de page.
             }
 

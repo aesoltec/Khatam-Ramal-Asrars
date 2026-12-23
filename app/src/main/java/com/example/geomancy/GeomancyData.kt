@@ -107,7 +107,9 @@ data class GeomanticFigure(
     val bazdahValue: Int,
     val bodyPartFr: String,
     val bodyPartAr: String,
-    val rows: List<Boolean> // [Feu, Air, Eau, Terre] : false = 1 point (Fard •), true = 2 points / trait (Zouj —)
+    val rows: List<Boolean>, // [Feu, Air, Eau, Terre] : false = 1 point (Fard •), true = 2 points / trait (Zouj —)
+    val canonicalName: String = "",
+    val aliases: List<String> = emptyList()
 ) {
     val dotCount: Int get() = rows.sumOf { if (it) 2 else 1 }
     val binaryCode: String get() = rows.joinToString("") { if (it) "2" else "1" }
@@ -179,7 +181,9 @@ object GeomancyData {
             bazdahValue = 1,
             bodyPartFr = "Tête",
             bodyPartAr = "الرأس",
-            rows = listOf(false, false, true, false)
+            rows = listOf(false, false, true, false),
+            canonicalName = "Sedjou",
+            aliases = listOf("Sédjou", "Djanfa Almami")
         ),
         GeomanticFigure(
             id = 2,
@@ -198,7 +202,9 @@ object GeomancyData {
             bazdahValue = 3,
             bodyPartFr = "Visage & Front",
             bodyPartAr = "الجبهة",
-            rows = listOf(false, true, true, true)
+            rows = listOf(false, true, true, true),
+            canonicalName = "Adama",
+            aliases = emptyList()
         ),
         GeomanticFigure(
             id = 3,
@@ -217,7 +223,9 @@ object GeomancyData {
             bazdahValue = 6,
             bodyPartFr = "Jambe gauche",
             bodyPartAr = "الساق الأيسر",
-            rows = listOf(true, false, false, false)
+            rows = listOf(true, false, false, false),
+            canonicalName = "Malidou",
+            aliases = listOf("Malidjou")
         ),
         GeomanticFigure(
             id = 4,
@@ -236,7 +244,9 @@ object GeomancyData {
             bazdahValue = 10,
             bodyPartFr = "Main droite",
             bodyPartAr = "اليد اليمنى",
-            rows = listOf(true, true, false, true)
+            rows = listOf(true, true, false, true),
+            canonicalName = "Bayaro",
+            aliases = emptyList()
         ),
         GeomanticFigure(
             id = 5,
@@ -255,7 +265,9 @@ object GeomancyData {
             bazdahValue = 15,
             bodyPartFr = "Poitrine",
             bodyPartAr = "الصدر",
-            rows = listOf(false, true, false, false)
+            rows = listOf(false, true, false, false),
+            canonicalName = "Tontigui",
+            aliases = emptyList()
         ),
         GeomanticFigure(
             id = 6,
@@ -274,7 +286,9 @@ object GeomancyData {
             bazdahValue = 21,
             bodyPartFr = "Épaule droite",
             bodyPartAr = "الكتف الأيمن",
-            rows = listOf(false, false, false, true)
+            rows = listOf(false, false, false, true),
+            canonicalName = "Lawsana",
+            aliases = emptyList()
         ),
         GeomanticFigure(
             id = 7,
@@ -293,7 +307,9 @@ object GeomancyData {
             bazdahValue = 28,
             bodyPartFr = "Cuisse droite",
             bodyPartAr = "الفخذ الأيمن",
-            rows = listOf(true, false, true, true)
+            rows = listOf(true, false, true, true),
+            canonicalName = "Lomara",
+            aliases = emptyList()
         ),
         GeomanticFigure(
             id = 8,
@@ -312,7 +328,9 @@ object GeomancyData {
             bazdahValue = 36,
             bodyPartFr = "Dos & Reins",
             bodyPartAr = "الظهر",
-            rows = listOf(true, true, true, false)
+            rows = listOf(true, true, true, false),
+            canonicalName = "Mangouchi",
+            aliases = listOf("Mangoussi")
         ),
         GeomanticFigure(
             id = 9,
@@ -331,7 +349,9 @@ object GeomancyData {
             bazdahValue = 45,
             bodyPartFr = "Épaule gauche",
             bodyPartAr = "الكتف الأيسر",
-            rows = listOf(false, false, true, true)
+            rows = listOf(false, false, true, true),
+            canonicalName = "Kalalaw",
+            aliases = emptyList()
         ),
         GeomanticFigure(
             id = 10,
@@ -350,7 +370,9 @@ object GeomancyData {
             bazdahValue = 55,
             bodyPartFr = "Ventre & Flancs",
             bodyPartAr = "البطن والأضلاع",
-            rows = listOf(false, true, true, false)
+            rows = listOf(false, true, true, false),
+            canonicalName = "Solomana",
+            aliases = listOf("Solomani")
         ),
         GeomanticFigure(
             id = 11,
@@ -369,7 +391,9 @@ object GeomancyData {
             bazdahValue = 66,
             bodyPartFr = "Ventre & Cœur",
             bodyPartAr = "القلب",
-            rows = listOf(true, false, false, true)
+            rows = listOf(true, false, false, true),
+            canonicalName = "Badra",
+            aliases = listOf("Saw Badra", "Badra Ali")
         ),
         GeomanticFigure(
             id = 12,
@@ -388,7 +412,9 @@ object GeomancyData {
             bazdahValue = 78,
             bodyPartFr = "Pied droit",
             bodyPartAr = "القدم الأيمن",
-            rows = listOf(true, true, false, false)
+            rows = listOf(true, true, false, false),
+            canonicalName = "Nouhkoro",
+            aliases = listOf("Nouhoun")
         ),
         GeomanticFigure(
             id = 13,
@@ -407,7 +433,9 @@ object GeomancyData {
             bazdahValue = 91,
             bodyPartFr = "Cou & Gorge",
             bodyPartAr = "الرقبة",
-            rows = listOf(false, false, false, false)
+            rows = listOf(false, false, false, false),
+            canonicalName = "Taliki",
+            aliases = emptyList()
         ),
         GeomanticFigure(
             id = 14,
@@ -426,7 +454,9 @@ object GeomancyData {
             bazdahValue = 105,
             bodyPartFr = "Main gauche",
             bodyPartAr = "اليد اليسرى",
-            rows = listOf(false, true, false, true)
+            rows = listOf(false, true, false, true),
+            canonicalName = "Inzan",
+            aliases = emptyList()
         ),
         GeomanticFigure(
             id = 15,
@@ -445,7 +475,9 @@ object GeomancyData {
             bazdahValue = 120,
             bodyPartFr = "Corps entier",
             bodyPartAr = "سائر الجسد",
-            rows = listOf(true, true, true, true)
+            rows = listOf(true, true, true, true),
+            canonicalName = "Siké",
+            aliases = listOf("Sigué", "Moussa")
         ),
         GeomanticFigure(
             id = 16,
@@ -464,7 +496,9 @@ object GeomancyData {
             bazdahValue = 136,
             bodyPartFr = "Cuisse gauche",
             bodyPartAr = "الفخذ الأيسر",
-            rows = listOf(true, false, true, false)
+            rows = listOf(true, false, true, false),
+            canonicalName = "Ousmana",
+            aliases = listOf("Zounana")
         )
     )
 
