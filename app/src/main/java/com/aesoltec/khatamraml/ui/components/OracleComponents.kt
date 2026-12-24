@@ -660,7 +660,7 @@ fun OracleDuelVerdictCard(
 
             // 1. Duel Direct (M1 vs M7)
             DuelMethodBlock(
-                title = "1. Duel direct M1 vs M7 (Al-Falk pp. 152–153 ; Kitāb p. 66)",
+                title = "1. Duel direct M1 vs M7 (Al-Fulk, imp. 152–153 / PDF pp. 154–155 ; Aide-mémoire p. 41)",
                 victor = duel.directCombat.victor,
                 body = duel.directCombat.explanationFr
             ) {
@@ -696,21 +696,21 @@ fun OracleDuelVerdictCard(
 
             // 2. Rencontre des Armées (Impaires vs Paires)
             DuelMethodBlock(
-                title = "2. Lignes d'équipes impaires vs paires (Al-Falk p. 156)",
+                title = "2. Lignes d'équipes impaires vs paires (Al-Fulk, imp. 156–157 / PDF pp. 158–159 ; Kitāb, imp. 58–59)",
                 victor = duel.armiesComparison.victor,
                 body = duel.armiesComparison.explanationFr
             )
 
             // 3. Règle du reste par 9 (Al-Ghālib wa-l-Maghlūb)
             DuelMethodBlock(
-                title = "3. Règle du reste par 9 (Al-Falk pp. 154–156)",
+                title = "3. Règle du reste par 9 (Al-Fulk, imp. 154–156 & 164 / PDF pp. 156–158 & 166 ; Bulūgh, imp. 96)",
                 victor = duel.moduloNineRule.victor,
-                body = "${duel.moduloNineRule.explanationFr}\n\nVers traditionnels (Al-Falk p. 155) :\n${duel.moduloNineRule.poeticVersesFr}"
+                body = "${duel.moduloNineRule.explanationFr}\n\nVers traditionnels (Al-Fulk, imp. 155 / PDF p. 157) :\n${duel.moduloNineRule.poeticVersesFr}"
             )
 
             // 4. Synthèse tactique & Renforts
             DuelMethodBlock(
-                title = "4. Synthèse tactique du match (Al-Falk pp. 157–161)",
+                title = "4. Clés tactiques, M3×M9 & issue finale (Al-Fulk, imp. 154, 157–158 & 161 / PDF pp. 156, 159–160 & 163)",
                 victor = duel.tacticalSynthesis.victor,
                 body = duel.tacticalSynthesis.explanationFr
             )

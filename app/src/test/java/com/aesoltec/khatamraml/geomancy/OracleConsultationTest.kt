@@ -212,45 +212,102 @@ class OracleConsultationTest {
         assertTrue(duel.directCombat.camp2PowerScore > 0)
         assertTrue(duel.directCombat.explanationFr.contains("M1"))
         assertTrue(duel.directCombat.explanationFr.contains("M7"))
-        assertTrue(duel.directCombat.explanationFr.contains("Al-Falk pp. 152–153"))
+        assertTrue(duel.directCombat.explanationFr.contains("Al-Fulk, imp. 152–153"))
 
         // 2. Armies comparison (odd vs even houses)
         assertEquals(8, duel.armiesComparison.oddHousesFigures.size)
         assertEquals(8, duel.armiesComparison.evenHousesFigures.size)
         assertTrue(duel.armiesComparison.camp1FasteCount in 0..8)
         assertTrue(duel.armiesComparison.camp2FasteCount in 0..8)
-        assertTrue(duel.armiesComparison.explanationFr.contains("Al-Falk p. 156"))
+        assertTrue(duel.armiesComparison.explanationFr.contains("Al-Fulk, imp. 156"))
 
         // 3. Modulo 9 remainder (Al-Ghalib wa-l-Maghlub)
         assertTrue(duel.moduloNineRule.camp1Remainder in 1..9)
         assertTrue(duel.moduloNineRule.camp2Remainder in 1..9)
-        assertTrue(duel.moduloNineRule.poeticVersesFr.contains("Entre deux pairs ou deux impairs"))
+        assertTrue(duel.moduloNineRule.poeticVersesFr.contains("le plus petit surpasse"))
         assertTrue(duel.moduloNineRule.ruleAppliedFr.isNotBlank())
-        assertTrue(duel.moduloNineRule.explanationFr.contains("Al-Falk pp. 154–156"))
+        assertTrue(duel.moduloNineRule.explanationFr.contains("Al-Fulk, imp. 154–156"))
+        assertTrue(duel.moduloNineRule.explanationFr.contains("Bulūgh, imp. 96"))
 
         // 4. Tactical synthesis
         assertNotNull(duel.tacticalSynthesis.terrainHouse4)
         assertNotNull(duel.tacticalSynthesis.arbiterHouse10)
         assertNotNull(duel.tacticalSynthesis.allianceHouse11)
         assertTrue(duel.tacticalSynthesis.allianceBeneficiary.isNotBlank())
-        assertTrue(duel.tacticalSynthesis.explanationFr.contains("Terrain / Pelouse"))
+        assertTrue(duel.tacticalSynthesis.explanationFr.contains("Terrain / Stade"))
         assertTrue(duel.tacticalSynthesis.explanationFr.contains("Arbitrage"))
+        assertTrue(duel.tacticalSynthesis.explanationFr.contains("Al-Fulk, imp. 161"))
 
-        // 5. Consensus and share text
+        // 5. Consensus, documentary limits, and share text
         assertTrue(duel.consensusScoreCamp1 + duel.consensusScoreCamp2 in 0..4)
         assertTrue(duel.certaintyPercentage in 50..100)
         assertTrue(duel.masterVerdictFr.contains("Club Étoile"))
         assertTrue(duel.regionalVariantNote.contains("[VARIANTE RÉGIONALE]"))
+        assertTrue(duel.regionalVariantNote.contains("imp. 164"))
         assertTrue(duel.documentaryLimitsNote.contains("Non couvert par la base documentaire"))
+        assertTrue(duel.documentaryLimitsNote.contains("[À VÉRIFIER]"))
 
         val sharedReport = res.formatFullVerdictForShare(NotationModel.SAHEL)
         assertTrue(sharedReport.contains("PRONOSTIC MATCH & DEUX ÉQUIPES — AL-GHĀLIB WA-L-MAGHLŪB"))
         assertTrue(sharedReport.contains("Équipe 1 (M1 / Domicile)  : Club Étoile (M1)"))
         assertTrue(sharedReport.contains("Équipe 2 (M7 / Extérieur) : Club Espoir (M7)"))
-        assertTrue(sharedReport.contains("1. Duel direct M1 vs M7 (Al-Falk pp. 152–153 ; Kitāb p. 66)"))
-        assertTrue(sharedReport.contains("2. Lignes d'équipes impaires vs paires (Al-Falk p. 156)"))
-        assertTrue(sharedReport.contains("3. Règle du reste par 9 (Al-Falk pp. 154–156)"))
-        assertTrue(sharedReport.contains("4. Synthèse tactique (Al-Falk pp. 157–161)"))
+        assertTrue(sharedReport.contains("Al-Fulk, imp. 152–153 / PDF pp. 154–155"))
+        assertTrue(sharedReport.contains("Kitāb, imp. 58–59 / PDF pp. 61–62"))
+        assertTrue(sharedReport.contains("Al-Fulk, imp. 154–156 & 164"))
+        assertTrue(sharedReport.contains("Al-Fulk, imp. 154, 157–158 & 161"))
+    }
+
+    @Test
+    fun `oracle duel regional variant changes relative seats across taskins`() {
+        val mothers = listOf(
+            GeomancyEngine.figureById(1),
+            GeomancyEngine.figureById(2),
+            GeomancyEngine.figureById(3),
+            GeomancyEngine.figureById(4)
+        )
+        val sahelDuel = OracleConsultationEngine.analyze(
+            mothers = mothers,
+            taskin = OracleConsultationEngine.taskinById("sahel_kassibo"),
+            consultantName = "AS Bamako",
+            camp2Name = "FC Dakar"
+        ).duelAnalysis!!
+        val abdahDuel = OracleConsultationEngine.analyze(
+            mothers = mothers,
+            taskin = OracleConsultationEngine.taskinById("abdah"),
+            consultantName = "AS Bamako",
+            camp2Name = "FC Dakar"
+        ).duelAnalysis!!
+
+        assertTrue(
+            sahelDuel.directCombat.camp1RelativeHouse != abdahDuel.directCombat.camp1RelativeHouse ||
+                sahelDuel.directCombat.camp2RelativeHouse != abdahDuel.directCombat.camp2RelativeHouse
+        )
+        assertTrue(sahelDuel.regionalVariantNote.contains("Sahel"))
+        assertTrue(abdahDuel.regionalVariantNote.contains("Abdaḥ") || abdahDuel.regionalVariantNote.contains("Abdah"))
+    }
+
+    @Test
+    fun `oracle duel flags out of docs extra time and penalties and respects peaceful team names`() {
+        val mothers = listOf(
+            GeomancyEngine.figureById(5),
+            GeomancyEngine.figureById(6),
+            GeomancyEngine.figureById(9),
+            GeomancyEngine.figureById(10)
+        )
+        val duel = OracleConsultationEngine.analyze(
+            mothers = mothers,
+            taskin = OracleConsultationEngine.sahelKassiboTaskin,
+            consultantName = "FC Parme",
+            camp2Name = "AS Rome",
+            silentIntention = "Score exact, prolongations et tirs au but"
+        ).duelAnalysis!!
+
+        // "Parme" must NOT falsely trigger the "arme" guardrail
+        assertEquals(null, duel.peacefulRedirectionNote)
+        assertTrue(duel.documentaryLimitsNote.contains("Non couvert par la base documentaire"))
+        assertTrue(duel.documentaryLimitsNote.contains("prolongations"))
+        assertTrue(duel.documentaryLimitsNote.contains("tirs au but"))
+        assertTrue(duel.documentaryLimitsNote.contains("scores exacts"))
     }
 
     @Test

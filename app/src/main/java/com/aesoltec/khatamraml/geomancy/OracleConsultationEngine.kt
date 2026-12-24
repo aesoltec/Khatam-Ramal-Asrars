@@ -186,11 +186,11 @@ data class OracleConsultationResult(
             appendLine()
             appendLine(duelAnalysis.masterVerdictFr)
             appendLine()
-            appendLine("--- DÉTAIL DES 4 MÉTHODES CANONIQUES (SOURCES PDF) ---")
-            appendLine("1. Duel direct M1 vs M7 (Al-Falk pp. 152–153 ; Kitāb p. 66) : ${duelAnalysis.directCombat.explanationFr}")
-            appendLine("2. Lignes d'équipes impaires vs paires (Al-Falk p. 156) : ${duelAnalysis.armiesComparison.explanationFr}")
-            appendLine("3. Règle du reste par 9 (Al-Falk pp. 154–156) : ${duelAnalysis.moduloNineRule.explanationFr}")
-            appendLine("4. Synthèse tactique (Al-Falk pp. 157–161) : ${duelAnalysis.tacticalSynthesis.explanationFr}")
+            appendLine("--- DÉTAIL DES 4 MÉTHODES CANONIQUES (SOURCES DOCUMENTAIRES) ---")
+            appendLine("1. Duel direct M1 vs M7 (Al-Fulk, imp. 152–153 / PDF pp. 154–155 ; Aide-mémoire p. 41) : ${duelAnalysis.directCombat.explanationFr}")
+            appendLine("2. Lignes d'équipes impaires vs paires (Al-Fulk, imp. 156–157 / PDF pp. 158–159 ; Kitāb, imp. 58–59 / PDF pp. 61–62) : ${duelAnalysis.armiesComparison.explanationFr}")
+            appendLine("3. Règle du reste par 9 (Al-Fulk, imp. 154–156 & 164 / PDF pp. 156–158 & 166 ; Bulūgh, imp. 96 / PDF p. 97) : ${duelAnalysis.moduloNineRule.explanationFr}")
+            appendLine("4. Synthèse tactique (Al-Fulk, imp. 154, 157–158 & 161 / PDF pp. 156, 159–160 & 163) : ${duelAnalysis.tacticalSynthesis.explanationFr}")
             if (duelAnalysis.regionalVariantNote.isNotBlank()) {
                 appendLine()
                 appendLine(duelAnalysis.regionalVariantNote)
@@ -732,84 +732,90 @@ object OracleConsultationEngine {
         val m7 = houses[6]
 
         // --- ETHICAL GUARDRAIL : REDIRECTION TO PEACEFUL SPORTS COMPETITION ---
-        val violentKeywords = listOf(
-            "guerre", "bataille", "arme", "armes", "tuer", "mort", "armée", "armee",
-            "troupes", "soldat", "militaire", "massacre", "fusil", "bombe", "combat armé", "combattant"
-        )
-        val hasViolentIntent = violentKeywords.any { kw ->
-            camp1Name.contains(kw, ignoreCase = true) ||
-            camp2Name.contains(kw, ignoreCase = true) ||
-            silentIntention.contains(kw, ignoreCase = true)
+        val violentPatterns = listOf(
+            "guerre", "guerres", "bataille", "batailles", "arme", "armes",
+            "tuer", "mort", "armée", "armee", "armées", "armees",
+            "troupe", "troupes", "soldat", "soldats", "militaire", "militaires",
+            "massacre", "fusil", "bombe", "bombes", "missile", "grenade",
+            "combat armé", "affrontement armé", "conflit armé", "duel à mort",
+            "belligérant", "belligérants", "assassinat", "siège",
+            "war", "battle", "weapon", "weapons", "army", "kill"
+        ).map { term ->
+            Regex("(?iu)(?:^|[^\\p{L}])${Regex.escape(term)}(?:$|[^\\p{L}])")
         }
+        val combinedQuery = "$camp1Name $camp2Name $silentIntention"
+        val hasViolentIntent = violentPatterns.any { it.containsMatchIn(combinedQuery) }
         val peacefulRedirection = if (hasViolentIntent) {
-            "[ADAPTATION ÉTHIQUE ET PACIFIQUE] Redirection automatique : conformément aux principes éthiques de l'application et à la tradition pacifique du Raml, toute consultation sur des conflits armés ou des violences est formellement proscrite. L'Oracle a converti cette analyse en prédiction de compétition sportive pacifique (match de football / confrontation loyale entre deux équipes)."
+            "[ADAPTATION ÉTHIQUE ET PACIFIQUE] Redirection automatique : conformément aux principes éthiques de l'application et à la tradition pacifique du Raml, toute consultation sur des guerres, conflits armés ou violences est formellement proscrite. L'Oracle a converti cette analyse en pronostic de compétition sportive pacifique (match de football / confrontation loyale, débat ou concours entre deux équipes)."
         } else null
 
         val resM1 = NotationModelResolver.resolveFigure(m1, model, alQawlData, bulughData).primaryName
         val resM7 = NotationModelResolver.resolveFigure(m7, model, alQawlData, bulughData).primaryName
 
-        // --- METHODE 1 : DUEL DIRECT (M1 vs M7) [Al-Falk pp. 152-153 ; Kitāb p. 66] ---
+        // --- MÉTHODE 1 : DUEL DIRECT (M1 vs M7) [Al-Fulk, imp. 152–153 / PDF pp. 154–155 ; Aide-mémoire p. 41] ---
         val seat1 = taskin.figureIds.indexOf(m1.id).takeIf { it >= 0 }?.plus(1) ?: 1
         val seat7 = taskin.figureIds.indexOf(m7.id).takeIf { it >= 0 }?.plus(1) ?: 7
         val rel1 = ((1 - seat1 + 16) % 16) + 1
         val rel7 = ((7 - seat7 + 16) % 16) + 1
 
+        // Exact printed quality/movement hierarchy (Al-Fulk, imp. 153 / PDF p. 155) :
+        // faste entrante > faste fixe > faste sortante > faste changeante
+        //   > [mixte — non classée explicitement dans ce verset, À VÉRIFIER]
+        //   > néfaste sortante > néfaste changeante > néfaste entrante > néfaste fixe
+        // House ranking (Al-Fulk, imp. 153 / PDF p. 155) : 1 > 10 > 7 > 4 > 5 > 11 > 2 > 9 > 15 > 3 > 6 > 8 > 12 > 14 > 16 (M13 non listée).
+        val houseStrengthScore = mapOf(
+            1 to 30, 10 to 27, 7 to 24, 4 to 21, 5 to 18,
+            11 to 16, 2 to 14, 9 to 12, 15 to 11, 3 to 10,
+            6 to 8, 8 to 6, 12 to 4, 14 to 2, 16 to 1
+        )
+
         fun calculateFigurePower(fig: GeomanticFigure, relHouse: Int): Pair<Int, String> {
-            var pts = when (fig.quality) {
-                GeomanticQuality.SAD -> 100
-                GeomanticQuality.MUMTAZIJ -> 60
-                GeomanticQuality.NAHS -> 20
-            }
-            val traits = mutableListOf<String>()
-            traits.add(fig.quality.labelFr)
-
-            when (fig.movement) {
-                GeomanticMovement.DAKHIL -> {
-                    val bonus = if (fig.quality == GeomanticQuality.SAD) 30 else 10
-                    pts += bonus
-                    traits.add("Entrante (+$bonus)")
+            val dignityRank = when (fig.quality) {
+                GeomanticQuality.SAD -> when (fig.movement) {
+                    GeomanticMovement.DAKHIL -> 90 to "Faste entrante"
+                    GeomanticMovement.THABIT -> 80 to "Faste fixe"
+                    GeomanticMovement.KHARIJ -> 70 to "Faste sortante"
+                    GeomanticMovement.MUNQALIB -> 60 to "Faste changeante"
                 }
-                GeomanticMovement.THABIT -> {
-                    val bonus = if (fig.quality == GeomanticQuality.SAD) 25 else 5
-                    pts += bonus
-                    traits.add("Fixe (+$bonus)")
-                }
-                GeomanticMovement.KHARIJ -> {
-                    val bonus = if (fig.quality == GeomanticQuality.NAHS) 20 else 15
-                    pts += bonus
-                    traits.add("Sortante (+$bonus)")
-                }
-                GeomanticMovement.MUNQALIB -> {
-                    pts += 10
-                    traits.add("Changeante (+10)")
+                GeomanticQuality.MUMTAZIJ -> 50 to "Mixte [À VÉRIFIER]"
+                GeomanticQuality.NAHS -> when (fig.movement) {
+                    GeomanticMovement.KHARIJ -> 40 to "Néfaste sortante"
+                    GeomanticMovement.MUNQALIB -> 30 to "Néfaste changeante"
+                    GeomanticMovement.DAKHIL -> 20 to "Néfaste entrante"
+                    GeomanticMovement.THABIT -> 10 to "Néfaste fixe"
                 }
             }
-
-            when (relHouse) {
-                1 -> { pts += 35; traits.add("Siège propre / Domicile (+35)") }
-                10 -> { pts += 25; traits.add("10e relative / Élévation offensive (+25)") }
-                7 -> { pts += 20; traits.add("7e relative / Face-à-face (+20)") }
-                4 -> { pts += 15; traits.add("4e relative / Solidité défensive (+15)") }
-                5, 11 -> { pts += 10; traits.add("${relHouse}e relative (+10)") }
-            }
-            return pts to traits.joinToString(", ")
+            val houseBonus = houseStrengthScore[relHouse] ?: 0
+            val houseLabel = if (relHouse == 13) "13e relative [non listée, À VÉRIFIER]" else "${relHouse}e relative (+$houseBonus)"
+            return (dignityRank.first + houseBonus) to "${dignityRank.second} (${dignityRank.first}), $houseLabel"
         }
 
         val (p1, traits1) = calculateFigurePower(m1, rel1)
         val (p7, traits7) = calculateFigurePower(m7, rel7)
+        val hasDirectPassation = (m1.id == m7.id)
 
         val directVictor = when {
-            p1 > p7 + 10 -> DuelVictor.CAMP_1
-            p7 > p1 + 10 -> DuelVictor.CAMP_2
+            hasDirectPassation -> DuelVictor.PEACE_DRAW
+            p1 > p7 -> DuelVictor.CAMP_1
+            p7 > p1 -> DuelVictor.CAMP_2
             else -> DuelVictor.PEACE_DRAW
         }
         val directExpl = buildString {
             append("$c1Name (M1 $resM1) : $p1 pts [$traits1]. ")
             append("$c2Name (M7 $resM7) : $p7 pts [$traits7]. ")
-            when (directVictor) {
-                DuelVictor.CAMP_1 -> append("M1 domine nettement M7 en dignité dans ce Taskīn (Al-Falk pp. 152–153).")
-                DuelVictor.CAMP_2 -> append("M7 surclasse M1 en force et position dans ce Taskīn (Al-Falk pp. 152–153).")
-                DuelVictor.PEACE_DRAW -> append("Équilibre de force entre M1 et M7 : tendance au partage des points (Al-Falk p. 153).")
+            when {
+                hasDirectPassation -> append(
+                    "Passation directe M1 = M7 : absence de rivalité décisive, tendance à la paix blanche / match nul (Aide-mémoire p. 41, §6-3-1 e)."
+                )
+                directVictor == DuelVictor.CAMP_1 -> append(
+                    "M1 domine M7 selon la hiérarchie de dignité et de maison relative du Taskīn (Al-Fulk, imp. 152–153 / PDF pp. 154–155)."
+                )
+                directVictor == DuelVictor.CAMP_2 -> append(
+                    "M7 surclasse M1 selon la hiérarchie de dignité et de maison relative du Taskīn (Al-Fulk, imp. 152–153 / PDF pp. 154–155)."
+                )
+                else -> append(
+                    "Égalité stricte entre M1 et M7 dans ce Taskīn : tendance au partage des points (Al-Fulk, imp. 153 / PDF p. 155)."
+                )
             }
         }
         val directResult = DuelDirectCombatResult(
@@ -823,7 +829,7 @@ object OracleConsultationEngine {
             explanationFr = directExpl
         )
 
-        // --- METHODE 2 : ILTIQĀ' AL-JAYSHAYN (FORMATIONS IMPAIRES vs PAIRES) [Al-Falk p. 156] ---
+        // --- MÉTHODE 2 : ILTIQĀ' AL-JAYSHAYN (MAISONS IMPAIRES vs PAIRES) [Al-Fulk, imp. 156–157 / PDF pp. 158–159] ---
         val oddFigs = listOf(0, 2, 4, 6, 8, 10, 12, 14).map { houses[it] } // M1, M3, M5, M7, M9, M11, M13, M15
         val evenFigs = listOf(1, 3, 5, 7, 9, 11, 13, 15).map { houses[it] } // M2, M4, M6, M8, M10, M12, M14, M16
 
@@ -840,16 +846,19 @@ object OracleConsultationEngine {
             else -> DuelVictor.PEACE_DRAW
         }
         val armiesExpl = buildString {
-            append("Maisons impaires ($c1Name) : $fastes1 figures fastes")
-            if (nefSort1 > 0) append(", $nefSort1 néfaste(s) sortante(s)")
+            append("Maisons impaires ($c1Name, ṭālib) : $fastes1 figure(s) faste(s)")
+            if (nefSort1 > 0) append(", $nefSort1 néfaste(s) sortante(s) (al-nuḥūs al-khawārij)")
             append(". ")
-            append("Maisons paires ($c2Name) : $fastes2 figures fastes")
-            if (nefSort2 > 0) append(", $nefSort2 néfaste(s) sortante(s)")
+            append("Maisons paires ($c2Name, maṭlūb) : $fastes2 figure(s) faste(s)")
+            if (nefSort2 > 0) append(", $nefSort2 néfaste(s) sortante(s) (al-nuḥūs al-khawārij)")
             append(". ")
+            if (nefSort1 > 0 && nefSort2 > 0) {
+                append("[À VÉRIFIER] Les deux camps portent au moins une néfaste sortante ; départage par le nombre de fastes. ")
+            }
             when (armiesVictor) {
-                DuelVictor.CAMP_1 -> append("Avantage de jeu aux lignes impaires de $c1Name (Al-Falk p. 156).")
-                DuelVictor.CAMP_2 -> append("Supériorité tactique des lignes paires au profit de $c2Name (Al-Falk p. 156).")
-                DuelVictor.PEACE_DRAW -> append("Égalité des fastes : neutralisation mutuelle et match nul (ṣulḥ, Al-Falk p. 156).")
+                DuelVictor.CAMP_1 -> append("Avantage aux lignes impaires de $c1Name (Al-Fulk, imp. 156–157 / PDF pp. 158–159).")
+                DuelVictor.CAMP_2 -> append("Supériorité des lignes paires au profit de $c2Name (Al-Fulk, imp. 156–157 / PDF pp. 158–159).")
+                DuelVictor.PEACE_DRAW -> append("Égalité des fastes : accord et match nul (ṣulḥ ; Al-Fulk, imp. 156 / PDF p. 158 ; Kitāb, imp. 58–59 / PDF pp. 61–62).")
             }
         }
         val armiesResult = DuelArmiesResult(
@@ -863,9 +872,10 @@ object OracleConsultationEngine {
             explanationFr = armiesExpl
         )
 
-        // --- METHODE 3 : AL-GHĀLIB WA-L-MAGHLŪB (POINTS OUVERTS & RESTE PAR 9) [Al-Falk pp. 154-156] ---
-        val c1Figs = listOf(0, 1, 2, 3, 8, 9, 12, 14).map { houses[it] } // Mères, leurs filles (M9, M10), M13 + M15
-        val c2Figs = listOf(4, 5, 6, 7, 10, 11, 13, 15).map { houses[it] } // Filles, leurs filles (M11, M12), M14 + M16
+        // --- MÉTHODE 3 : AL-GHĀLIB WA-L-MAGHLŪB (POINTS OUVERTS & RESTE PAR 9) [Al-Fulk, imp. 154–156 / PDF pp. 156–158] ---
+        // Mères et ce qui est sous elles + M15 (Balance) vs Filles et ce qui est sous elles + M16 (Bulūgh, imp. 96 / PDF p. 97)
+        val c1Figs = listOf(0, 1, 2, 3, 8, 9, 12, 14).map { houses[it] } // M1..M4, M9, M10, M13, M15
+        val c2Figs = listOf(4, 5, 6, 7, 10, 11, 13, 15).map { houses[it] } // M5..M8, M11, M12, M14, M16
         val dots1 = c1Figs.sumOf { f -> f.rows.count { !it } }
         val dots2 = c2Figs.sumOf { f -> f.rows.count { !it } }
 
@@ -874,15 +884,15 @@ object OracleConsultationEngine {
         val par1 = if (rem1 % 2 == 0) "Pair" else "Impair"
         val par2 = if (rem2 % 2 == 0) "Pair" else "Impair"
 
-        val verses = "« Entre deux pairs ou deux impairs, le plus petit surpasse.\nEn cas de parité opposée, le plus grand est vainqueur.\nL'adversaire l'emporte sur deux pairs égaux ; sur deux impairs, le demandeur. »"
+        val verses = "« Je vois que [entre deux] pairs ou [entre deux] impairs, le plus petit surpasse [l’autre],\nEt en cas de parité opposée (pair contre impair), le plus grand est vainqueur.\nL’adversaire (maṭlūb) l’emporte lorsque les deux pairs sont égaux,\nEt en cas d’égalité de deux impairs, le demandeur (ṭālib) l’emporte. »"
 
         val (mod9Victor, ruleText) = when {
             par1 == par2 -> {
                 if (rem1 == rem2) {
                     if (rem1 % 2 == 0) {
-                        DuelVictor.CAMP_2 to "Égalité de deux pairs ($rem1 = $rem2) : victoire de l'adversaire extérieur ($c2Name) selon le verset traditionnel."
+                        DuelVictor.CAMP_2 to "Égalité de deux pairs ($rem1 = $rem2) : victoire de l'équipe extérieure ($c2Name, maṭlūb) selon le verset [VARIANTE : ṣulḥ / match nul selon Al-Fulk, imp. 164 / PDF p. 166]."
                     } else {
-                        DuelVictor.CAMP_1 to "Égalité de deux impairs ($rem1 = $rem2) : victoire du demandeur à domicile ($c1Name) selon le verset traditionnel."
+                        DuelVictor.CAMP_1 to "Égalité de deux impairs ($rem1 = $rem2) : victoire de l'équipe à domicile ($c1Name, ṭālib) selon le verset [VARIANTE : ṣulḥ / match nul selon Al-Fulk, imp. 164 / PDF p. 166]."
                     }
                 } else if (rem1 < rem2) {
                     DuelVictor.CAMP_1 to "Même parité ($par1) : le plus petit reste ($rem1 pour $c1Name) surpasse le plus grand ($rem2 pour $c2Name)."
@@ -898,7 +908,7 @@ object OracleConsultationEngine {
                 }
             }
         }
-        val mod9Expl = "$dots1 points ouverts pour $c1Name (reste 9 = $rem1, $par1) contre $dots2 points pour $c2Name (reste 9 = $rem2, $par2). $ruleText (Al-Falk pp. 154–156)."
+        val mod9Expl = "$dots1 points ouverts (fard •) pour $c1Name (reste 9 = $rem1, $par1) contre $dots2 points pour $c2Name (reste 9 = $rem2, $par2). $ruleText (Al-Fulk, imp. 154–156 / PDF pp. 156–158 ; concordance côté droit/gauche : Bulūgh, imp. 96 / PDF p. 97)."
         val mod9Result = DuelModuloNineResult(
             camp1OpenDots = dots1,
             camp2OpenDots = dots2,
@@ -912,48 +922,56 @@ object OracleConsultationEngine {
             explanationFr = mod9Expl
         )
 
-        // --- METHODE 4 : SYNTHÈSE TACTIQUE DU MATCH [Al-Falk pp. 157-161] ---
+        // --- MÉTHODE 4 : CLÉS TACTIQUES & M3×M9 [Al-Fulk, imp. 154, 157–158 & 161 / PDF pp. 156, 159–160 & 163] ---
         val terrainM4 = houses[3]
         val arbiterM10 = houses[9]
         val allianceM11 = houses[10]
         val durationM12 = houses[11]
 
         val allianceBeneficiary = when {
-            allianceM11.id == houses[0].id || allianceM11.element == houses[0].element -> "Au profit de $c1Name (supporters et banc)"
-            allianceM11.id == houses[6].id || allianceM11.element == houses[6].element -> "Au profit de $c2Name (supporters et banc)"
+            allianceM11.id == houses[0].id || allianceM11.element == houses[0].element -> "Au profit de $c1Name (supporters et banc ; fidèle si faste)"
+            allianceM11.id == houses[6].id || allianceM11.element == houses[6].element -> "Au profit de $c2Name (supporters et banc ; fidèle si faste)"
             else -> "Neutre / Pression partagée"
         }
 
+        // Issue finale de la rencontre : (M1×M7)×(M10×M15) indique bonne/mauvaise ambiance, PAS un vainqueur A vs B.
         val f17 = GeomancyEngine.combineFigures(houses[0], houses[6])
         val f18 = GeomancyEngine.combineFigures(houses[9], houses[14])
         val meetingFig = GeomancyEngine.combineFigures(f17, f18)
 
+        // Règle M3×M9 (Al-Fulk, imp. 154 / PDF p. 156) :
+        // mélange (mumāzaja) avec M3 -> le demandeur (Équipe 1) est vaincu ; avec M9 -> le demandeur est vainqueur.
         val m3m9 = GeomancyEngine.combineFigures(houses[2], houses[8])
         val m3m9Victor = when {
-            m3m9.id == houses[2].id || m3m9.element == houses[2].element -> DuelVictor.CAMP_2
-            m3m9.id == houses[8].id || m3m9.element == houses[8].element -> DuelVictor.CAMP_1
+            m3m9.id == houses[2].id -> DuelVictor.CAMP_2
+            m3m9.id == houses[8].id -> DuelVictor.CAMP_1
+            m3m9.element == houses[2].element && m3m9.element != houses[8].element -> DuelVictor.CAMP_2
+            m3m9.element == houses[8].element && m3m9.element != houses[2].element -> DuelVictor.CAMP_1
             else -> DuelVictor.PEACE_DRAW
         }
 
-        val synthVictor = when {
-            m3m9Victor != DuelVictor.PEACE_DRAW -> m3m9Victor
-            meetingFig.quality == GeomanticQuality.SAD -> DuelVictor.CAMP_1
-            meetingFig.quality == GeomanticQuality.NAHS -> DuelVictor.CAMP_2
-            else -> DuelVictor.PEACE_DRAW
-        }
+        // Respect strict de la source : seule la règle M3×M9 désigne un vainqueur ; (M1×M7)×(M10×M15) décrit la qualité de l'issue.
+        val synthVictor = m3m9Victor
 
+        val issueToneLabel = when (meetingFig.quality) {
+            GeomanticQuality.SAD -> "bonne ambiance / fair-play"
+            GeomanticQuality.NAHS -> "rencontre tendue ou disputée"
+            GeomanticQuality.MUMTAZIJ -> "issue contrastée"
+        }
         val synthExpl = buildString {
-            append("Terrain / Pelouse M4 (${terrainM4.nameFr}, ${terrainM4.element.labelFr}). ")
-            append("Arbitrage M10 (${arbiterM10.nameFr}, ${arbiterM10.quality.labelFr}) : ")
-            append(if (arbiterM10.quality == GeomanticQuality.SAD) "arbitrage loyal et décisions claires. " else "décisions contestées ou jeu haché. ")
-            append("Supporters & banc M11 (${allianceM11.nameFr}) : $allianceBeneficiary. ")
-            append("Gestion du temps réglementaire M12 (${durationM12.nameFr}). ")
-            append("Synthèse tactique (M1×M7)×(M10×M15) (${meetingFig.nameFr}, ${meetingFig.quality.labelFr}) : ")
+            append("Terrain / Stade M4 (${terrainM4.nameFr}, ${terrainM4.element.labelFr}) [Al-Fulk, imp. 157]. ")
+            append("Arbitrage & climat M10 (${arbiterM10.nameFr}, ${arbiterM10.quality.labelFr}) : ")
+            append(if (arbiterM10.quality == GeomanticQuality.SAD) "paix et décisions claires (ṣulḥ). " else "tension ou contestations (mushāghaba). ")
+            append("Soutien / banc M11 (${allianceM11.nameFr}, sahm al-sa‘āda) : $allianceBeneficiary. ")
+            append("Rythme du match M12 (${durationM12.nameFr}) : ")
+            append(if (durationM12.quality == GeomanticQuality.SAD) "déroulement fluide (durée courte). " else "match long / fermé. ")
+            append("Mélange M3×M9 (${m3m9.nameFr}) [Al-Fulk, imp. 154 / PDF p. 156 ; critère mumāzaja À VÉRIFIER] : ")
             when (synthVictor) {
-                DuelVictor.CAMP_1 -> append("l'alignement global sourit à $c1Name.")
-                DuelVictor.CAMP_2 -> append("l'alignement global sourit à $c2Name.")
-                DuelVictor.PEACE_DRAW -> append("issue tactique indécise, partage des points.")
+                DuelVictor.CAMP_1 -> append("affinité avec M9 → avantage $c1Name. ")
+                DuelVictor.CAMP_2 -> append("affinité avec M3 → avantage $c2Name. ")
+                DuelVictor.PEACE_DRAW -> append("affinité partagée ou neutre → partage des points. ")
             }
+            append("Issue finale (M1×M7)×(M10×M15) (${meetingFig.nameFr}) [Al-Fulk, imp. 161 / PDF p. 163] : $issueToneLabel (ne désigne pas de camp gagnant à elle seule).")
         }
         val tacticalResult = DuelTacticalSynthesis(
             terrainHouse4 = terrainM4,
@@ -993,29 +1011,29 @@ object OracleConsultationEngine {
             append("Pronostic géomantique pacifique du match entre $c1Name et $c2Name :\n")
             when (consensusVictor) {
                 DuelVictor.CAMP_1 -> {
-                    append("L'analyse du sable désigne la victoire de $c1Name avec $c1Votes voix d'accord sur 4 méthodes canoniques (Al-Falk pp. 152–161). ")
-                    append("L'avantage du terrain ou la cohérence tactique de l'équipe à domicile surmonte le bloc adverse.")
+                    append("Le consensus des 4 méthodes canoniques désigne la victoire de $c1Name ($c1Votes vs $c2Votes ; Al-Fulk, imp. 152–161 / PDF pp. 154–163). ")
+                    append("L'avantage du domicile ou la cohésion des lignes impaires prend le dessus.")
                 }
                 DuelVictor.CAMP_2 -> {
-                    append("L'analyse du sable désigne la victoire de $c2Name avec $c2Votes voix d'accord sur 4 méthodes canoniques (Al-Falk pp. 152–161). ")
-                    append("L'équipe extérieure bénéficie d'une organisation supérieure et d'une meilleure efficacité sur les lignes paires.")
+                    append("Le consensus des 4 méthodes canoniques désigne la victoire de $c2Name ($c2Votes vs $c1Votes ; Al-Fulk, imp. 152–161 / PDF pp. 154–163). ")
+                    append("L'équipe extérieure domine par sa solidité ou ses lignes paires.")
                 }
                 DuelVictor.PEACE_DRAW -> {
-                    append("Les forces s'équilibrent de part et d'autre ($c1Votes vs $c2Votes). ")
-                    append("L'issue penche vers un match nul équitable et le partage des points (ṣulḥ, Al-Falk p. 156).")
+                    append("Les forces s'équilibrent entre les deux équipes ($c1Votes vs $c2Votes). ")
+                    append("L'issue penche vers un match nul et le partage des points (ṣulḥ ; Al-Fulk, imp. 156 / PDF p. 158 ; Aide-mémoire p. 41).")
                 }
             }
         }
 
         val factors = listOf(
-            "Duel direct (M1 vs M7) [Al-Falk pp. 152–153] : ${directResult.victor.labelFr}",
-            "Lignes d'équipes (impaires vs paires) [Al-Falk p. 156] : ${armiesResult.victor.labelFr}",
-            "Règle du reste par 9 (Al-Ghālib wa-l-Maghlūb) [Al-Falk pp. 154–156] : ${mod9Result.victor.labelFr}",
-            "Clés tactiques, stade & arbitrage [Al-Falk pp. 157–161] : ${tacticalResult.victor.labelFr}"
+            "Duel direct M1 vs M7 [Al-Fulk, imp. 152–153 / PDF pp. 154–155 ; Aide-mémoire p. 41] : ${directResult.victor.labelFr}",
+            "Lignes d'équipes impaires vs paires [Al-Fulk, imp. 156–157 / PDF pp. 158–159 ; Kitāb, imp. 58–59 / PDF pp. 61–62] : ${armiesResult.victor.labelFr}",
+            "Reste par 9 (Al-Ghālib wa-l-Maghlūb) [Al-Fulk, imp. 154–156 & 164 / PDF pp. 156–158 & 166] : ${mod9Result.victor.labelFr}",
+            "Clés tactiques, M3×M9 & issue finale [Al-Fulk, imp. 154, 157–158 & 161 / PDF pp. 156, 159–160 & 163] : ${tacticalResult.victor.labelFr}"
         )
 
-        val regionalNote = "[VARIANTE RÉGIONALE] Selon le Taskīn sélectionné (${taskin.nameFr}), l'assignation des sièges au repos modifie les positions relatives (maison propre, 10e relative, 7e relative). Les résultats reflètent ce référentiel ouest-africain."
-        val limitsNote = "Non couvert par la base documentaire : les prolongations et séances de tirs au but modernes ne sont pas mentionnées dans les manuscrits classiques du Raml (Al-Falk, Kitāb fī ‘Ilm al-Raml). L'oracle s'en tient rigoureusement au temps réglementaire (M12) et aux 16 demeures canoniques."
+        val regionalNote = "[VARIANTE RÉGIONALE] Selon le Taskīn retenu (${taskin.nameFr}), l'assignation des sièges au repos modifie les maisons relatives (1re, 10e, 7e, 4e…). De plus, Al-Fulk (imp. 164 / PDF p. 166) rapporte une variante en cas d'égalité du reste par 9 : paix/match nul (ṣulḥ) plutôt que départage par parité."
+        val limitsNote = "Non couvert par la base documentaire : scores exacts (nombre de buts), prolongations, tirs au but, cartons/blessures individuelles et remplacements tactiques ne figurent pas dans les manuscrits du Raml. [À VÉRIFIER] Les scores numériques de M1 vs M7 sont une transposition déterministe de la hiérarchie qualitative d'Al-Fulk (imp. 153 / PDF p. 155), et le mélange mumāzaja (M3×M9) est approché par identité de figure ou élément commun."
 
         return OracleDuelAnalysis(
             camp1Name = c1Name,
