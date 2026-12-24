@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Share
@@ -16,10 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.LocalRamalStore
 import com.example.data.SavedRamalReading
 import com.example.geomancy.GeomancyEngine
@@ -35,7 +38,9 @@ fun RamalHistorySheet(
     onDismiss: () -> Unit,
     onLoadReading: (SavedRamalReading) -> Unit,
     onShareReading: (SavedRamalReading) -> Unit,
-    onDeleteReading: (String) -> Unit
+    onDeleteReading: (String) -> Unit,
+    onExportAll: (() -> Unit)? = null,
+    onExportReading: ((SavedRamalReading) -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -110,6 +115,24 @@ fun RamalHistorySheet(
                     }
                 }
             } else {
+                if (onExportAll != null) {
+                    OutlinedButton(
+                        onClick = onExportAll,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("history_export_all_btn"),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, SahelSandOchre.copy(alpha = 0.65f))
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.export_all_history_label),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -214,6 +237,18 @@ fun RamalHistorySheet(
                                         Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("Charger", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    }
+                                    if (onExportReading != null) {
+                                        IconButton(
+                                            onClick = { onExportReading(reading) },
+                                            modifier = Modifier.testTag("history_export_item_${reading.id}")
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Download,
+                                                contentDescription = stringResource(R.string.export_reading_desc),
+                                                tint = SahelCrimson
+                                            )
+                                        }
                                     }
                                     IconButton(
                                         onClick = { onShareReading(reading) },

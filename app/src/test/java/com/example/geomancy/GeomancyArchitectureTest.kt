@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.data.LocalRamalStore
 import com.example.data.ManuscriptCatalog
 import com.example.data.ManuscriptId
+import com.example.data.PageVisual
 import com.example.geomancy.books.al_fulk.GeomancyDataAlFulk
 import com.example.geomancy.books.al_qawl.GeomancyDataAlQawl
 import com.example.geomancy.books.bulugh.BulughBookData
@@ -364,7 +365,7 @@ class GeomancyArchitectureTest {
             assertEquals(5, theme.houses[15].id)  // M16 = Naqi al-Khad
             assertTrue(theme.interpretationBullets.any { it.contains("Taskīn Abdaḥ") })
             assertTrue(theme.interpretationBullets.any { it.contains("Naqī al-Khadd (ID 5)") })
-            assertTrue(theme.interpretationBullets.any { it.contains("Note d'audit") })
+            assertFalse(theme.interpretationBullets.any { it.contains("Note d'audit") })
         }
     }
 
@@ -433,5 +434,71 @@ class GeomancyArchitectureTest {
         assertEquals(fig3.nameAr, trad3.secondaryName)
         val trad16 = NotationModelResolver.resolveFigure(fig16, NotationModel.TRADITIONAL_TASKIN, alQawlData, bulughData)
         assertEquals(GeomanticElement.TERRE, trad16.element.element)
+    }
+
+    @Test
+    fun `aide geomancie course has 45 authentic pages and exact figure spotlight order`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val raw = context.assets.open("courses/aide_geomancie.json").bufferedReader().use { it.readText() }
+        val pages = JSONObject(raw).getJSONArray("pages")
+        assertEquals(45, pages.length())
+
+        for (i in 0 until pages.length()) {
+            val obj = pages.getJSONObject(i)
+            val pageNum = obj.getInt("pdfPage")
+            assertEquals(i + 1, pageNum)
+            val tr = obj.getString("translation")
+            assertTrue(tr.isNotBlank())
+            assertFalse(tr.contains("prochaine étape de numérisation", ignoreCase = true))
+            assertFalse(tr.contains("traduction française intégrale", ignoreCase = true))
+        }
+
+        val expectedOrder = listOf(13, 16, 4, 7, 10, 3, 6, 12, 15, 14, 5, 1, 11, 2, 8, 9)
+        for (offset in expectedOrder.indices) {
+            val page = ManuscriptCatalog.buildPage(context, ManuscriptId.AIDE_GEOMANCIE, 10 + offset)
+            val visual = page.visual as? PageVisual.FigureSpotlight
+            assertNotNull("Expected FigureSpotlight on AIDE_GEOMANCIE p.${10 + offset}", visual)
+            assertEquals(expectedOrder[offset], visual?.figures?.firstOrNull()?.id)
+        }
+    }
+
+    @Test
+    fun `amali raml course has 125 authentic pages, continuous toc, and safe null visuals`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val raw = context.assets.open("courses/amali_raml.json").bufferedReader().use { it.readText() }
+        val pages = JSONObject(raw).getJSONArray("pages")
+        assertEquals(125, pages.length())
+
+        for (i in 0 until pages.length()) {
+            val obj = pages.getJSONObject(i)
+            val pageNum = obj.getInt("pdfPage")
+            assertEquals(i + 1, pageNum)
+            val tr = obj.getString("translation")
+            assertTrue("Empty translation on page $pageNum", tr.isNotBlank())
+            assertFalse(tr.contains("prochaine étape de numérisation", ignoreCase = true))
+            assertFalse(tr.contains("traduction française intégrale", ignoreCase = true))
+            assertFalse(tr.contains("Note de vérification", ignoreCase = true))
+        }
+
+        val sections = ManuscriptCatalog.tocByManuscript[ManuscriptId.AMALI_RAML].orEmpty()
+        assertEquals(8, sections.size)
+        assertEquals(1, sections.first().startPage)
+        assertEquals(125, sections.last().endPage)
+        val coveredPages = sections.flatMap { (it.startPage..it.endPage).toList() }
+        assertEquals((1..125).toList(), coveredPages)
+
+        val p1 = ManuscriptCatalog.buildPage(context, ManuscriptId.AMALI_RAML, 1)
+        val p4 = ManuscriptCatalog.buildPage(context, ManuscriptId.AMALI_RAML, 4)
+        val p125 = ManuscriptCatalog.buildPage(context, ManuscriptId.AMALI_RAML, 125)
+        assertTrue(p1.bodyText.contains("‘Amalī Kitāb-i Raml"))
+        assertTrue(p4.bodyText.contains("Taskīn Mujannī"))
+        assertTrue(p125.bodyText.contains("321"))
+
+        for (p in listOf(1, 20, 40, 60, 80, 125)) {
+            assertNull(
+                "Expected null visual for AMALI_RAML p.$p until anomalies are arbitrated",
+                ManuscriptCatalog.buildPage(context, ManuscriptId.AMALI_RAML, p).visual
+            )
+        }
     }
 }

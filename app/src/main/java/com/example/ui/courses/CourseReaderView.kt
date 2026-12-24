@@ -35,6 +35,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.example.R
 import com.example.data.AppThemeMode
 import com.example.data.CoursePageKey
@@ -42,6 +44,8 @@ import com.example.data.ManuscriptId
 import com.example.data.ManuscriptPageContent
 import com.example.data.PageScrollPosition
 import com.example.geomancy.GeomanticFigure
+import com.example.geomancy.LocalNotationModel
+import com.example.geomancy.NotationModel
 import com.example.ui.components.CourseRichBodyText
 
 private val PARAGRAPH_SPLIT_REGEX = Regex("""\n\s*\n""")
@@ -65,6 +69,8 @@ fun CourseReaderView(
     visualContent: (@Composable () -> Unit)?,
     onSetThemeMode: (AppThemeMode) -> Unit,
     onSetNotationMode: (Int) -> Unit = {},
+    notationModel: NotationModel = LocalNotationModel.current,
+    onSetNotationModel: (NotationModel) -> Unit = {},
     onBackToLibrary: (PageScrollPosition) -> Unit,
     onOpenToc: (PageScrollPosition) -> Unit,
     onGoPrevious: (PageScrollPosition) -> Unit,
@@ -294,7 +300,23 @@ fun CourseReaderView(
                                     Text(
                                         text = pageContent.originalReference,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.secondary
+                                        color = MaterialTheme.colorScheme.secondary,
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    AssistChip(
+                                        onClick = { showPrefsSheet = true },
+                                        label = {
+                                            Text(
+                                                text = "Modèle : ${notationModel.labelFr}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1
+                                            )
+                                        },
+                                        modifier = Modifier
+                                            .defaultMinSize(minHeight = 48.dp)
+                                            .testTag("reader_active_notation_model_badge")
                                     )
                                 }
                                 Spacer(Modifier.height(4.dp))
@@ -507,7 +529,7 @@ fun CourseReaderView(
         )
     }
 
-    // Reader Preferences ModalBottomSheet (Theme + Font size)
+    // Reader Preferences ModalBottomSheet (Theme + Font size + Notation style + Notation model)
     if (showPrefsSheet) {
         ModalBottomSheet(
             onDismissRequest = { showPrefsSheet = false },
@@ -516,6 +538,7 @@ fun CourseReaderView(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -645,6 +668,47 @@ fun CourseReaderView(
                                     .weight(1f)
                                     .defaultMinSize(minHeight = 48.dp)
                                     .testTag("reader_notation_$mode"),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            )
+                        }
+                    }
+                }
+
+                // Reference Notation Model selector (Sahel, Al-Qawl, Traditional Taskin)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_notation_model_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        NotationModel.entries.forEach { model ->
+                            val selected = notationModel == model
+                            val shortLabel = when (model) {
+                                NotationModel.SAHEL -> "Sahel"
+                                NotationModel.AL_QAWL -> "Al-Qawl"
+                                NotationModel.TRADITIONAL_TASKIN -> "Taskīn trad."
+                            }
+                            FilterChip(
+                                selected = selected,
+                                onClick = { onSetNotationModel(model) },
+                                label = {
+                                    Text(
+                                        text = shortLabel,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("reader_notation_model_${model.storageKey}"),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer

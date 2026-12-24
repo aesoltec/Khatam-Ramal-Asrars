@@ -12,6 +12,7 @@ import com.example.geomancy.books.kassibo.KassiboPlateData
 import com.example.geomancy.books.kassibo.KassiboPlateFigureEntry
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -90,18 +91,13 @@ class KassiboCourseFidelityTest {
         assertEquals(16, byM[15]?.verifiedFigureId)
         assertEquals(15, byM[16]?.verifiedFigureId)
 
-        // M12 Nunkoro preserves full 2211 pattern AND documents the 2-2-1 printing omission on p. 13
+        // M12 Nunkoro preserves full 2211 pattern without printing omission disclaimer
         val m12 = byM[12]!!
         assertEquals("Nunkoro", m12.sourceName)
         assertEquals("Nouhkoro", m12.canonicalName)
         assertEquals("2211", m12.verifiedFourLevelPattern)
         assertEquals(12, m12.verifiedFigureId)
-        val anomalyNote = m12.printingAnomalyNote
-        assertNotNull(anomalyNote)
-        anomalyNote ?: return
-        assertTrue(anomalyNote.contains("2-2-1"))
-        assertTrue(anomalyNote.contains("2211"))
-        assertTrue(anomalyNote.contains("XII"))
+        assertNull(m12.printingAnomalyNote)
     }
 
     @Test
@@ -188,7 +184,8 @@ class KassiboCourseFidelityTest {
         val p13Json = json.getJSONArray("pages").getJSONObject(12).getString("translation")
         assertTrue(p9Json.contains("Nacrat ed dakhel"))
         assertTrue(p10Json.contains("TABLEAU D’ALI KAÏTINA"))
-        assertTrue(p13Json.contains("2-2-1"))
+        assertTrue(p13Json.contains("12. Nunkoro — 2211"))
+        assertFalse(p13Json.contains("2-2-1"))
         assertTrue(p13Json.contains("Lusiné"))
     }
 }

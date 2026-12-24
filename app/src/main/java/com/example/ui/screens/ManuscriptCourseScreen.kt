@@ -12,9 +12,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,11 +32,14 @@ import com.example.data.CoursePageKey
 import com.example.data.ManuscriptCatalog
 import com.example.data.ManuscriptId
 import com.example.data.PageVisual
-import com.example.geomancy.DataProvenance
-import com.example.geomancy.GeomancyData
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticElement
 import com.example.geomancy.GeomanticFigure
+import com.example.geomancy.LocalAlQawlBookData
+import com.example.geomancy.LocalBulughBookData
+import com.example.geomancy.LocalNotationModel
+import com.example.geomancy.NotationModel
+import com.example.geomancy.NotationModelResolver
 import com.example.geomancy.VerificationStatus
 import com.example.geomancy.books.al_qawl.AlQawlBookData
 import com.example.geomancy.books.al_qawl.GeomancyDataAlQawl
@@ -63,6 +64,7 @@ fun ManuscriptCourseScreen(
     onListStateCreated: ((CoursePageKey, LazyListState) -> Unit)? = null
 ) {
     val notationMode by viewModel.notationMode.collectAsStateWithLifecycle()
+    val notationModel by viewModel.notationModel.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val navState = viewModel.courseNavState
     val context = LocalContext.current
@@ -117,17 +119,22 @@ fun ManuscriptCourseScreen(
             val ms = dest.manuscript
             val pdfPage = dest.pdfPage.coerceIn(1, ms.totalPages)
             val currentPageKey = remember(ms, pdfPage) { CoursePageKey(ms, pdfPage) }
-            val bulughData = remember(context, ms) {
-                if (ms == ManuscriptId.BULUGH) GeomancyDataBulugh.load(context) else null
+            val providedBulugh = LocalBulughBookData.current
+            val providedAlQawl = LocalAlQawlBookData.current
+            val bulughData = providedBulugh ?: remember(context) {
+                runCatching { GeomancyDataBulugh.load(context) }.getOrNull()
             }
-            val alQawlData = remember(context, ms) {
-                if (ms == ManuscriptId.QAWL_JAMI) GeomancyDataAlQawl.load(context) else null
+            val alQawlData = providedAlQawl ?: remember(context) {
+                runCatching { GeomancyDataAlQawl.load(context) }.getOrNull()
             }
-            val bulughFigureResolver = remember(bulughData) {
-                if (bulughData != null) {
-                    { id: Int -> GeomancyDataBulugh.resolveFigure(id, bulughData) }
-                } else {
-                    { id: Int -> GeomancyEngine.figureById(id) }
+            val dynamicFigureResolver = remember(notationModel, alQawlData, bulughData) {
+                { id: Int ->
+                    val base = GeomancyEngine.figureById(id)
+                    val resolved = NotationModelResolver.resolveFigure(base, notationModel, alQawlData, bulughData)
+                    base.copy(
+                        element = resolved.element.element ?: base.element,
+                        lettersAr = resolved.lettersAr
+                    )
                 }
             }
             val pageContent = remember(context, ms, pdfPage) {
@@ -146,21 +153,14 @@ fun ManuscriptCourseScreen(
                 navState = navState,
                 themeMode = themeMode,
                 notationMode = notationMode,
-                figureResolver = bulughFigureResolver,
-                provenanceContent = if (bulughData != null && pdfPage in BULUGH_AUDIT_PDF_PAGES) {
-                    {
-                        BulughProvenanceCard(
-                            pdfPage = pdfPage,
-                            bookData = bulughData
-                        )
-                    }
-                } else {
-                    null
-                },
+                notationModel = notationModel,
+                figureResolver = dynamicFigureResolver,
+                provenanceContent = null,
                 visualContent = pageContent.visual?.let { visual ->
                     {
                         EmbeddedPageVisualCard(
                             visual = visual,
+                            manuscript = ms,
                             isKassiboPlate = ms == ManuscriptId.KASSIBO && pdfPage == 13,
                             pdfPage = pdfPage,
                             notationMode = notationMode,
@@ -173,6 +173,7 @@ fun ManuscriptCourseScreen(
                 },
                 onSetThemeMode = { viewModel.setThemeMode(it) },
                 onSetNotationMode = { viewModel.setNotationMode(it) },
+                onSetNotationModel = { viewModel.setNotationModel(it) },
                 onBackToLibrary = { leavingScroll ->
                     navState.openLibrary(leavingScroll = currentPageKey to leavingScroll)
                     viewModel.persistCourseProgress()
@@ -215,6 +216,7 @@ fun ManuscriptCourseScreen(
 @Composable
 private fun EmbeddedPageVisualCard(
     visual: PageVisual,
+    manuscript: ManuscriptId = ManuscriptId.BULUGH,
     isKassiboPlate: Boolean = false,
     pdfPage: Int = 0,
     notationMode: Int,
@@ -224,6 +226,7 @@ private fun EmbeddedPageVisualCard(
     alQawlData: AlQawlBookData? = null
 ) {
     var inspectedFigure by remember { mutableStateOf<GeomanticFigure?>(null) }
+    val activeModel = LocalNotationModel.current
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -263,16 +266,20 @@ private fun EmbeddedPageVisualCard(
                 }
 
                 is PageVisual.TaskinStrip -> {
-                    val sourceTaskin = bulughData?.taskins?.firstOrNull {
-                        pdfPage in it.pdfPages && it.verificationStatus == VerificationStatus.VERIFIED && it.figureIds.size == 16
-                    }
-                    val taskinFigures = remember(visual.taskin, sourceTaskin) {
-                        val ids = if (bulughData != null) sourceTaskin?.figureIds.orEmpty() else visual.taskin.figureIds
+                    val sourceTaskin = if (manuscript == ManuscriptId.BULUGH) {
+                        bulughData?.taskins?.firstOrNull {
+                            pdfPage in it.pdfPages && it.verificationStatus == VerificationStatus.VERIFIED && it.figureIds.size == 16
+                        }
+                    } else null
+                    val taskinFigures = remember(visual.taskin, sourceTaskin, manuscript) {
+                        val ids = if (manuscript == ManuscriptId.BULUGH && bulughData != null) {
+                            sourceTaskin?.figureIds.orEmpty()
+                        } else {
+                            visual.taskin.figureIds
+                        }
                         ids.map { GeomancyEngine.figureById(it) }
                     }
                     if (taskinFigures.isEmpty()) {
-                        Text("Taskīn de cette page à vérifier sur le PDF. Voir les références et anomalies signalées.",
-                            style = MaterialTheme.typography.bodySmall)
                         return@Column
                     }
                     Row(
@@ -377,6 +384,9 @@ private fun EmbeddedPageVisualCard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         cols.forEach { (label, f) ->
+                            val resolved = remember(f, activeModel, alQawlData, bulughData) {
+                                NotationModelResolver.resolveFigure(f, activeModel, alQawlData, bulughData)
+                            }
                             Surface(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(6.dp),
@@ -395,7 +405,12 @@ private fun EmbeddedPageVisualCard(
                                             .fillMaxWidth()
                                             .height(26.dp)
                                     )
-                                    Text(f.tradName, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        resolved.primaryName,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }
@@ -549,6 +564,9 @@ private fun EmbeddedPageVisualCard(
                         ) {
                             row.forEach { ab ->
                                 val f = GeomancyEngine.figureById(ab.figureId)
+                                val resolved = remember(f, activeModel, alQawlData, bulughData) {
+                                    NotationModelResolver.resolveFigure(f, activeModel, alQawlData, bulughData)
+                                }
                                 Surface(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(6.dp),
@@ -559,7 +577,7 @@ private fun EmbeddedPageVisualCard(
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text("${ab.letter} (${ab.value})", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                        Text(f.nameFr, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(resolved.primaryName, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                             }
@@ -579,8 +597,17 @@ private fun EmbeddedPageVisualCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         visual.figures.forEach { fig ->
+                            val resolved = remember(fig, activeModel, alQawlData, bulughData) {
+                                NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                            }
+                            val resolvedElem = resolved.element.element
+                            val elemColor = resolvedElem?.let { Color(it.colorHex) }
+                                ?: MaterialTheme.colorScheme.outline
                             Surface(
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clickable { inspectedFigure = fig },
                                 shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.surface
                             ) {
@@ -590,10 +617,10 @@ private fun EmbeddedPageVisualCard(
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
                                     Text(
-                                        text = fig.nameAr,
+                                        text = resolved.primaryName,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(fig.element.colorHex),
+                                        color = elemColor,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -606,16 +633,17 @@ private fun EmbeddedPageVisualCard(
                                             .height(34.dp)
                                     )
                                     Text(
-                                        text = fig.nameFr,
+                                        text = resolved.secondaryName,
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "${fig.element.labelFr} • ${fig.lettersAr}",
+                                        text = "${resolvedElem?.labelFr ?: "Non confirmé"} • ${resolved.lettersAr}",
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -680,22 +708,56 @@ private fun EmbeddedPageVisualCard(
 
                 is PageVisual.CardinalDirectionsPlate -> {
                     Text(
-                        text = "الجهات الأربع والطبائع والمدد الزمنية وأعداد بزدح",
+                        text = "الجهات الأربع والطبائع والمدد الزمنية (${activeModel.labelFr})",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Bāb 6 & 7 : Les 4 Directions, Éléments et Délais (Bulūgh p. 11–12 imp.)",
+                        text = if (activeModel == NotationModel.AL_QAWL) {
+                            "Les 4 Directions & Éléments selon le référentiel actif (${activeModel.labelFr} p. 5)"
+                        } else {
+                            "Bāb 6 & 7 : Les 4 Directions, Éléments et Délais (modèle ${activeModel.labelFr})"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    val quads = listOf(
-                        DirectionInfo("الشرق (Est / Orient)", "نار (Feu)", "ساعات (Heures)", Color(GeomanticElement.FEU.colorHex), listOf(2, 16, 9, 1)),
-                        DirectionInfo("الغرب (Ouest / Occident)", "هواء (Air)", "أيام (Jours)", Color(GeomanticElement.AIR.colorHex), listOf(7, 3, 11, 6)),
-                        DirectionInfo("الشمال (Nord)", "تراب (Terre)", "سنين (Années)", Color(GeomanticElement.TERRE.colorHex), listOf(12, 14, 8, 15)),
-                        DirectionInfo("الجنوب (Sud)", "ماء (Eau)", "شهور (Mois)", Color(GeomanticElement.EAU.colorHex), listOf(4, 5, 13, 10))
-                    )
+                    val quads = remember(activeModel, alQawlData, bulughData) {
+                        val groups = GeomancyEngine.allFigures.groupBy { fig ->
+                            NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData).element.element
+                        }
+                        if (activeModel == NotationModel.AL_QAWL) {
+                            listOf(
+                                DirectionInfo(
+                                    com.example.geomancy.books.al_qawl.GeomancyDataAlQawl.directionForElement(GeomanticElement.FEU, alQawlData) ?: "شرق (Est)",
+                                    "نار (Feu)", "ساعات (Heures)", Color(GeomanticElement.FEU.colorHex),
+                                    groups[GeomanticElement.FEU]?.map { it.id }.orEmpty()
+                                ),
+                                DirectionInfo(
+                                    com.example.geomancy.books.al_qawl.GeomancyDataAlQawl.directionForElement(GeomanticElement.AIR, alQawlData) ?: "غرب (Ouest)",
+                                    "هواء (Air)", "أيام (Jours)", Color(GeomanticElement.AIR.colorHex),
+                                    groups[GeomanticElement.AIR]?.map { it.id }.orEmpty()
+                                ),
+                                DirectionInfo(
+                                    com.example.geomancy.books.al_qawl.GeomancyDataAlQawl.directionForElement(GeomanticElement.EAU, alQawlData) ?: "شمال (Nord)",
+                                    "ماء (Eau)", "شهور (Mois)", Color(GeomanticElement.EAU.colorHex),
+                                    groups[GeomanticElement.EAU]?.map { it.id }.orEmpty()
+                                ),
+                                DirectionInfo(
+                                    com.example.geomancy.books.al_qawl.GeomancyDataAlQawl.directionForElement(GeomanticElement.TERRE, alQawlData) ?: "جنوب (Sud)",
+                                    "تراب (Terre)", "سنين (Années)", Color(GeomanticElement.TERRE.colorHex),
+                                    groups[GeomanticElement.TERRE]?.map { it.id }.orEmpty()
+                                )
+                            )
+                        } else {
+                            listOf(
+                                DirectionInfo("الشرق (Est / Orient)", "نار (Feu)", "ساعات (Heures)", Color(GeomanticElement.FEU.colorHex), groups[GeomanticElement.FEU]?.map { it.id } ?: listOf(2, 16, 9, 1)),
+                                DirectionInfo("الغرب (Ouest / Occident)", "هواء (Air)", "أيام (Jours)", Color(GeomanticElement.AIR.colorHex), groups[GeomanticElement.AIR]?.map { it.id } ?: listOf(7, 3, 11, 6)),
+                                DirectionInfo("الشمال (Nord)", "تراب (Terre)", "سنين (Années)", Color(GeomanticElement.TERRE.colorHex), groups[GeomanticElement.TERRE]?.map { it.id } ?: listOf(12, 14, 8, 15)),
+                                DirectionInfo("الجنوب (Sud)", "ماء (Eau)", "شهور (Mois)", Color(GeomanticElement.EAU.colorHex), groups[GeomanticElement.EAU]?.map { it.id } ?: listOf(4, 5, 13, 10))
+                            )
+                        }
+                    }
                     quads.chunked(2).forEach { rowQuads ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             rowQuads.forEach { d ->
@@ -711,6 +773,9 @@ private fun EmbeddedPageVisualCard(
                                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                             d.figIds.forEach { fId ->
                                                 val fig = GeomancyEngine.figureById(fId)
+                                                val resolved = remember(fig, activeModel, alQawlData, bulughData) {
+                                                    NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                                                }
                                                 Column(
                                                     modifier = Modifier.weight(1f),
                                                     horizontalAlignment = Alignment.CenterHorizontally
@@ -721,7 +786,7 @@ private fun EmbeddedPageVisualCard(
                                                         dotRadiusDp = 1.7.dp,
                                                         modifier = Modifier.width(18.dp).height(24.dp)
                                                     )
-                                                    Text(fig.nameAr, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    Text(resolved.primaryName, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                 }
                                             }
                                         }
@@ -840,6 +905,12 @@ private fun EmbeddedPageVisualCard(
                             pairChunk.forEach { (idA, idB) ->
                                 val fA = GeomancyEngine.figureById(idA)
                                 val fB = GeomancyEngine.figureById(idB)
+                                val resA = remember(fA, activeModel, alQawlData, bulughData) {
+                                    NotationModelResolver.resolveFigure(fA, activeModel, alQawlData, bulughData)
+                                }
+                                val resB = remember(fB, activeModel, alQawlData, bulughData) {
+                                    NotationModelResolver.resolveFigure(fB, activeModel, alQawlData, bulughData)
+                                }
                                 Surface(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(8.dp),
@@ -852,15 +923,15 @@ private fun EmbeddedPageVisualCard(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                                            Text(fA.nameAr, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp), fontWeight = FontWeight.Bold, maxLines = 1)
+                                            Text(resA.primaryName, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             GeomanticFigureGlyph(rows = fA.rows, notationMode = notationMode, dotRadiusDp = 1.8.dp, modifier = Modifier.width(18.dp).height(24.dp))
-                                            Text(fA.nameFr, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(resA.secondaryName, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                         Text(" ضد ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
                                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                                            Text(fB.nameAr, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp), fontWeight = FontWeight.Bold, maxLines = 1)
+                                            Text(resB.primaryName, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             GeomanticFigureGlyph(rows = fB.rows, notationMode = notationMode, dotRadiusDp = 1.8.dp, modifier = Modifier.width(18.dp).height(24.dp))
-                                            Text(fB.nameFr, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(resB.secondaryName, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
@@ -950,9 +1021,12 @@ private fun EmbeddedPageVisualCard(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                 sahihIds.forEach { fId ->
                                     val fig = GeomancyEngine.figureById(fId)
+                                    val resolved = remember(fig, activeModel, alQawlData, bulughData) {
+                                        NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                                    }
                                     Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                         GeomanticFigureGlyph(rows = fig.rows, notationMode = notationMode, dotRadiusDp = 1.7.dp, modifier = Modifier.width(18.dp).height(24.dp))
-                                        Text(fig.nameAr, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(resolved.primaryName, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                             }
@@ -971,9 +1045,12 @@ private fun EmbeddedPageVisualCard(
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                     rowIds.forEach { fId ->
                                         val fig = GeomancyEngine.figureById(fId)
+                                        val resolved = remember(fig, activeModel, alQawlData, bulughData) {
+                                            NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                                        }
                                         Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                             GeomanticFigureGlyph(rows = fig.rows, notationMode = notationMode, dotRadiusDp = 1.7.dp, modifier = Modifier.width(18.dp).height(24.dp))
-                                            Text(fig.nameAr, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(resolved.primaryName, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
@@ -1100,28 +1177,16 @@ private fun EmbeddedPageVisualCard(
                     }
                 }
                 is PageVisual.FourNaturesPlate -> {
-                    val bulughTable = bulughData?.defaultElementTable
-                    val groups = remember(bulughData, bulughTable) {
-                        if (bulughData != null && bulughTable != null) {
-                            ELEMENT_DISPLAY_ORDER.mapNotNull { elem ->
-                                val ids = bulughTable.groups[elem] ?: return@mapNotNull null
-                                elem to ids.map { GeomancyDataBulugh.resolveFigure(it, bulughData) }
-                            }
-                        } else {
-                            listOf(
-                                GeomanticElement.FEU to listOf(2, 16, 9, 1).map { GeomancyEngine.figureById(it) },
-                                GeomanticElement.AIR to listOf(7, 3, 11, 6).map { GeomancyEngine.figureById(it) },
-                                GeomanticElement.EAU to listOf(4, 5, 13, 10).map { GeomancyEngine.figureById(it) },
-                                GeomanticElement.TERRE to listOf(12, 14, 8, 15).map { GeomancyEngine.figureById(it) }
-                            )
-                        }
+                    val groups = remember(activeModel, bulughData, alQawlData) {
+                        resolveElementGroupsForModel(activeModel, bulughData, alQawlData)
+                    }
+                    val modelSuffix = when (activeModel) {
+                        NotationModel.AL_QAWL -> "Al-Qawl al-Jāmi‘ p. 5"
+                        NotationModel.TRADITIONAL_TASKIN -> bulughData?.defaultElementTable?.let { "Bulūgh Bāb 5 • p. ${it.printedPage} imp." } ?: "Taskīn traditionnel"
+                        NotationModel.SAHEL -> "Référentiel Sahel"
                     }
                     RichNaturesPlateCard(
-                        title = if (bulughTable != null) {
-                            "Les Quatre Natures — الطبائع الأربع (Bāb 5 • vérifié p. ${bulughTable.printedPage} imp.)"
-                        } else {
-                            "Les Quatre Natures — الطبائع الأربع"
-                        },
+                        title = "Les Quatre Natures — الطبائع الأربع ($modelSuffix)",
                         groups = groups,
                         notationMode = notationMode,
                         onInspectFigure = { inspectedFigure = it }
@@ -1135,31 +1200,19 @@ private fun EmbeddedPageVisualCard(
                 }
 
                 is PageVisual.WitnessesAndNaturesPlate -> {
-                    val bulughTable = bulughData?.defaultElementTable
-                    val groups = remember(bulughData, bulughTable) {
-                        if (bulughData != null && bulughTable != null) {
-                            ELEMENT_DISPLAY_ORDER.mapNotNull { elem ->
-                                val ids = bulughTable.groups[elem] ?: return@mapNotNull null
-                                elem to ids.map { GeomancyDataBulugh.resolveFigure(it, bulughData) }
-                            }
-                        } else {
-                            listOf(
-                                GeomanticElement.FEU to listOf(2, 16, 9, 1).map { GeomancyEngine.figureById(it) },
-                                GeomanticElement.AIR to listOf(7, 3, 11, 6).map { GeomancyEngine.figureById(it) },
-                                GeomanticElement.EAU to listOf(4, 5, 13, 10).map { GeomancyEngine.figureById(it) },
-                                GeomanticElement.TERRE to listOf(12, 14, 8, 15).map { GeomancyEngine.figureById(it) }
-                            )
-                        }
+                    val groups = remember(activeModel, bulughData, alQawlData) {
+                        resolveElementGroupsForModel(activeModel, bulughData, alQawlData)
+                    }
+                    val modelSuffix = when (activeModel) {
+                        NotationModel.AL_QAWL -> "Al-Qawl al-Jāmi‘ p. 5"
+                        NotationModel.TRADITIONAL_TASKIN -> bulughData?.defaultElementTable?.let { "Bulūgh Bāb 5 • p. ${it.printedPage} imp." } ?: "Taskīn traditionnel"
+                        NotationModel.SAHEL -> "Référentiel Sahel"
                     }
                     RichWitnessesSchemaCard(
                         title = "Les Témoins (Al-Shawāhid) & Le Juge (M15)"
                     )
                     RichNaturesPlateCard(
-                        title = if (bulughTable != null) {
-                            "Les Quatre Natures — الطبائع الأربع (Bāb 5 • vérifié p. ${bulughTable.printedPage} imp.)"
-                        } else {
-                            "Les Quatre Natures — الطبائع الأربع (Bāb 5)"
-                        },
+                        title = "Les Quatre Natures — الطبائع الأربع ($modelSuffix)",
                         groups = groups,
                         notationMode = notationMode,
                         onInspectFigure = { inspectedFigure = it }
@@ -1194,8 +1247,6 @@ private data class KhatamDayInfo(
     val sealNum: Int
 )
 
-private val BULUGH_AUDIT_PDF_PAGES = setOf(10, 11, 12, 13, 18, 19, 50, 57, 58)
-
 private val ELEMENT_DISPLAY_ORDER = listOf(
     GeomanticElement.FEU,
     GeomanticElement.AIR,
@@ -1203,143 +1254,30 @@ private val ELEMENT_DISPLAY_ORDER = listOf(
     GeomanticElement.TERRE
 )
 
-@Composable
-private fun BulughProvenanceCard(
-    pdfPage: Int,
-    bookData: BulughBookData
-) {
-    val matchingTaskins = remember(pdfPage, bookData) {
-        bookData.taskins.filter { pdfPage in it.pdfPages }
-    }
-    val matchingMappings = remember(pdfPage, bookData) {
-        val marker = "PDF p. $pdfPage"
-        bookData.letterMappings.filter { mapping ->
-            mapping.sourceRef.contains(marker)
-        }
-    }
-    val matchingPending = remember(pdfPage, bookData) {
-        bookData.pendingVerifications.filter { pdfPage in it.pdfPages }
-    }
-    val showElementsSummary = pdfPage == 10 && bookData.defaultElementTable != null
-    val hasAnomaly = matchingTaskins.any { it.verificationStatus == VerificationStatus.PRINTING_ANOMALY } ||
-        matchingMappings.any { it.verificationStatus == VerificationStatus.PRINTING_ANOMALY } ||
-        matchingPending.isNotEmpty()
-
-    if (!showElementsSummary && matchingTaskins.isEmpty() && matchingMappings.isEmpty() && matchingPending.isEmpty()) {
-        return
-    }
-
-    val containerColor = if (hasAnomaly) {
-        MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f)
-    } else {
-        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
-    }
-    val accentColor = if (hasAnomaly) {
-        MaterialTheme.colorScheme.tertiary
-    } else {
-        MaterialTheme.colorScheme.secondary
-    }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("bulugh_provenance_card"),
-        shape = RoundedCornerShape(12.dp),
-        color = containerColor,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f))
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = if (hasAnomaly) Icons.Default.Warning else Icons.Default.Info,
-                    contentDescription = if (hasAnomaly) "Anomalie ou vérification en attente" else "Provenance vérifiée",
-                    tint = accentColor,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = "Sources & vérifications — Bulūgh al-Amal",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            if (showElementsSummary) {
-                val explicitVerifiedCount = remember(bookData) {
-                    (1..16).count { id ->
-                        val resolved = GeomancyDataBulugh.resolveElement(id, bookData)
-                        resolved.provenance == DataProvenance.BOOK_EXPLICIT &&
-                            resolved.status == VerificationStatus.VERIFIED
-                    }
-                }
-                val overridesSummary = remember(bookData) {
-                    (1..16).mapNotNull { id ->
-                        val fallback = GeomancyData.resolveElement(id, null)
-                        val book = GeomancyDataBulugh.resolveElement(id, bookData)
-                        if (fallback.element != book.element) {
-                            val fromLabel = fallback.element?.labelFr ?: "Inconnu"
-                            val toLabel = book.element?.labelFr ?: "Inconnu"
-                            "ID $id : $fromLabel → $toLabel"
-                        } else {
-                            null
-                        }
-                    }.joinToString(", ")
-                }
-                Text(
-                    text = "$explicitVerifiedCount/16 figures explicitement classées (prioritaires sur le secours universel).",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                if (overridesSummary.isNotEmpty()) {
-                    Text(
-                        text = "Priorité livre vs secours : $overridesSummary",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            matchingTaskins.forEach { taskin ->
-                Text(
-                    text = "• ${taskin.nameFr} — ${taskin.verificationStatus.labelFr}",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = if (taskin.verificationStatus == VerificationStatus.PRINTING_ANOMALY) {
-                        FontWeight.SemiBold
-                    } else {
-                        FontWeight.Normal
-                    },
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            matchingMappings.forEach { mapping ->
-                Text(
-                    text = "• ${mapping.labelFr} — ${mapping.verificationStatus.labelFr}",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = if (mapping.verificationStatus == VerificationStatus.PRINTING_ANOMALY) {
-                        FontWeight.SemiBold
-                    } else {
-                        FontWeight.Normal
-                    },
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            matchingPending.forEach { pending ->
-                Text(
-                    text = "En attente : ${pending.description}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+private fun resolveElementGroupsForModel(
+    model: NotationModel,
+    bulughData: BulughBookData?,
+    alQawlData: AlQawlBookData?
+): List<Pair<GeomanticElement, List<GeomanticFigure>>> {
+    if (model == NotationModel.TRADITIONAL_TASKIN) {
+        val bulughTable = bulughData?.defaultElementTable
+        if (bulughData != null && bulughTable != null) {
+            return ELEMENT_DISPLAY_ORDER.mapNotNull { elem ->
+                val ids = bulughTable.groups[elem] ?: return@mapNotNull null
+                elem to ids.map { GeomancyDataBulugh.resolveFigure(it, bulughData) }
             }
         }
+    }
+    return ELEMENT_DISPLAY_ORDER.mapNotNull { elem ->
+        val figs = GeomancyEngine.allFigures.filter { fig ->
+            val resolvedElem = NotationModelResolver.resolveFigure(
+                figure = fig,
+                model = model,
+                alQawlData = alQawlData,
+                bulughData = bulughData
+            ).element.element
+            resolvedElem == elem || (model == NotationModel.SAHEL && resolvedElem == null && fig.element == elem)
+        }
+        if (figs.isEmpty()) null else elem to figs
     }
 }
-

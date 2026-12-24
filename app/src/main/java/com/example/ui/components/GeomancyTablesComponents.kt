@@ -193,6 +193,10 @@ fun NisabAndAbjadTabContent(
         )
     }
 
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -224,12 +228,15 @@ fun NisabAndAbjadTabContent(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(GeomancyEngine.allFigures) { fig ->
                             val isSel = fig.id == selectedFig.id
+                            val resolvedChip = remember(fig, activeModel, alQawlData, bulughData) {
+                                NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                            }
                             FilterChip(
                                 selected = isSel,
                                 onClick = { selectedFigureId = fig.id },
                                 label = {
                                     Text(
-                                        text = "${fig.id}. ${fig.nameFr}",
+                                        text = "${fig.id}. ${resolvedChip.primaryName}",
                                         maxLines = 1,
                                         style = MaterialTheme.typography.labelSmall
                                     )
@@ -246,7 +253,11 @@ fun NisabAndAbjadTabContent(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             pair.forEach { (colTitle, formula, resultFig) ->
-                                val colColor = Color(resultFig.element.colorHex)
+                                val resolvedCol = remember(resultFig, activeModel, alQawlData, bulughData) {
+                                    NotationModelResolver.resolveFigure(resultFig, activeModel, alQawlData, bulughData)
+                                }
+                                val colColor = resolvedCol.element.element?.let { Color(it.colorHex) }
+                                    ?: Color(resultFig.element.colorHex)
                                 Surface(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(10.dp),
@@ -274,7 +285,7 @@ fun NisabAndAbjadTabContent(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = "${resultFig.nameAr} (${resultFig.tradName})",
+                                                text = "${resolvedCol.primaryName} (${resolvedCol.secondaryName})",
                                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
@@ -509,16 +520,30 @@ fun FigurePlateDetailDialog(
     notationMode: Int,
     onDismiss: () -> Unit
 ) {
-    val elemColor = Color(figure.element.colorHex)
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+    val resolved = remember(figure, activeModel, alQawlData, bulughData) {
+        NotationModelResolver.resolveFigure(figure, activeModel, alQawlData, bulughData)
+    }
+    val effectiveElem = resolved.element.element
+    val elemColor = effectiveElem?.let { Color(it.colorHex) } ?: MaterialTheme.colorScheme.outline
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(
-                text = "${figure.id}. ${figure.nameAr} — ${figure.nameFr}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = elemColor
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "${figure.id}. ${resolved.primaryName} — ${resolved.secondaryName}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = elemColor
+                )
+                Text(
+                    text = "Modèle actif : ${activeModel.labelFr} (${activeModel.labelAr})",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -541,13 +566,23 @@ fun FigurePlateDetailDialog(
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("Nom traditionnel : ${figure.tradName}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                        Text("Lettres : ${figure.lettersAr} • Bazdaḥ : ${figure.bazdahValue}", style = MaterialTheme.typography.bodySmall)
+                        Text("Nom arabe / trad. : ${figure.nameAr} (${figure.tradName})", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                        Text("Lettres : ${resolved.lettersAr} • Bazdaḥ : ${figure.bazdahValue}", style = MaterialTheme.typography.bodySmall)
                         Text("Points : ${figure.dotCount} (${figure.binaryCode})", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 HorizontalDivider()
-                Text("Élément : ${figure.element.labelFr} (${figure.element.labelAr})", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    text = "Élément (${activeModel.labelFr}) : ${
+                        effectiveElem?.let { "${it.labelFr} (${it.labelAr})" } ?: "Non confirmé"
+                    }" + (resolved.directionLabel?.let { " · $it" } ?: ""),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = elemColor
+                )
+                if (resolved.note.isNotBlank()) {
+                    Text(resolved.note, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Text("Planète : ${figure.planetFr} (${figure.planetAr})", style = MaterialTheme.typography.bodySmall)
                 Text("Signe zodiacal : ${figure.zodiacFr} (${figure.zodiacAr})", style = MaterialTheme.typography.bodySmall)
                 Text("Qualité : ${figure.quality.labelFr} (${figure.quality.labelAr})", style = MaterialTheme.typography.bodySmall)

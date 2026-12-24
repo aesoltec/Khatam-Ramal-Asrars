@@ -13,8 +13,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,18 +32,22 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.AppThemeMode
+import com.example.geomancy.NotationModel
 import com.example.ui.AiViewModel
 
 @Composable
 fun MoreMenuScreen(
     viewModel: AiViewModel,
+    onOpenDamirGuide: () -> Unit,
     onOpenKhatam: () -> Unit,
     onOpenChat: () -> Unit,
     onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenOracle: () -> Unit = { viewModel.openOracleSpace() }
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val notationMode by viewModel.notationMode.collectAsStateWithLifecycle()
+    val notationModel by viewModel.notationModel.collectAsStateWithLifecycle()
 
     LazyColumn(
         modifier = modifier
@@ -54,6 +60,17 @@ fun MoreMenuScreen(
         // Section 1: Outils spirituels
         item {
             MenuSectionBlock(title = stringResource(R.string.more_section_tools)) {
+                MoreMenuRow(
+                    icon = Icons.Default.Explore,
+                    title = stringResource(R.string.more_damir_title),
+                    subtitle = stringResource(R.string.more_damir_sub),
+                    testTag = "more_item_damir_guide",
+                    onClick = onOpenDamirGuide
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
                 MoreMenuRow(
                     icon = Icons.Default.AutoStories,
                     title = stringResource(R.string.more_khatam_title),
@@ -71,6 +88,17 @@ fun MoreMenuScreen(
                     subtitle = stringResource(R.string.more_chat_sub),
                     testTag = "more_item_chat",
                     onClick = onOpenChat
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                MoreMenuRow(
+                    icon = Icons.Default.Visibility,
+                    title = stringResource(R.string.more_oracle_title),
+                    subtitle = stringResource(R.string.more_oracle_sub),
+                    testTag = "more_item_oracle",
+                    onClick = onOpenOracle
                 )
             }
         }
@@ -188,6 +216,47 @@ fun MoreMenuScreen(
                                     .weight(1f)
                                     .defaultMinSize(minHeight = 48.dp)
                                     .testTag("more_notation_$mode"),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Text(
+                        text = stringResource(R.string.settings_notation_model_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        NotationModel.entries.forEach { model ->
+                            val selected = notationModel == model
+                            val shortLabel = when (model) {
+                                NotationModel.SAHEL -> "Sahel"
+                                NotationModel.AL_QAWL -> "Al-Qawl"
+                                NotationModel.TRADITIONAL_TASKIN -> "Taskīn trad."
+                            }
+                            FilterChip(
+                                selected = selected,
+                                onClick = { viewModel.setNotationModel(model) },
+                                label = {
+                                    Text(
+                                        text = shortLabel,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("more_notation_model_${model.storageKey}"),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer

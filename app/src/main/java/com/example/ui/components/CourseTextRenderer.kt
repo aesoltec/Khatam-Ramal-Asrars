@@ -33,6 +33,10 @@ import androidx.compose.ui.unit.sp
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticElement
 import com.example.geomancy.GeomanticFigure
+import com.example.geomancy.LocalAlQawlBookData
+import com.example.geomancy.LocalBulughBookData
+import com.example.geomancy.LocalNotationModel
+import com.example.geomancy.NotationModelResolver
 
 private val FIG_TOKEN_REGEX = Regex("""\[fig:(\d+)\]|\[\s*([12])\s*,\s*([12])\s*,\s*([12])\s*,\s*([12])\s*\]""")
 private val INLINE_MD_REGEX = Regex("""(\*\*[^*\n]+?\*\*|\*[^*\n]+?\*)""")
@@ -396,7 +400,10 @@ private fun rememberParsedInlineText(
     baseColor: Color,
     boldColor: Color = baseColor
 ): ParsedInlineText {
-    return remember(rawText, notationMode, baseColor, boldColor) {
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+    return remember(rawText, notationMode, activeModel, alQawlData, bulughData, baseColor, boldColor) {
         val figuresMap = linkedMapOf<String, GeomanticFigure>()
         val annotated = buildAnnotatedString {
             var cursor = 0
@@ -435,8 +442,9 @@ private fun rememberParsedInlineText(
                 if (fig != null) {
                     val inlineId = "inline_fig_${idx}_${fig.id}"
                     figuresMap[inlineId] = fig
+                    val resolved = NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
                     append(" ")
-                    appendInlineContent(inlineId, "[${fig.nameFr}]")
+                    appendInlineContent(inlineId, "[${resolved.primaryName}]")
                 } else {
                     append(match.value)
                 }
@@ -449,7 +457,9 @@ private fun rememberParsedInlineText(
         }
 
         val inlineContent = figuresMap.mapValues { (_, fig) ->
-            val elementColor = Color(fig.element.colorHex)
+            val resolved = NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+            val effectiveElem = resolved.element.element ?: fig.element
+            val elementColor = Color(effectiveElem.colorHex)
             InlineTextContent(
                 placeholder = Placeholder(
                     width = 20.sp,
@@ -725,7 +735,7 @@ private fun RichShieldBoardBlockCard(
                 notationMode = notationMode,
                 compact = true,
                 isTaskinLayout = block.isTaskin,
-                useManuscriptNames = true,
+                useManuscriptNames = block.isTaskin,
                 slotSubLabels = block.subLabels,
                 onHouseClick = { idx -> onInspectFigure(block.figures[idx]) }
             )
@@ -745,6 +755,9 @@ fun RichNaturesPlateCard(
     notationMode: Int,
     onInspectFigure: (GeomanticFigure) -> Unit
 ) {
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -805,6 +818,9 @@ fun RichNaturesPlateCard(
                         ) {
                             figs.reversed().forEach { fig ->
                                 val isSand = notationMode == 2
+                                val resolved = remember(fig, activeModel, alQawlData, bulughData) {
+                                    NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                                }
                                 Surface(
                                     modifier = Modifier
                                         .weight(1f)
@@ -829,7 +845,7 @@ fun RichNaturesPlateCard(
                                                 .height(26.dp)
                                         )
                                         Text(
-                                            text = fig.nameAr,
+                                            text = resolved.primaryName,
                                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                             fontWeight = FontWeight.Bold,
                                             color = if (isSand) Color(0xFF22150B) else elemColor,
@@ -838,7 +854,9 @@ fun RichNaturesPlateCard(
                                             textAlign = TextAlign.Center
                                         )
                                         Text(
-                                            text = fig.nameFr,
+                                            text = resolved.directionLabel?.substringBefore(" ")?.let { dir ->
+                                                "${resolved.secondaryName} · $dir"
+                                            } ?: resolved.secondaryName,
                                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp),
                                             color = if (isSand) Color(0xFF4C3016) else MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -1120,7 +1138,19 @@ private fun RichFigureSectionCard(
     content: String,
     notationMode: Int
 ) {
-    val elementColor = Color(figure.element.colorHex)
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+    val resolved = remember(figure, activeModel, alQawlData, bulughData) {
+        NotationModelResolver.resolveFigure(figure, activeModel, alQawlData, bulughData)
+    }
+    val effectiveElem = resolved.element.element
+    val elementColor = effectiveElem?.let { Color(it.colorHex) } ?: MaterialTheme.colorScheme.outline
+    val elemBadgeText = effectiveElem?.let { elem ->
+        resolved.directionLabel?.substringBefore(" ")?.let { dir -> "${elem.labelFr} · $dir" }
+            ?: elem.labelFr
+    } ?: "Non confirmé"
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(10.dp),
@@ -1165,25 +1195,29 @@ private fun RichFigureSectionCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = figure.nameAr,
+                            text = resolved.primaryName,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = elementColor
+                            color = elementColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         Surface(
                             shape = RoundedCornerShape(4.dp),
                             color = elementColor.copy(alpha = 0.18f)
                         ) {
                             Text(
-                                text = figure.element.labelFr,
+                                text = elemBadgeText,
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                 color = elementColor,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                maxLines = 1
                             )
                         }
                     }
                     Text(
-                        text = "${figure.nameFr} (${figure.tradName}) • Lettres : ${figure.lettersAr}",
+                        text = "${resolved.secondaryName} • Lettres : ${resolved.lettersAr}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

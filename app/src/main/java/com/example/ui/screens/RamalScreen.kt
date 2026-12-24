@@ -15,8 +15,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Psychology
@@ -44,10 +46,17 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.LocalRamalStore
+import com.example.data.SavedRamalReading
+import com.example.export.ExportPayload
 import com.example.geomancy.GeomancyEngine
+import com.example.geomancy.LocalAlQawlBookData
+import com.example.geomancy.LocalBulughBookData
+import com.example.geomancy.LocalNotationModel
+import com.example.geomancy.NotationModelResolver
 import com.example.ui.AiViewModel
 import com.example.ui.RamalInterpretationState
 import com.example.ui.components.GeomanticShieldBoard
+import com.example.ui.components.RamalDamirCalculatorCard
 import com.example.ui.components.RamalElementBalanceCard
 import com.example.ui.components.RamalFigurePickerSheet
 import com.example.ui.components.RamalHistorySheet
@@ -56,6 +65,7 @@ import com.example.ui.components.RamalTierCard
 import com.example.ui.components.SahelianChevronBorder
 import com.example.ui.components.SahelianTalismanDiamond
 import com.example.ui.components.SandStrikeRitualSheet
+import com.example.ui.components.rememberGeomancyExporter
 import com.example.ui.theme.SahelCrimson
 import com.example.ui.theme.SahelGoldRim
 import com.example.ui.theme.SahelSandGold
@@ -86,6 +96,7 @@ fun RamalScreen(viewModel: AiViewModel) {
     val clipboard = LocalClipboardManager.current
     val scrollState = rememberScrollState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val exporter = rememberGeomancyExporter(snackbarHostState = snackbarHostState)
     val coroutineScope = rememberCoroutineScope()
     val copiedToast = stringResource(R.string.ramal_copied_toast)
     val savedToast = stringResource(R.string.ramal_save_toast)
@@ -252,6 +263,24 @@ fun RamalScreen(viewModel: AiViewModel) {
                 }
 
                 OutlinedButton(
+                    onClick = { viewModel.openDamirGuide() },
+                    enabled = houses.size >= 16,
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
+                        .testTag("ramal_open_damir_btn"),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Icon(Icons.Default.Explore, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.ramal_open_damir_btn),
+                        maxLines = 1,
+                        fontSize = 12.sp
+                    )
+                }
+
+                OutlinedButton(
                     onClick = {
                         viewModel.saveCurrentReading(questionInput, currentInterpretationText)
                         coroutineScope.launch { snackbarHostState.showSnackbar(savedToast) }
@@ -387,18 +416,26 @@ fun RamalScreen(viewModel: AiViewModel) {
 
                 // Tier 4: Witnesses, Judge & Conclave (M13–M16)
                 val judge = houses[14]
+                val activeModel = LocalNotationModel.current
+                val alQawlData = LocalAlQawlBookData.current
+                val bulughData = LocalBulughBookData.current
+                val judgeResolvedElem = remember(judge, activeModel, alQawlData, bulughData) {
+                    NotationModelResolver.resolveFigure(judge, activeModel, alQawlData, bulughData).element.element ?: judge.element
+                }
                 val isPair = judge.dotCount % 2 == 0
                 RamalTierCard(
                     titleFr = "Témoins, Juge & Conclave",
                     titleAr = "الشاهدان والميزان (M13–M16)",
-                    subtitle = "Parité du Juge M15 : ${judge.dotCount} pts (${if (isPair) "Pair ✓" else "Impair — étude"})",
+                    subtitle = "Touchez M13–M14 pour ajuster • M15 : ${judge.dotCount} pts (${if (isPair) "Pair ✓" else "Impair — étude"})",
                     houseIndicesRtl = listOf(15, 14, 13, 12),
                     houses = houses,
                     notationMode = notationMode,
                     overriddenIndices = overriddenIndices,
                     editable = false,
-                    accentColor = Color(judge.element.colorHex),
-                    onHouseTap = { idx -> inspectorHouseIndex = idx },
+                    accentColor = Color(judgeResolvedElem.colorHex),
+                    onHouseTap = { idx ->
+                        if (idx in 12..13) pickerHouseIndex = idx else inspectorHouseIndex = idx
+                    },
                     onHouseInspect = { idx -> inspectorHouseIndex = idx }
                 )
 
@@ -450,6 +487,35 @@ fun RamalScreen(viewModel: AiViewModel) {
                         }
                     }
                 }
+
+                // Interactive Step-by-Step Damir Calculator (Mothers -> Witnesses -> Damir)
+                RamalDamirCalculatorCard(
+                    activeHouses = houses,
+                    notationMode = notationMode,
+                    onApplyToCast = { m1, m2, m3, m4, customM13, customM14 ->
+                        viewModel.applyDamirCalculatorShield(
+                            m1 = m1,
+                            m2 = m2,
+                            m3 = m3,
+                            m4 = m4,
+                            customM13 = customM13,
+                            customM14 = customM14
+                        )
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Calculateur du Ḍamīr appliqué au tirage actif")
+                        }
+                    },
+                    onOpenDamirGuide = { viewModel.openDamirGuide() },
+                    onExportDamirReport = { damirReport ->
+                        exporter.requestExport(
+                            ExportPayload.DamirReport(
+                                titleFr = activeTheme.titleFr,
+                                subtitleFr = "Calculateur interactif du Ḍamīr",
+                                report = damirReport
+                            )
+                        )
+                    }
+                )
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -558,6 +624,19 @@ fun RamalScreen(viewModel: AiViewModel) {
                                 interpretationText = state.partialText
                             )
                             shareText(context, summary)
+                        },
+                        onExport = {
+                            val reading = SavedRamalReading(
+                                id = "active_${System.currentTimeMillis()}",
+                                timestampMs = System.currentTimeMillis(),
+                                titleFr = activeTheme.titleFr,
+                                titleAr = activeTheme.titleAr,
+                                question = questionInput,
+                                houseIds = houses.map { it.id },
+                                overriddenIndices = overriddenIndices,
+                                interpretationText = state.partialText
+                            )
+                            exporter.requestExport(ExportPayload.SingleReading(reading))
                         }
                     )
                 }
@@ -579,6 +658,19 @@ fun RamalScreen(viewModel: AiViewModel) {
                                 interpretationText = state.fullText
                             )
                             shareText(context, summary)
+                        },
+                        onExport = {
+                            val reading = SavedRamalReading(
+                                id = "active_${System.currentTimeMillis()}",
+                                timestampMs = System.currentTimeMillis(),
+                                titleFr = activeTheme.titleFr,
+                                titleAr = activeTheme.titleAr,
+                                question = questionInput,
+                                houseIds = houses.map { it.id },
+                                overriddenIndices = overriddenIndices,
+                                interpretationText = state.fullText
+                            )
+                            exporter.requestExport(ExportPayload.SingleReading(reading))
                         }
                     )
                 }
@@ -653,7 +745,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                 allHouses = houses,
                 notationMode = notationMode,
                 onDismiss = { inspectorHouseIndex = null },
-                onEditRequested = if (idx in 0..11) {
+                onEditRequested = if (idx in 0..13) {
                     {
                         inspectorHouseIndex = null
                         pickerHouseIndex = idx
@@ -698,6 +790,12 @@ fun RamalScreen(viewModel: AiViewModel) {
             },
             onDeleteReading = { id ->
                 viewModel.deleteSavedReading(id)
+            },
+            onExportAll = {
+                exporter.requestExport(ExportPayload.ReadingHistory(savedReadings))
+            },
+            onExportReading = { reading ->
+                exporter.requestExport(ExportPayload.SingleReading(reading))
             }
         )
     }
@@ -717,7 +815,8 @@ private fun InterpretationCard(
     text: String,
     isStreaming: Boolean,
     onCopy: () -> Unit,
-    onShare: () -> Unit
+    onShare: () -> Unit,
+    onExport: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -762,6 +861,17 @@ private fun InterpretationCard(
                     }
                 }
                 Row {
+                    IconButton(
+                        onClick = onExport,
+                        modifier = Modifier.testTag("ramal_export_interpretation_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Download,
+                            contentDescription = stringResource(R.string.export_reading_desc),
+                            tint = SahelCrimson,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                     IconButton(
                         onClick = onShare,
                         modifier = Modifier.testTag("ramal_share_interpretation_btn")

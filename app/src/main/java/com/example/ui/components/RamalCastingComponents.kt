@@ -42,6 +42,10 @@ import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticElement
 import com.example.geomancy.GeomanticFigure
 import com.example.geomancy.GeomanticQuality
+import com.example.geomancy.LocalAlQawlBookData
+import com.example.geomancy.LocalBulughBookData
+import com.example.geomancy.LocalNotationModel
+import com.example.geomancy.NotationModelResolver
 import com.example.ui.theme.SahelCrimson
 import com.example.ui.theme.SahelGoldRim
 import com.example.ui.theme.SahelSandGold
@@ -141,18 +145,29 @@ fun RamalTierCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                val activeModel = LocalNotationModel.current
+                val alQawlData = LocalAlQawlBookData.current
+                val bulughData = LocalBulughBookData.current
                 houseIndicesRtl.forEach { idx ->
                     val fig = houses[idx]
                     val meta = GeomancyEngine.housesMeta[idx]
+                    val resolved = remember(fig, activeModel, alQawlData, bulughData) {
+                        NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                    }
+                    val elemColor = resolved.element.element?.let { Color(it.colorHex) }
+                        ?: Color(fig.element.colorHex)
                     val isOverridden = idx in overriddenIndices
+                    val canEditSlot = editable || idx in 12..13
                     RamalHouseSlot(
                         houseNumber = meta.number,
                         houseLabel = meta.nameFr.substringBefore(" /").substringBefore(" &"),
                         figure = fig,
+                        primaryName = resolved.primaryName,
+                        secondaryName = resolved.secondaryName,
                         notationMode = notationMode,
                         isOverridden = isOverridden,
-                        editable = editable,
-                        accentColor = if (isOverridden) SahelCrimson else Color(fig.element.colorHex),
+                        editable = canEditSlot,
+                        accentColor = if (isOverridden) SahelCrimson else elemColor,
                         modifier = Modifier.weight(1f),
                         onClick = { onHouseTap(idx) },
                         onInspect = { onHouseInspect(idx) }
@@ -168,6 +183,8 @@ private fun RamalHouseSlot(
     houseNumber: Int,
     houseLabel: String,
     figure: GeomanticFigure,
+    primaryName: String,
+    secondaryName: String,
     notationMode: Int,
     isOverridden: Boolean,
     editable: Boolean,
@@ -194,7 +211,7 @@ private fun RamalHouseSlot(
             .clickable(onClick = onClick)
             .testTag("ramal_cast_house_$houseNumber")
             .semantics {
-                contentDescription = "Maison $houseNumber, ${figure.nameFr}, ${figure.nameAr}. " +
+                contentDescription = "Maison $houseNumber, $primaryName, $secondaryName. " +
                     if (editable) "Appuyer pour choisir la figure." else "Appuyer pour inspecter."
             },
         shape = RoundedCornerShape(12.dp),
@@ -240,8 +257,8 @@ private fun RamalHouseSlot(
             )
 
             Text(
-                text = figure.nameAr,
-                fontSize = 10.sp,
+                text = primaryName,
+                fontSize = 9.5.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -249,8 +266,8 @@ private fun RamalHouseSlot(
                 textAlign = TextAlign.Center
             )
             Text(
-                text = figure.nameFr,
-                fontSize = 9.sp,
+                text = secondaryName,
+                fontSize = 8.5.sp,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -290,8 +307,14 @@ fun RamalElementBalanceCard(
     modifier: Modifier = Modifier
 ) {
     if (houses.size < 16) return
-    val counts = remember(houses) {
-        GeomanticElement.entries.associateWith { elem -> houses.count { it.element == elem } }
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+    val counts = remember(houses, activeModel, alQawlData, bulughData) {
+        val resolvedElements = houses.map {
+            NotationModelResolver.resolveFigure(it, activeModel, alQawlData, bulughData).element.element ?: it.element
+        }
+        GeomanticElement.entries.associateWith { elem -> resolvedElements.count { it == elem } }
     }
     val total = houses.size.coerceAtLeast(1).toFloat()
 
@@ -397,7 +420,14 @@ fun RamalFigurePickerSheet(
     val meta = GeomancyEngine.housesMeta[houseIndex]
     val isMother = houseIndex in 0..3
     val isDaughter = houseIndex in 4..7
+    val isWitness = houseIndex in 12..13
     var previewFig by remember(houseIndex, currentFigure.id) { mutableStateOf(currentFigure) }
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+    val resolvedPreview = remember(previewFig, activeModel, alQawlData, bulughData) {
+        NotationModelResolver.resolveFigure(previewFig, activeModel, alQawlData, bulughData)
+    }
     val rowNames = listOf("Feu", "Air", "Eau", "Terre")
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -452,10 +482,10 @@ fun RamalFigurePickerSheet(
                     border = BorderStroke(1.dp, SahelCrimson.copy(alpha = 0.35f))
                 ) {
                     Text(
-                        text = if (isDaughter) {
-                            "Mode Étude : modifier cette Fille recalculera automatiquement N3/N4 (M11–M12), les Témoins, le Juge (M15) et le Conclave (M16)."
-                        } else {
-                            "Mode Étude : modifier cette Nièce recalculera automatiquement les Témoins (M13–M14), le Juge (M15) et le Conclave (M16)."
+                        text = when {
+                            isDaughter -> "Mode Étude : modifier cette Fille recalculera automatiquement N3/N4 (M11–M12), les Témoins, le Juge (M15) et le Conclave (M16)."
+                            isWitness -> "Calculateur du Ḍamīr : ajuster ce Témoin recalculera immédiatement le Juge (M15) et le Conclave (M16 = M15+M1)."
+                            else -> "Mode Étude : modifier cette Nièce recalculera automatiquement les Témoins (M13–M14), le Juge (M15) et le Conclave (M16)."
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = SahelCrimson,
@@ -488,7 +518,7 @@ fun RamalFigurePickerSheet(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "${previewFig.nameAr} — ${previewFig.nameFr} (${previewFig.dotCount} pts)",
+                            text = "${resolvedPreview.primaryName} — ${resolvedPreview.secondaryName} (${previewFig.dotCount} pts)",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -537,7 +567,11 @@ fun RamalFigurePickerSheet(
             ) {
                 items(GeomancyEngine.allFigures) { fig ->
                     val isSelected = fig.id == previewFig.id
-                    val elemColor = Color(fig.element.colorHex)
+                    val resolvedTile = remember(fig, activeModel, alQawlData, bulughData) {
+                        NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                    }
+                    val elemColor = resolvedTile.element.element?.let { Color(it.colorHex) }
+                        ?: Color(fig.element.colorHex)
                     val bg by animateColorAsState(
                         targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                         label = "pickerTileBg"
@@ -567,14 +601,14 @@ fun RamalFigurePickerSheet(
                                 modifier = Modifier.size(32.dp, 32.dp)
                             )
                             Text(
-                                text = fig.nameAr,
+                                text = resolvedTile.primaryName,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = fig.nameFr,
+                                text = resolvedTile.secondaryName,
                                 fontSize = 8.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -600,7 +634,7 @@ fun RamalFigurePickerSheet(
                 Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Appliquer ${previewFig.nameFr} en M${meta.number}",
+                    text = "Appliquer ${resolvedPreview.primaryName} en M${meta.number}",
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -850,8 +884,14 @@ fun RamalHouseInspectorSheet(
 ) {
     val fig = allHouses[houseIndex]
     val meta = GeomancyEngine.housesMeta[houseIndex]
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+    val resolved = remember(fig, activeModel, alQawlData, bulughData) {
+        NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+    }
     val matchingHouses = allHouses.indices.filter { allHouses[it].id == fig.id }.map { "M${it + 1}" }
-    val elemColor = Color(fig.element.colorHex)
+    val elemColor = resolved.element.element?.let { Color(it.colorHex) } ?: Color(fig.element.colorHex)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val nazar = GeomancyEngine.nazar(fig)
@@ -922,12 +962,17 @@ fun RamalHouseInspectorSheet(
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text(
-                        text = "${fig.nameAr} — ${fig.nameFr} (${fig.tradName})",
+                        text = "${resolved.primaryName} — ${resolved.secondaryName}",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Élément : ${fig.element.labelFr} (${fig.element.labelAr}) • ${fig.dotCount} pts",
+                        text = buildString {
+                            val elem = resolved.element.element
+                            append("Élément : ${elem?.let { "${it.labelFr} (${it.labelAr})" } ?: "Non confirmé"}")
+                            resolved.directionLabel?.let { append(" • $it") }
+                            append(" • ${fig.dotCount} pts")
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = elemColor,
                         fontWeight = FontWeight.SemiBold
@@ -943,7 +988,7 @@ fun RamalHouseInspectorSheet(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Lettres : ${fig.lettersAr} • Bazdaḥ : ${fig.bazdahValue} • Corps : ${fig.bodyPartFr}",
+                        text = "Lettres : ${resolved.lettersAr} • Bazdaḥ : ${fig.bazdahValue} • Corps : ${fig.bodyPartFr}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -977,11 +1022,16 @@ fun RamalHouseInspectorSheet(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Text("• Naẓar (Regard) : ${nazar.nameAr} — ${nazar.nameFr}", style = MaterialTheme.typography.bodySmall)
-                    Text("• Nuṭq (Parole) : ${nutq.nameAr} — ${nutq.nameFr}", style = MaterialTheme.typography.bodySmall)
-                    Text("• Ittiṣāl (Jonction) : ${ittisal.nameAr} — ${ittisal.nameFr}", style = MaterialTheme.typography.bodySmall)
-                    Text("• Infiṣāl (Séparation) : ${infisal.nameAr} — ${infisal.nameFr}", style = MaterialTheme.typography.bodySmall)
-                    Text("• Opposée : ${opposite.nameAr} — ${opposite.nameFr}", style = MaterialTheme.typography.bodySmall)
+                    val resNazar = NotationModelResolver.resolveFigure(nazar, activeModel, alQawlData, bulughData)
+                    val resNutq = NotationModelResolver.resolveFigure(nutq, activeModel, alQawlData, bulughData)
+                    val resIttisal = NotationModelResolver.resolveFigure(ittisal, activeModel, alQawlData, bulughData)
+                    val resInfisal = NotationModelResolver.resolveFigure(infisal, activeModel, alQawlData, bulughData)
+                    val resOpp = NotationModelResolver.resolveFigure(opposite, activeModel, alQawlData, bulughData)
+                    Text("• Naẓar (Regard) : ${resNazar.primaryName} — ${resNazar.secondaryName}", style = MaterialTheme.typography.bodySmall)
+                    Text("• Nuṭq (Parole) : ${resNutq.primaryName} — ${resNutq.secondaryName}", style = MaterialTheme.typography.bodySmall)
+                    Text("• Ittiṣāl (Jonction) : ${resIttisal.primaryName} — ${resIttisal.secondaryName}", style = MaterialTheme.typography.bodySmall)
+                    Text("• Infiṣāl (Séparation) : ${resInfisal.primaryName} — ${resInfisal.secondaryName}", style = MaterialTheme.typography.bodySmall)
+                    Text("• Opposée : ${resOpp.primaryName} — ${resOpp.secondaryName}", style = MaterialTheme.typography.bodySmall)
                 }
             }
 

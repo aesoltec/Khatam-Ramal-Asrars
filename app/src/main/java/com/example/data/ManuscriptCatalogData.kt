@@ -260,13 +260,14 @@ object ManuscriptCatalog {
             TocSection(41, 45, "الأسئلة الاستثنائية والخصومة والأشياء الضائعة", "Questions Spéciales : Dualité, objets perdus, santé & durée de vie")
         ),
         ManuscriptId.AMALI_RAML to listOf(
-            TocSection(1, 10, "مقدمة علم رمل وتاريخه عند القدماء", "Histoire & fondements du Raml indo-persan"),
-            TocSection(11, 30, "سولہ اشکال رمل کے خواص، عناصر اور بروج", "Traité des 16 Figures géomantiques & planètes"),
-            TocSection(31, 50, "سولہ بیوت رمل اور ان کے احکام و دلالت", "Traité des 16 Maisons & domaines d'existence"),
-            TocSection(51, 70, "طریقہ قرعہ رمل اور تختہ زائچہ کی تیاری", "Tirage du Zaïcha, Mères, Filles et Tribunal"),
-            TocSection(71, 90, "استخراج ضمیر اور سوالات و جوابات", "Extraction du Damir et réponses aux questions"),
-            TocSection(91, 110, "احکام سفر، بیماری و شفا، تجارت اور رشتہ ناطہ", "Jugements pratiques (voyage, santé, mariage, commerce)"),
-            TocSection(111, 125, "خاص عملیات رمل اور خاتمہ کتاب", "Opérations avancées, remèdes et conclusion de l'ouvrage")
+            TocSection(1, 3, "سرورق، تمہید اور اطلاعِ عام", "Couverture, Préface (Tamhīd) & Avis général (700 ans)"),
+            TocSection(4, 14, "دائرہ تسکین مجنّی، نَو گرہ، پانسا اور عمومی جدول", "Dā’ira-i Taskīn Mujannī, 9 Planètes (Navagraha), Pānsa & Tableaux généraux (pp. 5–15)"),
+            TocSection(15, 34, "استخراج ضمیر، نقطہ اڑانا، ہم وزن، سفر، غلہ و بارش", "Extraction du Ḍamīr, Nuqṭa Uṛānā, Ham-wazn, forces (Bal), voyages, grains & pluies (pp. 16–34)"),
+            TocSection(35, 59, "ابواب سوم تا ہشتم (خانہ ٣ تا ٨)", "Chapitres III–VIII (M3 Frères → M5 Enfants → M7 Mariage/Procès → M8 Guerre/Morts/Dettes, pp. 35–58)"),
+            TocSection(60, 75, "ابواب نہم تا دوازدہم و حصہ دوم (خواب، سٹّہ، حج، ہفتہ)", "Chapitres IX–XII & Deuxième Partie (M9 Rêves → M12 Prison, Saṭṭā, Ḥajj, 7 jours, pp. 59–74)"),
+            TocSection(76, 101, "کتاب دوم: برش پھل، دن چریا، مہورت، مٹّھی اور مدتیں", "Livre II : Barsh-Phal annuel, Din-Chariyā, Muhūrt, Muṭṭhī (Dhāt-Mūl-Jīva), carte zodiacale & délais (pp. 75–99)"),
+            TocSection(102, 118, "سولہ اشکال کا پھل، سوالات متفرقہ، خواب، خال اور موت", "Oracles généraux des 16 Figures (#1–16), Sawālāt-i Mutafarriqa (Nuqṭa-i Ḥukm), rêves, Khāl & mort (pp. 100–116)"),
+            TocSection(119, 125, "قاعدہ انتخاب — تین پانسوں کا فالنامہ (١١١ تا ٣٢١)", "Répertoire de l'Oracle à 3 lancers (Qā‘ida-i Intikhāb, codes 111 à 321, pp. 117–123)")
         ),
         ManuscriptId.KHULASAT_RAML to listOf(
             TocSection(1, 4, "الغلاف ومقدمة فالنامه وفهرس المضامين", "Couverture, Khuṭba & Sommaire général (Fālnāmeh)"),
@@ -406,7 +407,6 @@ object ManuscriptCatalog {
                 50 -> PageVisual.FiguresPlate // Planche p. 49 imp.
                 51 -> PageVisual.BazdahNumbersPlate // Tableau des nombres Bazdaḥ (p. 50 imp.)
                 in 53..54 -> PageVisual.MuthallathDamirPlate // Khātam Muthallath 3×3 du Ḍamīr (p. 52–53 imp.)
-                57 -> PageVisual.TaskinStrip(taskins[0]) // Taskīn al-Shaknā d'Al-Zinātī (p. 56 imp.)
                 58 -> PageVisual.TaskinStrip(taskins[3]) // Taskīn Abdaḥ / Dā'ira (p. 57 imp.)
                 in 59..62 -> PageVisual.WorkedShield(themes[7]) // Thème appliqué du Malade & du Commerce (p. 58 imp.)
                 in 63..68 -> PageVisual.FigureSpotlight(
@@ -507,8 +507,9 @@ object ManuscriptCatalog {
             ManuscriptId.AIDE_GEOMANCIE -> when (pageNum) {
                 4 -> PageVisual.WorkedShield(themes[0])
                 in 10..25 -> {
-                    val idx = (pageNum - 10).coerceIn(0, 15)
-                    val fig = figures[idx]
+                    val aideFigureOrder = listOf(13, 16, 4, 7, 10, 3, 6, 12, 15, 14, 5, 1, 11, 2, 8, 9)
+                    val figId = aideFigureOrder[(pageNum - 10).coerceIn(0, 15)]
+                    val fig = GeomancyEngine.figureById(figId)
                     PageVisual.FigureSpotlight(
                         figures = listOf(fig, GeomancyEngine.oppositeFigure(fig)),
                         caption = "Guide Pratique — Figure ${fig.nameFr} (${fig.nameAr})"
@@ -521,13 +522,7 @@ object ManuscriptCatalog {
                 else -> null // Ne pas fabriquer de figure par modulo de page sans vérification sur le PDF.
             }
 
-            ManuscriptId.AMALI_RAML -> when (pageNum) {
-                20 -> PageVisual.FiguresPlate
-                40 -> PageVisual.HouseClassificationPlate
-                60 -> PageVisual.WorkedShield(themes[1])
-                80 -> PageVisual.WitnessesSchema
-                else -> null // Ne pas fabriquer de figure par modulo de page sans vérification sur le PDF.
-            }
+            ManuscriptId.AMALI_RAML -> null // Ne pas afficher de schéma calculé tant que les anomalies des Zā’icha/Taskīn Mujannī ne sont pas arbitrées avec l'utilisateur.
 
             ManuscriptId.KHULASAT_RAML -> when (pageNum) {
                 4 -> PageVisual.FiguresPlate

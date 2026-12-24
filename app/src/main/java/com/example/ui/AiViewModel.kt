@@ -13,6 +13,8 @@ import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticFigure
 import com.example.geomancy.GeomanticShieldTheme
 import com.example.geomancy.NotationModel
+import com.example.geomancy.OracleConsultationEngine
+import com.example.geomancy.OracleConsultationResult
 import com.example.geomancy.books.al_qawl.AlQawlBookData
 import com.example.geomancy.books.al_qawl.GeomancyDataAlQawl
 import com.example.geomancy.books.bulugh.BulughBookData
@@ -65,15 +67,22 @@ sealed interface RamalInterpretationState {
 enum class MainDestination {
     COURS,
     RAMAL,
+    ORACLE,
     TAKHT,
     MORE
 }
 
 enum class MoreSubScreen {
     NONE,
+    DAMIR_GUIDE,
     KHATAM,
     CHAT,
     SETTINGS
+}
+
+enum class OracleConsultationMode(val labelFr: String, val badgeAr: String) {
+    PERSONAL("Consultation & Ḍamīr", "استشارة وضَمير"),
+    DUEL("Matchs & Équipes (Sport)", "الغالب والمغلوب")
 }
 
 class AiViewModel(
@@ -132,6 +141,40 @@ class AiViewModel(
 
     private var ramalInterpretationJob: Job? = null
 
+    // ORACLE Master Consultation Module State
+    private val _oracleConsultationMode = MutableStateFlow(OracleConsultationMode.PERSONAL)
+    val oracleConsultationMode: StateFlow<OracleConsultationMode> = _oracleConsultationMode.asStateFlow()
+
+    private val _oracleTaskinId = MutableStateFlow(OracleConsultationEngine.allOracleTaskins.first().id)
+    val oracleTaskinId: StateFlow<String> = _oracleTaskinId.asStateFlow()
+
+    private val _oracleMothers = MutableStateFlow(
+        listOf(
+            GeomancyEngine.figureById(2),
+            GeomancyEngine.figureById(5),
+            GeomancyEngine.figureById(9),
+            GeomancyEngine.figureById(6)
+        )
+    )
+    val oracleMothers: StateFlow<List<GeomanticFigure>> = _oracleMothers.asStateFlow()
+
+    private val _oracleConsultantName = MutableStateFlow("")
+    val oracleConsultantName: StateFlow<String> = _oracleConsultantName.asStateFlow()
+
+    private val _oracleCamp2Name = MutableStateFlow("")
+    val oracleCamp2Name: StateFlow<String> = _oracleCamp2Name.asStateFlow()
+
+    private val _oracleSilentIntention = MutableStateFlow("")
+    val oracleSilentIntention: StateFlow<String> = _oracleSilentIntention.asStateFlow()
+
+    private val _oracleResult = MutableStateFlow<OracleConsultationResult?>(null)
+    val oracleResult: StateFlow<OracleConsultationResult?> = _oracleResult.asStateFlow()
+
+    private val _oracleMasterAiState = MutableStateFlow<RamalInterpretationState>(RamalInterpretationState.Idle)
+    val oracleMasterAiState: StateFlow<RamalInterpretationState> = _oracleMasterAiState.asStateFlow()
+
+    private var oracleAiJob: Job? = null
+
     fun initStorage(context: Context) {
         if (localStore != null) return
         val appCtx = context.applicationContext
@@ -170,12 +213,12 @@ class AiViewModel(
         _activeTab.value = when (destination) {
             MainDestination.COURS -> 4
             MainDestination.RAMAL -> 2
+            MainDestination.ORACLE -> 6
             MainDestination.TAKHT -> 3
             MainDestination.MORE -> when (_moreSubScreen.value) {
                 MoreSubScreen.CHAT -> 0
                 MoreSubScreen.KHATAM -> 1
-                MoreSubScreen.SETTINGS -> 5
-                MoreSubScreen.NONE -> 5
+                MoreSubScreen.DAMIR_GUIDE, MoreSubScreen.SETTINGS, MoreSubScreen.NONE -> 5
             }
         }
     }
@@ -186,8 +229,12 @@ class AiViewModel(
         _activeTab.value = when (subScreen) {
             MoreSubScreen.CHAT -> 0
             MoreSubScreen.KHATAM -> 1
-            MoreSubScreen.SETTINGS, MoreSubScreen.NONE -> 5
+            MoreSubScreen.DAMIR_GUIDE, MoreSubScreen.SETTINGS, MoreSubScreen.NONE -> 5
         }
+    }
+
+    fun openDamirGuide() {
+        openMoreSubScreen(MoreSubScreen.DAMIR_GUIDE)
     }
 
     fun setActiveTab(tabIndex: Int) {
@@ -291,7 +338,7 @@ class AiViewModel(
 
     fun updateCastHouseFigure(houseIndex: Int, figure: GeomanticFigure) {
         val current = _activeShieldTheme.value.houses.toMutableList()
-        if (current.size < 16 || houseIndex !in 0..11) return
+        if (current.size < 16 || houseIndex !in 0..13) return
 
         resetRamalInterpretation()
 
@@ -319,8 +366,13 @@ class AiViewModel(
             updatedOverrides.remove(11)
         }
 
-        current[12] = GeomancyEngine.combineFigures(current[8], current[9])
-        current[13] = GeomancyEngine.combineFigures(current[10], current[11])
+        if (houseIndex in 4..11) {
+            current[12] = GeomancyEngine.combineFigures(current[8], current[9])
+            current[13] = GeomancyEngine.combineFigures(current[10], current[11])
+            updatedOverrides.remove(12)
+            updatedOverrides.remove(13)
+        }
+
         current[14] = GeomancyEngine.combineFigures(current[12], current[13])
         current[15] = GeomancyEngine.combineFigures(current[14], current[0])
 
@@ -340,6 +392,52 @@ class AiViewModel(
                 "M16 (Conclave) : ${aqiba.nameAr} (${aqiba.nameFr}) — ${aqiba.quality.labelFr}."
             ),
             houses = current
+        )
+    }
+
+    fun applyDamirCalculatorShield(
+        m1: GeomanticFigure,
+        m2: GeomanticFigure,
+        m3: GeomanticFigure,
+        m4: GeomanticFigure,
+        customM13: GeomanticFigure? = null,
+        customM14: GeomanticFigure? = null
+    ) {
+        val houses = GeomancyEngine.buildShieldFromMothers(m1, m2, m3, m4).toMutableList()
+        val overrides = mutableSetOf<Int>()
+        if (customM13 != null && customM13.id != houses[12].id) {
+            houses[12] = customM13
+            overrides.add(12)
+        }
+        if (customM14 != null && customM14.id != houses[13].id) {
+            houses[13] = customM14
+            overrides.add(13)
+        }
+        if (overrides.isNotEmpty()) {
+            houses[14] = GeomancyEngine.combineFigures(houses[12], houses[13])
+            houses[15] = GeomancyEngine.combineFigures(houses[14], houses[0])
+        }
+        val judge = houses[14]
+        val aqiba = houses[15]
+        _overriddenHouseIndices.value = overrides
+        resetRamalInterpretation()
+        _activeShieldTheme.value = GeomanticShieldTheme(
+            id = "damir_calc_${System.currentTimeMillis()}",
+            titleFr = if (overrides.isEmpty()) "Tirage Calculateur du Ḍamīr" else "Calculateur Ḍamīr (Témoins ajustés)",
+            titleAr = "تخت استخراج الضمير",
+            sourceRef = if (overrides.isEmpty()) {
+                "Sélection M1–M4 dans le Calculateur du Ḍamīr"
+            } else {
+                "Mères M1–M4 & Témoins ajustés (${overrides.sorted().joinToString(", ") { "M${it + 1}" }})"
+            },
+            descriptionFr = "Mères : ${m1.nameFr}, ${m2.nameFr}, ${m3.nameFr}, ${m4.nameFr}.",
+            interpretationBullets = listOf(
+                "M1 (Consultant) : ${m1.nameAr} (${m1.nameFr}).",
+                "M13 & M14 (Témoins) : ${houses[12].nameFr} & ${houses[13].nameFr}.",
+                "M15 (Juge) : ${judge.nameAr} (${judge.nameFr}) — ${judge.dotCount} pts.",
+                "M16 (Conclave) : ${aqiba.nameAr} (${aqiba.nameFr})."
+            ),
+            houses = houses
         )
     }
 
@@ -587,6 +685,170 @@ class AiViewModel(
 
     fun consultRamal(question: String) {
         interpretActiveCast(question)
+    }
+
+    // --- ORACLE Module Actions ---
+
+    fun selectOracleTaskin(taskinId: String) {
+        _oracleTaskinId.value = taskinId
+        if (_oracleResult.value != null) {
+            recomputeOracleResultOnly()
+            oracleAiJob?.cancel()
+            _oracleMasterAiState.value = RamalInterpretationState.Idle
+        }
+    }
+
+    fun setOracleMother(index: Int, figure: GeomanticFigure) {
+        if (index !in 0..3) return
+        val updated = _oracleMothers.value.toMutableList()
+        updated[index] = figure
+        _oracleMothers.value = updated
+        oracleAiJob?.cancel()
+        _oracleMasterAiState.value = RamalInterpretationState.Idle
+        if (_oracleResult.value != null) {
+            recomputeOracleResultOnly()
+        }
+    }
+
+    fun randomizeOracleMothers() {
+        val random = kotlin.random.Random(System.nanoTime())
+        _oracleMothers.value = List(4) {
+            GeomancyEngine.findFigureByRows(List(4) { random.nextBoolean() })
+        }
+        oracleAiJob?.cancel()
+        _oracleMasterAiState.value = RamalInterpretationState.Idle
+        if (_oracleResult.value != null) {
+            recomputeOracleResultOnly()
+        }
+    }
+
+    fun setOracleConsultationMode(mode: OracleConsultationMode) {
+        _oracleConsultationMode.value = mode
+        if (_oracleResult.value != null) {
+            recomputeOracleResultOnly()
+        }
+    }
+
+    fun setOracleConsultantName(name: String) {
+        _oracleConsultantName.value = name
+    }
+
+    fun setOracleCamp2Name(name: String) {
+        _oracleCamp2Name.value = name
+    }
+
+    fun setOracleSilentIntention(intention: String) {
+        _oracleSilentIntention.value = intention
+    }
+
+    private fun recomputeOracleResultOnly(): OracleConsultationResult {
+        val taskin = OracleConsultationEngine.taskinById(_oracleTaskinId.value)
+        val isDuel = _oracleConsultationMode.value == OracleConsultationMode.DUEL
+        val c2 = if (isDuel) _oracleCamp2Name.value.ifBlank { "Camp 2" } else ""
+        val result = OracleConsultationEngine.analyze(
+            mothers = _oracleMothers.value,
+            taskin = taskin,
+            consultantName = _oracleConsultantName.value,
+            silentIntention = _oracleSilentIntention.value,
+            camp2Name = c2,
+            model = _notationModel.value,
+            alQawlData = _alQawlBookData.value,
+            bulughData = _bulughBookData.value
+        )
+        _oracleResult.value = result
+        return result
+    }
+
+    fun revealOracleConsultation(): OracleConsultationResult {
+        oracleAiJob?.cancel()
+        _oracleMasterAiState.value = RamalInterpretationState.Idle
+        return recomputeOracleResultOnly()
+    }
+
+    fun consultOracleAsMasterAi() {
+        val result = _oracleResult.value ?: recomputeOracleResultOnly()
+        oracleAiJob?.cancel()
+        oracleAiJob = viewModelScope.launch {
+            _oracleMasterAiState.value = RamalInterpretationState.Loading
+            var accumulated = ""
+            try {
+                repository.streamOracleMasterConsultation(
+                    oracleResult = result,
+                    consultantName = _oracleConsultantName.value.trim(),
+                    silentIntention = _oracleSilentIntention.value.trim(),
+                    model = _notationModel.value
+                ).collect { partial ->
+                    accumulated = partial
+                    _oracleMasterAiState.value = RamalInterpretationState.Streaming(accumulated)
+                }
+                if (accumulated.isBlank()) {
+                    _oracleMasterAiState.value = RamalInterpretationState.Error(
+                        "Le Maître IA n'a retourné aucune parole. Veuillez réessayer."
+                    )
+                } else {
+                    _oracleMasterAiState.value = RamalInterpretationState.Success(accumulated)
+                    saveOracleConsultationToHistory(result, accumulated)
+                }
+            } catch (e: TimeoutCancellationException) {
+                Log.e(VM_TAG, "Oracle AI master consultation timed out", e)
+                _oracleMasterAiState.value = RamalInterpretationState.Error(
+                    "L'audience avec le Maître a expiré. Veuillez réessayer."
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(VM_TAG, "Oracle AI master consultation failed", e)
+                _oracleMasterAiState.value = RamalInterpretationState.Error(
+                    e.localizedMessage ?: "Audience indisponible hors-ligne : la sentence complète du Maître reste visible ci-dessus."
+                )
+            }
+        }
+    }
+
+    fun saveOracleConsultationToHistory(
+        result: OracleConsultationResult? = _oracleResult.value,
+        customVerdictText: String? = null
+    ): SavedRamalReading? {
+        val oracle = result ?: return null
+        val store = localStore ?: return null
+        val summaryText = customVerdictText?.takeIf { it.isNotBlank() }
+            ?: oracle.formatFullVerdictForShare(
+                model = _notationModel.value,
+                alQawlData = _alQawlBookData.value,
+                bulughData = _bulughBookData.value
+            )
+        val readingTitle: String
+        val readingQuestion: String
+
+        if (oracle.duelAnalysis != null) {
+            val duel = oracle.duelAnalysis
+            readingTitle = "Duel : ${duel.camp1Name} vs ${duel.camp2Name} (${oracle.selectedTaskin.nameFr})"
+            readingQuestion = "${duel.consensusVictor.labelFr} (${duel.certaintyPercentage}% conv.)"
+        } else {
+            val namePrefix = _oracleConsultantName.value.trim().takeIf { it.isNotBlank() }?.let { "$it — " } ?: ""
+            readingTitle = "Oracle : ${namePrefix}${oracle.selectedTaskin.nameFr}"
+            readingQuestion = _oracleSilentIntention.value.trim().ifBlank {
+                "Révélation du Ḍamīr (M${oracle.primaryDamir.houseNumber} — ${oracle.primaryDamir.houseMeta.nameFr})"
+            }
+        }
+
+        val reading = SavedRamalReading(
+            id = "oracle_${System.currentTimeMillis()}",
+            timestampMs = System.currentTimeMillis(),
+            titleFr = readingTitle,
+            titleAr = oracle.selectedTaskin.nameAr,
+            question = readingQuestion,
+            houseIds = oracle.houses.map { it.id },
+            overriddenIndices = emptySet(),
+            interpretationText = summaryText
+        )
+        _savedReadings.value = store.saveReading(reading)
+        return reading
+    }
+
+    fun openOracleSpace() {
+        _moreSubScreen.value = MoreSubScreen.NONE
+        _currentDestination.value = MainDestination.ORACLE
     }
 
     fun generateKhatamSquare(

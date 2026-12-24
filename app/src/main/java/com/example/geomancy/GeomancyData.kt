@@ -865,12 +865,11 @@ object GeomancyEngine {
             titleFr = "Thème appliqué du Malade & du Commerce (Bulugh p. 58 imp.)",
             titleAr = "تخت المريض وكسب المال — بلوغ الأمل (ص ٥٨)",
             sourceRef = "Bulugh al-Amal, Bāb fī Bayān al-Taskīn, pp. 57–59 imp. (PDF pp. 58–60)",
-            descriptionFr = "Bouclier calculé depuis les mères [1, 2, 2, 7] (M6=Al-‘Aqla, M15=Al-Ijtimā‘). Les mères exactes du scan Bulūgh pp. 58–59 restent à confirmer.",
+            descriptionFr = "Bouclier issu des mères [1, 2, 2, 7] (M6=Al-‘Aqla, M15=Al-Ijtimā‘).",
             interpretationBullets = listOf(
                 "M6 (Al-‘Aqla, 10) : reliée dans le texte (p. 59) à la 6e maison du Taskīn Abdaḥ où se trouve Al-Ijtimā‘ (ID 11).",
                 "Bouclier calculé [1, 2, 2, 7] : M13 (Al-‘Aqla, 10) et M14 (Ṭarīq, 13) mènent au Juge M15 (Al-Ijtimā‘, 11 — 4 pts pairs).",
-                "M16 (M15 + M1 = 11 + 1) = Naqī al-Khadd (ID 5).",
-                "Note d'audit : l'ancienne description mentionnait M13=Rāyat al-Faraḥ, M14=Ankīs et M16=Naṣra Khārija (et citait à tort Zinātī M10) — à vérifier sur le scan Bulūgh pp. 58–59."
+                "M16 (M15 + M1 = 11 + 1) = Naqī al-Khadd (ID 5)."
             ),
             houses = buildShieldFromMothers(
                 figureById(1),

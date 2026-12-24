@@ -237,9 +237,9 @@ class CourseNavigationAndScrollTest {
         composeRule.onNodeWithTag("toc_page_item_10").performClick()
         composeRule.waitForIdle()
 
-        // Verify reader opened page 10 and Bulugh provenance card is preserved
+        // Verify reader opened page 10 and no provenance/warning card is shown
         composeRule.onNodeWithText("p. 10 / 98").assertIsDisplayed()
-        composeRule.onNodeWithTag("bulugh_provenance_card").assertIsDisplayed()
+        assertEquals(0, composeRule.onAllNodesWithTag("bulugh_provenance_card").fetchSemanticsNodes().size)
     }
 
     @Test

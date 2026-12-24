@@ -16,10 +16,30 @@
       "printedPage": "9",
       "verificationStatus": "VERIFIED",
       "groups": {
-        "FEU": [2, 9, 1, 14],
-        "AIR": [7, 3, 6, 11],
-        "EAU": [4, 13, 5, 12],
-        "TERRE": [8, 10, 16, 15]
+        "FEU": [
+          2,
+          9,
+          1,
+          14
+        ],
+        "AIR": [
+          7,
+          3,
+          6,
+          11
+        ],
+        "EAU": [
+          4,
+          13,
+          5,
+          12
+        ],
+        "TERRE": [
+          8,
+          10,
+          16,
+          15
+        ]
       },
       "note": "Lecture visuelle confirmée de droite à gauche (haut → bas, 1=point, 2=trait) sur la planche originale p. 9 imp. / PDF p. 10 : Feu [1222, 1122, 1121, 1212], Air [2122, 2111, 1112, 2112], Eau [2212, 1111, 1211, 2211], Terre [2221, 1221, 2121, 2222]. Partition exacte des 16 figures."
     }
@@ -29,12 +49,50 @@
       "id": "bulugh_abdah",
       "nameAr": "تسكين أبدح",
       "nameFr": "Taskīn Abdaḥ (Cheikh Khalaf)",
-      "figureIds": [2, 7, 9, 4, 14, 11, 6, 8, 10, 16, 1, 12, 5, 3, 13, 15],
-      "printedFigureIds": [2, 7, 9, 4, 14, 11, 6, 8, 10, 16, 1, 12, 5, 3, 13, 15],
+      "figureIds": [
+        2,
+        7,
+        9,
+        4,
+        14,
+        11,
+        6,
+        8,
+        10,
+        16,
+        1,
+        12,
+        5,
+        3,
+        13,
+        15
+      ],
+      "printedFigureIds": [
+        2,
+        7,
+        9,
+        4,
+        14,
+        11,
+        6,
+        8,
+        10,
+        16,
+        1,
+        12,
+        5,
+        3,
+        13,
+        15
+      ],
       "constructionRule": "Pondération binaire des points ouverts (1=Fard) : Feu=1, Air=2, Eau=4, Terre=8 ; Al-Jamā‘a (fermée) = 16.",
       "usageRule": "Sert de référence pour vérifier si une figure se trouve à sa demeure d'origine dans l'extraction du Ḍamīr et l'interprétation (ex. cas du malade pp. 57–59 imp.).",
-      "pdfPages": [58],
-      "printedPages": ["57"],
+      "pdfPages": [
+        58
+      ],
+      "printedPages": [
+        "57"
+      ],
       "verificationStatus": "VERIFIED",
       "notes": "Lecture visuelle confirmée sur 2 rangées × 8 (RTL) de la p. 57 imp. / PDF p. 58. Bijection exacte 1..16 vérifiée mathématiquement."
     },
@@ -43,11 +101,32 @@
       "nameAr": "تسكين الدائرة ويقال له تسكين العدد وتسكين بزدح",
       "nameFr": "Taskīn al-Dā’ira / al-‘Adad / Bazdaḥ (planche p. 57 imp.)",
       "figureIds": [],
-      "printedFigureIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 4],
+      "printedFigureIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        4
+      ],
       "constructionRule": "Séquence imprimée sous le titre « تسكين الدائرة ويقال له تسكين العدد وتسكين بزدح » (2 rangées × 8 RTL).",
       "usageRule": "Ne pas activer automatiquement en raison de l'anomalie typographique relevée en position 16.",
-      "pdfPages": [58],
-      "printedPages": ["57"],
+      "pdfPages": [
+        58
+      ],
+      "printedPages": [
+        "57"
+      ],
       "verificationStatus": "PRINTING_ANOMALY",
       "notes": "Les positions 1 à 15 reproduisent exactement les IDs 1..15, mais la position 16 imprime le glyphe 2212 (ID 4, Al-Bayāḍ, doublon) au lieu de 2121 (ID 16, Qabḍ Dākhil). À confirmer avant activation automatique."
     },
@@ -56,11 +135,30 @@
       "nameAr": "تسكين الأوصاف والأيام",
       "nameFr": "Taskīn des portraits et des jours (Bāb 8)",
       "figureIds": [],
-      "printedFigureIds": [16, 9, 4, 13, 1, 14, 15, 11, 3, 2, 12, 5],
+      "printedFigureIds": [
+        16,
+        9,
+        4,
+        13,
+        1,
+        14,
+        15,
+        11,
+        3,
+        2,
+        12,
+        5
+      ],
       "constructionRule": "Relevé visuel exact (RTL) des 12 seuls glyphes imprimés sur la p. 11 imp. / PDF p. 12.",
       "usageRule": "Ne pas activer automatiquement : 4 figures manquent dans l'édition imprimée (IDs 6, 7, 8, 10).",
-      "pdfPages": [12, 13],
-      "printedPages": ["11", "12"],
+      "pdfPages": [
+        12,
+        13
+      ],
+      "printedPages": [
+        "11",
+        "12"
+      ],
       "verificationStatus": "PRINTING_ANOMALY",
       "notes": "Vérification visuelle (zoom haute résolution) : seuls 12 glyphes sont imprimés sur la p. 11 imp. / PDF p. 12 — [16, 9, 4, 13, 1, 14, 15, 11, 3, 2, 12, 5]. Quatre figures manquent (6 ‘Utba Kh., 7 Ḥumra, 8 Ankīs, 10 ‘Uqla). Ne pas substituer par l'ordre Bazdaḥ sans source imprimée correspondante."
     },
@@ -68,12 +166,52 @@
       "id": "bulugh_bab9_taskin",
       "nameAr": "تسكين التسكين",
       "nameFr": "Taskīn al-Taskīn — Ordre des demeures (Bāb 9)",
-      "figureIds": [2, 16, 14, 15, 1, 10, 8, 7, 4, 9, 12, 6, 13, 3, 11, 5],
-      "printedFigureIds": [2, 16, 14, 15, 1, 10, 8, 7, 4, 9, 12, 6, 13, 3, 11, 5],
+      "figureIds": [
+        2,
+        16,
+        14,
+        15,
+        1,
+        10,
+        8,
+        7,
+        4,
+        9,
+        12,
+        6,
+        13,
+        3,
+        11,
+        5
+      ],
+      "printedFigureIds": [
+        2,
+        16,
+        14,
+        15,
+        1,
+        10,
+        8,
+        7,
+        4,
+        9,
+        12,
+        6,
+        13,
+        3,
+        11,
+        5
+      ],
       "constructionRule": "Ordre traditionnel au repos lu RTL (3 glyphes ligne 1 + 13 glyphes ligne 2) sur la p. 12 imp. / PDF p. 13.",
       "usageRule": "Localisation du siège du Ḍamīr selon la demeure propre de chaque figure.",
-      "pdfPages": [13, 14],
-      "printedPages": ["12", "13"],
+      "pdfPages": [
+        13,
+        14
+      ],
+      "printedPages": [
+        "12",
+        "13"
+      ],
       "verificationStatus": "VERIFIED",
       "notes": "Lecture visuelle confirmée (zoom intégral ligne 1 + ligne 2) : bijection exacte 1..16 concordant avec la prose p. 13 imp. / PDF p. 14 qui place الطريق (13) en 13e position et العتبة الداخلة (3) en 14e."
     },
@@ -85,8 +223,12 @@
       "printedFigureIds": [],
       "constructionRule": "8 colonnes verticales superposées (avec signe × en colonne 1).",
       "usageRule": "Ne pas activer automatiquement : alignement/fusion de rangées défectueux à l'impression.",
-      "pdfPages": [57],
-      "printedPages": ["56"],
+      "pdfPages": [
+        57
+      ],
+      "printedPages": [
+        "56"
+      ],
       "verificationStatus": "PRINTING_ANOMALY",
       "notes": "Scan p. 56 imp. / PDF p. 57 : rangées désalignées ou fusionnées (ex. 5 points verticaux en col. 5, 7 rangs en col. 8) empêchant d'extraire 16 figures propres sans deviner."
     },
@@ -98,8 +240,12 @@
       "printedFigureIds": [],
       "constructionRule": "Tableau imprimé en 7 colonnes (au lieu de 8) avec barres/points fusionnés.",
       "usageRule": "Ne pas activer automatiquement : table incomplète et typographie dégradée.",
-      "pdfPages": [57],
-      "printedPages": ["56"],
+      "pdfPages": [
+        57
+      ],
+      "printedPages": [
+        "56"
+      ],
       "verificationStatus": "PRINTING_ANOMALY",
       "notes": "Scan p. 56 imp. / PDF p. 57 : seulement 7 colonnes imprimées, jusqu'à 6 traits empilés et rangées fusionnées/brisées."
     },
@@ -111,8 +257,12 @@
       "printedFigureIds": [],
       "constructionRule": "8 glyphes RTL imprimés dont deux glyphes incomplets à 3 rangs (positions 3 et 8).",
       "usageRule": "Ne pas activer automatiquement : tracés incomplets à l'impression.",
-      "pdfPages": [57],
-      "printedPages": ["56"],
+      "pdfPages": [
+        57
+      ],
+      "printedPages": [
+        "56"
+      ],
       "verificationStatus": "PRINTING_ANOMALY",
       "notes": "Scan p. 56 imp. / PDF p. 57 : séquence RTL imprimée [8, 10, (3 rangs : 122), 3, 7, 5, 9, (3 rangs : 121)]. Les positions 3 et 8 sont tronquées à 3 rangs."
     },
@@ -121,11 +271,26 @@
       "nameAr": "تسكين الكواكب (البيت الشعري ص ٥٧)",
       "nameFr": "Planche planétaire incomplète (p. 57 imp.)",
       "figureIds": [],
-      "printedFigureIds": [12, 1, 15, 11, 4, 13, 10, 6],
+      "printedFigureIds": [
+        12,
+        1,
+        15,
+        11,
+        4,
+        13,
+        10,
+        6
+      ],
       "constructionRule": "8 glyphes imprimés sous le vers « زحل شرى مريخ من شمس / فتزاهرت لعطارة الأقمار الرأس الذنب ».",
       "usageRule": "Ne pas activer automatiquement : 8 glyphes sous 9 noms planétaires.",
-      "pdfPages": [57, 58],
-      "printedPages": ["56", "57"],
+      "pdfPages": [
+        57,
+        58
+      ],
+      "printedPages": [
+        "56",
+        "57"
+      ],
       "verificationStatus": "PRINTING_ANOMALY",
       "notes": "Scan p. 57 imp. / PDF p. 58 : seulement 8 glyphes RTL [12, 1, 15, 11, 4, 13, 10, 6] sous 9 noms planétaires, et la section précédente p. 56 imp. est elle-même altérée."
     }
@@ -137,22 +302,70 @@
       "sourceRef": "Bulūgh al-Amal, Bāb 11 (PDF p. 19 / imp. p. 18) recoupé avec la planche p. 49 imp. / PDF p. 50",
       "verificationStatus": "VERIFIED",
       "entries": [
-        { "figureId": 1, "lettersAr": "ط ذ" },
-        { "figureId": 2, "lettersAr": "ا ف" },
-        { "figureId": 3, "lettersAr": "ز ث" },
-        { "figureId": 4, "lettersAr": "د ر" },
-        { "figureId": 5, "lettersAr": "ي ض" },
-        { "figureId": 6, "lettersAr": "ح خ" },
-        { "figureId": 7, "lettersAr": "ج ق" },
-        { "figureId": 8, "lettersAr": "ب ص" },
-        { "figureId": 9, "lettersAr": "هـ ش" },
-        { "figureId": 10, "lettersAr": "ن" },
-        { "figureId": 11, "lettersAr": "س" },
-        { "figureId": 12, "lettersAr": "و ت" },
-        { "figureId": 13, "lettersAr": "ع" },
-        { "figureId": 14, "lettersAr": "ل غ" },
-        { "figureId": 15, "lettersAr": "م" },
-        { "figureId": 16, "lettersAr": "ك ظ" }
+        {
+          "figureId": 1,
+          "lettersAr": "ط ذ"
+        },
+        {
+          "figureId": 2,
+          "lettersAr": "ا ف"
+        },
+        {
+          "figureId": 3,
+          "lettersAr": "ز ث"
+        },
+        {
+          "figureId": 4,
+          "lettersAr": "د ر"
+        },
+        {
+          "figureId": 5,
+          "lettersAr": "ي ض"
+        },
+        {
+          "figureId": 6,
+          "lettersAr": "ح خ"
+        },
+        {
+          "figureId": 7,
+          "lettersAr": "ج ق"
+        },
+        {
+          "figureId": 8,
+          "lettersAr": "ب ص"
+        },
+        {
+          "figureId": 9,
+          "lettersAr": "هـ ش"
+        },
+        {
+          "figureId": 10,
+          "lettersAr": "ن"
+        },
+        {
+          "figureId": 11,
+          "lettersAr": "س"
+        },
+        {
+          "figureId": 12,
+          "lettersAr": "و ت"
+        },
+        {
+          "figureId": 13,
+          "lettersAr": "ع"
+        },
+        {
+          "figureId": 14,
+          "lettersAr": "ل غ"
+        },
+        {
+          "figureId": 15,
+          "lettersAr": "م"
+        },
+        {
+          "figureId": 16,
+          "lettersAr": "ك ظ"
+        }
       ]
     },
     {
@@ -161,22 +374,70 @@
       "sourceRef": "Bulūgh al-Amal, Bāb 11 (PDF p. 18 / imp. p. 17)",
       "verificationStatus": "PRINTING_ANOMALY",
       "entries": [
-        { "figureId": 2, "lettersAr": "ف" },
-        { "figureId": 8, "lettersAr": "ب ص" },
-        { "figureId": 7, "lettersAr": "ج ق" },
-        { "figureId": 4, "lettersAr": "د ر" },
-        { "figureId": 9, "lettersAr": "ه ش" },
-        { "figureId": 12, "lettersAr": "و ت" },
-        { "figureId": 3, "lettersAr": "ز ث" },
-        { "figureId": 6, "lettersAr": "ح خ" },
-        { "figureId": 1, "lettersAr": "ط ذ" },
-        { "figureId": 5, "lettersAr": "ي ض" },
-        { "figureId": 16, "lettersAr": "ك ظ" },
-        { "figureId": 14, "lettersAr": "ل غ" },
-        { "figureId": 15, "lettersAr": "م" },
-        { "figureId": 10, "lettersAr": "ن" },
-        { "figureId": 11, "lettersAr": "س" },
-        { "figureId": 13, "lettersAr": "ع" }
+        {
+          "figureId": 2,
+          "lettersAr": "ف"
+        },
+        {
+          "figureId": 8,
+          "lettersAr": "ب ص"
+        },
+        {
+          "figureId": 7,
+          "lettersAr": "ج ق"
+        },
+        {
+          "figureId": 4,
+          "lettersAr": "د ر"
+        },
+        {
+          "figureId": 9,
+          "lettersAr": "ه ش"
+        },
+        {
+          "figureId": 12,
+          "lettersAr": "و ت"
+        },
+        {
+          "figureId": 3,
+          "lettersAr": "ز ث"
+        },
+        {
+          "figureId": 6,
+          "lettersAr": "ح خ"
+        },
+        {
+          "figureId": 1,
+          "lettersAr": "ط ذ"
+        },
+        {
+          "figureId": 5,
+          "lettersAr": "ي ض"
+        },
+        {
+          "figureId": 16,
+          "lettersAr": "ك ظ"
+        },
+        {
+          "figureId": 14,
+          "lettersAr": "ل غ"
+        },
+        {
+          "figureId": 15,
+          "lettersAr": "م"
+        },
+        {
+          "figureId": 10,
+          "lettersAr": "ن"
+        },
+        {
+          "figureId": 11,
+          "lettersAr": "س"
+        },
+        {
+          "figureId": 13,
+          "lettersAr": "ع"
+        }
       ]
     },
     {
@@ -185,22 +446,70 @@
       "sourceRef": "Bulūgh al-Amal, planche p. 49 imp. / PDF p. 50 (coquille textuelle mineure sur ID 9 : خصرة خارجة pour نصرة خارجة)",
       "verificationStatus": "VERIFIED",
       "entries": [
-        { "figureId": 1, "lettersAr": "ط ذ" },
-        { "figureId": 2, "lettersAr": "ا ف" },
-        { "figureId": 3, "lettersAr": "ز ث" },
-        { "figureId": 4, "lettersAr": "د ر" },
-        { "figureId": 5, "lettersAr": "ي ض" },
-        { "figureId": 6, "lettersAr": "ح خ" },
-        { "figureId": 7, "lettersAr": "ج ق" },
-        { "figureId": 8, "lettersAr": "ب ص" },
-        { "figureId": 9, "lettersAr": "هـ ش" },
-        { "figureId": 10, "lettersAr": "ن" },
-        { "figureId": 11, "lettersAr": "س" },
-        { "figureId": 12, "lettersAr": "و ت" },
-        { "figureId": 13, "lettersAr": "ع" },
-        { "figureId": 14, "lettersAr": "ل غ" },
-        { "figureId": 15, "lettersAr": "م" },
-        { "figureId": 16, "lettersAr": "ك ظ" }
+        {
+          "figureId": 1,
+          "lettersAr": "ط ذ"
+        },
+        {
+          "figureId": 2,
+          "lettersAr": "ا ف"
+        },
+        {
+          "figureId": 3,
+          "lettersAr": "ز ث"
+        },
+        {
+          "figureId": 4,
+          "lettersAr": "د ر"
+        },
+        {
+          "figureId": 5,
+          "lettersAr": "ي ض"
+        },
+        {
+          "figureId": 6,
+          "lettersAr": "ح خ"
+        },
+        {
+          "figureId": 7,
+          "lettersAr": "ج ق"
+        },
+        {
+          "figureId": 8,
+          "lettersAr": "ب ص"
+        },
+        {
+          "figureId": 9,
+          "lettersAr": "هـ ش"
+        },
+        {
+          "figureId": 10,
+          "lettersAr": "ن"
+        },
+        {
+          "figureId": 11,
+          "lettersAr": "س"
+        },
+        {
+          "figureId": 12,
+          "lettersAr": "و ت"
+        },
+        {
+          "figureId": 13,
+          "lettersAr": "ع"
+        },
+        {
+          "figureId": 14,
+          "lettersAr": "ل غ"
+        },
+        {
+          "figureId": 15,
+          "lettersAr": "م"
+        },
+        {
+          "figureId": 16,
+          "lettersAr": "ك ظ"
+        }
       ]
     }
   ],
@@ -208,26 +517,44 @@
     {
       "id": "bulugh_bab6_directions",
       "description": "Résoudre les anomalies imprimées du Bāb 6 (p. 10 imp. / PDF p. 11) : Est imprime [9, 6, 14, 9] et Nord [13, 6, 5, 12] (doublons sur les IDs 9, 6 et 5 ; figures 1, 2 et 4 absentes). Ne pas corriger par déduction.",
-      "pdfPages": [11],
-      "printedPages": ["10"]
+      "pdfPages": [
+        11
+      ],
+      "printedPages": [
+        "10"
+      ]
     },
     {
       "id": "bulugh_bab8_missing_4",
       "description": "Bāb 8 (p. 11 imp. / PDF p. 12) : seuls 12 glyphes sont imprimés [16, 9, 4, 13, 1, 14, 15, 11, 3, 2, 12, 5] ; retrouver une édition témoin pour les 4 figures manquantes (6, 7, 8, 10).",
-      "pdfPages": [12],
-      "printedPages": ["11"]
+      "pdfPages": [
+        12
+      ],
+      "printedPages": [
+        "11"
+      ]
     },
     {
       "id": "bulugh_daira_pos16",
       "description": "Confirmer si le glyphe 2212 (ID 4 Al-Bayāḍ) en position 16 de تسكين الدائرة (p. 57 imp. / PDF p. 58) est une coquille pour 2121 (ID 16 Qabḍ Dākhil).",
-      "pdfPages": [58],
-      "printedPages": ["57"]
+      "pdfPages": [
+        58
+      ],
+      "printedPages": [
+        "57"
+      ]
     },
     {
       "id": "bulugh_p56_p57_anomalies",
       "description": "Retrouver une édition lisible pour les schémas altérés des pp. 56–57 imp. / PDF pp. 57–58 : Zinātī (rangées fusionnées), Ayqaġ (7 colonnes), Mizāj (glyphes tronqués à 3 rangs pos. 3 et 8) et bandeau planétaire (8 glyphes sous 9 noms).",
-      "pdfPages": [57, 58],
-      "printedPages": ["56", "57"]
+      "pdfPages": [
+        57,
+        58
+      ],
+      "printedPages": [
+        "56",
+        "57"
+      ]
     },
     {
       "id": "bulugh_bazdah_strip_source",
@@ -318,14 +645,14 @@
       "printedPage": "10",
       "arabicTitle": "ختام الباب الخامس — الباب السادس (الجهات) — الباب السابع (العدد والمدد)",
       "frenchTitle": "Fin Bāb 5 • Bāb 6 (Directions) • Bāb 7 (1/2) : Nombres & Durées",
-      "translation": "...le sang (*al-dam*); les figures d’**Eau** désignent le flegme (*al-balgham*); et les figures de **Terre** désignent la bile noire (*al-sawdā’*). Lorsqu’un élément domine dans le thème, le diagnostic lui revient : garde bien cette règle à l’esprit.\n\n### Chapitre sixième (*Al-Bāb al-Sādis*) : Les quatre directions cardinales des figures\n\n*(Relevé visuel exact de la p. 10 imp. / PDF p. 11, lu RTL — **anomalies d'impression conservées sans correction par déduction**)* :\n\n- **Figures orientales (Est / *al-Sharqiyya*) :** Naṣra Khārija [fig:9], ‘Utba Khārija [fig:6], Qabḍ Khārij [fig:14], Naṣra Khārija [fig:9] *(codes : 1122, 1112, 1212, 1122 — doublon ID 9)*.\n- **Figures occidentales (Ouest / *al-Gharbiyya*) :** Al-Ijtimā‘ [fig:11], Al-Ḥumra [fig:7], Rāyat al-Faraḥ [fig:3], Naqī al-Khad [fig:5] *(codes : 2112, 2122, 2111, 1211)*.\n- **Figures septentrionales (Nord / *al-Shamāliyya*) :** Al-Ṭarīq [fig:13], ‘Utba Khārija [fig:6], Naqī al-Khad [fig:5], Naṣra Dākhila [fig:12] *(codes : 1111, 1112, 1211, 2211)*.\n- **Figures méridionales (Sud / *al-Janūbiyya*) :** Al-Ankīs [fig:8], Al-‘Aqla [fig:10], Qabḍ Dākhil [fig:16], Al-Jamā‘a [fig:15] *(codes : 2221, 1221, 2121, 2222)*.\n\n*(Anomalie typographique : les IDs 9, 6 et 5 sont répétés deux fois tandis que les IDs 1, 2 et 4 manquent. Le texte arabe précise lui-même : « وفي بعض هذه الأشكال اختلاف ».)* Connaître ces orientations permet d’indiquer dans quelle direction chercher un objet caché, un bien égaré ou la personne qui fait l’objet de la question.\n\n### Chapitre septième (*Al-Bāb al-Sābi‘*) : Quantités, sommes et délais d’accomplissement\n\nPour estimer le délai de réalisation d’une demande ou le montant d’une somme d’argent (en dirhams ou en dinars) :\n- Trace le thème, compte l’ensemble des points des Mères et retranche-les par tranches de 16 (*usquṭhā 16 16*).\n- Conserve le reste et projette-le sur les quatre rangs de maisons :\n- **Mères (M1–M4):** indiquent les **jours** ou les **heures**;\n- **Filles (M5–M8):** indiquent les **semaines** (ou les jours);\n- **Nièces (M9–M12):** indiquent les **mois** (ou les semaines);\n- **Balances (M13–M16):** indiquent les **années** (ou les mois).\n\n**Calcul par les points élémentaires dans les Mères (M1–M4):**\n- Point de **Feu** seul : **1** jour ou 1 heure;\n- Point d’**Air** (avec Feu) : **2** jours ou 2 heures, comme Al-Ḥumra [fig:7] ou Al-Jawdala [fig:1] selon l’attribution;\n- Point d’**Eau** : **3** jours ou 3 heures, comme Al-Bayāḍ [fig:4];\n- Point de **Terre** : **4** jours ou 4 heures, comme Al-Ankīs [fig:8];\n- Feu + Air réunis, comme dans Naṣra Khārija [fig:9] : **3** jours ou 3 heures;\n- Air + Eau + Terre réunis, comme dans Qabḍ..."
+      "translation": "...le sang (*al-dam*); les figures d’**Eau** désignent le flegme (*al-balgham*); et les figures de **Terre** désignent la bile noire (*al-sawdā’*). Lorsqu’un élément domine dans le thème, le diagnostic lui revient : garde bien cette règle à l’esprit.\n\n### Chapitre sixième (*Al-Bāb al-Sādis*) : Les quatre directions cardinales des figures\n\n- **Figures orientales (Est / *al-Sharqiyya*) :** Naṣra Khārija [fig:9], ‘Utba Khārija [fig:6], Qabḍ Khārij [fig:14], Naṣra Khārija [fig:9].\n- **Figures occidentales (Ouest / *al-Gharbiyya*) :** Al-Ijtimā‘ [fig:11], Al-Ḥumra [fig:7], Rāyat al-Faraḥ [fig:3], Naqī al-Khad [fig:5].\n- **Figures septentrionales (Nord / *al-Shamāliyya*) :** Al-Ṭarīq [fig:13], ‘Utba Khārija [fig:6], Naqī al-Khad [fig:5], Naṣra Dākhila [fig:12].\n- **Figures méridionales (Sud / *al-Janūbiyya*) :** Al-Ankīs [fig:8], Al-‘Aqla [fig:10], Qabḍ Dākhil [fig:16], Al-Jamā‘a [fig:15].\n\n« Et il existe une divergence au sujet de certaines de ces figures (وفي بعض هذه الأشكال اختلاف). » Connaître ces orientations permet d’indiquer dans quelle direction chercher un objet caché, un bien égaré ou la personne qui fait l’objet de la question.\n\n### Chapitre septième (*Al-Bāb al-Sābi‘*) : Quantités, sommes et délais d’accomplissement\n\nPour estimer le délai de réalisation d’une demande ou le montant d’une somme d’argent (en dirhams ou en dinars) :\n- Trace le thème, compte l’ensemble des points des Mères et retranche-les par tranches de 16 (*usquṭhā 16 16*).\n- Conserve le reste et projette-le sur les quatre rangs de maisons :\n- **Mères (M1–M4):** indiquent les **jours** ou les **heures**;\n- **Filles (M5–M8):** indiquent les **semaines** (ou les jours);\n- **Nièces (M9–M12):** indiquent les **mois** (ou les semaines);\n- **Balances (M13–M16):** indiquent les **années** (ou les mois).\n\n**Calcul par les points élémentaires dans les Mères (M1–M4):**\n- Point de **Feu** seul : **1** jour ou 1 heure;\n- Point d’**Air** (avec Feu) : **2** jours ou 2 heures, comme Al-Ḥumra [fig:7] ou Al-Jawdala [fig:1] selon l’attribution;\n- Point d’**Eau** : **3** jours ou 3 heures, comme Al-Bayāḍ [fig:4];\n- Point de **Terre** : **4** jours ou 4 heures, comme Al-Ankīs [fig:8];\n- Feu + Air réunis, comme dans Naṣra Khārija [fig:9] : **3** jours ou 3 heures;\n- Air + Eau + Terre réunis, comme dans Qabḍ..."
     },
     {
       "pdfPage": 12,
       "printedPage": "11",
       "arabicTitle": "ختام الباب السابع (الآحاد والعشرات والمئات والألوف) — بداية الباب الثامن (التسكين والأيام)",
       "frenchTitle": "Fin Bāb 7 (Échelles des durées et sommes) • Bāb 8 (1/2) : Taskīn & Jours",
-      "translation": "...Dākhil [fig:16] : **9** jours ou 9 heures;\n- Les quatre éléments réunis ensemble, comme dans Al-Ṭarīq [fig:13] : **10** jours ou 10 heures (il en va de même pour Al-Ijtimā‘ [fig:11] et Al-Jamā‘a [fig:15], en retranchant de 16 en 16).\n\n**Dans les autres rangs de maisons:**\n- **Filles (M5–M8 — les semaines):** observe les rangs actifs de la figure (Feu = 1, Air = 2, Eau = 3, Terre = 4) et additionne leurs valeurs en semaines. Si les quatre éléments sont réunis comme dans Al-Ṭarīq [fig:13], cela donne 10 semaines.\n- **Nièces (M9–M12 — les mois):** si le reste vaut 9, 10, 11 ou 12, il tombe dans les Nièces; additionne de la même façon les valeurs élémentaires de la figure pour obtenir le nombre de mois.\n- **Balances (M13–M16 — les années):** si le reste tombe en 13e, 14e, 15e ou 16e maison, le total obtenu indique le nombre d’années.\n\n**Calcul des sommes d’argent (dirhams et dinars):**\n- **Mères (M1–M4):** valent les **unités** (1 point de Feu = 1 dirham ou 1 dinar);\n- **Filles (M5–M8):** valent les **dizaines** (10 dirhams ou 10 dinars);\n- **Nièces (M9–M12):** valent les **centaines**;\n- **Balances (M13–M16):** valent les **milliers**.\n\nRetiens bien cette échelle pour évaluer les quantités avec justesse.\n\n### Chapitre huitième (*Al-Bāb al-Thāmin*) : Le *Taskīn* des portraits et des jours\n\n*(Anomalie d'impression relevée visuellement sur la p. 11 imp. / PDF p. 12 — seuls **12 glyphes** sont imprimés, lus RTL)* :\n- Qabḍ Dākhil [fig:16] • Naṣra Khārija [fig:9] • Al-Bayāḍ [fig:4] • Al-Ṭarīq [fig:13] • Al-Jawdala [fig:1] • Qabḍ Khārij [fig:14] • Al-Jamā‘a [fig:15] • Al-Ijtimā‘ [fig:11] • Rāyat al-Faraḥ [fig:3] • Al-Iḥyān [fig:2] • Naṣra Dākhila [fig:12] • Naqī al-Khad [fig:5].\n\n*(Quatre figures manquent dans ce tirage : ‘Utba Khārija [fig:6], Al-Ḥumra [fig:7], Al-Ankīs [fig:8] et Al-‘Aqla [fig:10]. Ce tableau reste en attente et n'est pas remplacé automatiquement par l'ordre Bazdaḥ.)*\n\nL’utilité de ce *Taskīn* est d’identifier la personne concernée ainsi que le moment précis où..."
+      "translation": "...Dākhil [fig:16] : **9** jours ou 9 heures;\n- Les quatre éléments réunis ensemble, comme dans Al-Ṭarīq [fig:13] : **10** jours ou 10 heures (il en va de même pour Al-Ijtimā‘ [fig:11] et Al-Jamā‘a [fig:15], en retranchant de 16 en 16).\n\n**Dans les autres rangs de maisons:**\n- **Filles (M5–M8 — les semaines):** observe les rangs actifs de la figure (Feu = 1, Air = 2, Eau = 3, Terre = 4) et additionne leurs valeurs en semaines. Si les quatre éléments sont réunis comme dans Al-Ṭarīq [fig:13], cela donne 10 semaines.\n- **Nièces (M9–M12 — les mois):** si le reste vaut 9, 10, 11 ou 12, il tombe dans les Nièces; additionne de la même façon les valeurs élémentaires de la figure pour obtenir le nombre de mois.\n- **Balances (M13–M16 — les années):** si le reste tombe en 13e, 14e, 15e ou 16e maison, le total obtenu indique le nombre d’années.\n\n**Calcul des sommes d’argent (dirhams et dinars):**\n- **Mères (M1–M4):** valent les **unités** (1 point de Feu = 1 dirham ou 1 dinar);\n- **Filles (M5–M8):** valent les **dizaines** (10 dirhams ou 10 dinars);\n- **Nièces (M9–M12):** valent les **centaines**;\n- **Balances (M13–M16):** valent les **milliers**.\n\nRetiens bien cette échelle pour évaluer les quantités avec justesse.\n\n### Chapitre huitième (*Al-Bāb al-Thāmin*) : Le *Taskīn* des portraits et des jours\n\n- Qabḍ Dākhil [fig:16] • Naṣra Khārija [fig:9] • Al-Bayāḍ [fig:4] • Al-Ṭarīq [fig:13] • Al-Jawdala [fig:1] • Qabḍ Khārij [fig:14] • Al-Jamā‘a [fig:15] • Al-Ijtimā‘ [fig:11] • Rāyat al-Faraḥ [fig:3] • Al-Iḥyān [fig:2] • Naṣra Dākhila [fig:12] • Naqī al-Khad [fig:5].\n\nL’utilité de ce *Taskīn* est d’identifier la personne concernée ainsi que le moment précis où..."
     },
     {
       "pdfPage": 13,
@@ -367,14 +694,14 @@
       "printedPage": "17",
       "arabicTitle": "ختام الباب العاشر — الباب الحادي عشر (في تسكين الحروف — نسخة الناسخ)",
       "frenchTitle": "Fin Bāb 10 (M15 mixte / Jamā‘a) • Bāb 11 (1/2) : Taskīn al-Ḥurūf (copiste)",
-      "translation": "...Ḍamīr. »\n\nSi les pointes de Feu et de Terre se trouvent réunies dans la 15e maison, cette voie reste valable bien que faible : le point de Feu est alors prioritaire pour le cheminement en raison de sa hauteur et de sa noblesse. Certains font marcher les deux jusqu'à ce que l'une se pose dans les Mères et l'autre dans les Filles, puis engendrent d'elles une figure sur laquelle ils opèrent comme indiqué; d'autres forment avec elles une triplicité (muthallatha) et parlent d'après elle.\n\nL'avis choisi est de ne faire marcher que la pointe de Feu.\n\nSi les pointes d'Air et d'Eau sont réunies — c'est-à-dire si M15 est Al-Ijtimā‘ [fig:11] — certains font marcher la pointe d'Eau, mais cela est faible; l'avis choisi est de ne pas marcher avec elle et de passer à l'une des autres méthodes mentionnées; certains comptent les points des seize maisons.\n\nQuant à Al-Jamā‘a [fig:15], s'il entre en 15e maison, on ne peut pas faire marcher le point en raison de la fermeture des points (« li-qafl al-nuqṭa ») : tu dois donc soit en faire une triplicité (muthallatha) et parler selon ce qu'elle implique, soit passer à l'une des autres méthodes d'extraction du Ḍamīr.\nVoilà ce qu'il en était de la connaissance du Ḍamīr : nous t'avons dévoilé les arcanes de cet art, comprends-le donc !\n\n### CHAPITRE ONZIÈME (Al-Bāb al-Ḥādī ‘Ashar) : Du Taskīn al-Ḥurūf (attribution des lettres aux figures).\nGrille des lettres telle qu'imprimée dans la variante du copiste (p. 17 imp. / PDF p. 18, lue de droite à gauche — **anomalies typographiques relevées : ا omis devant ف en position 1, espace blanc et décalage d'alignement autour de ج ق sur la 1re rangée**) :\n• Rangée supérieure :\n1. ف (Fā’ — ا omis à l'impression) → Al-Iḥyān [fig:2]\n2. ب ص (Bā’, Ṣād) → Al-Ankīs [fig:8]\n3. ج ق (Jīm, Qāf — espacement décalé) → Al-Ḥumra [fig:7]\n4. د ر (Dāl, Rā’) → Al-Bayāḍ [fig:4]\n5. ه ش (Hā’, Shīn) → Naṣra Khārija [fig:9]\n6. و ت (Wāw, Tā’) → Naṣra Dākhila [fig:12]\n7. ز ث (Zāy, Thā’) → Rāyat al-Faraḥ [fig:3]\n8. ح خ (Ḥā’, Khā’) → ‘Utba Khārija [fig:6]\n• Rangée inférieure :\n9. ط ذ (Ṭā’, Dhāl) → Al-Jawdala [fig:1]\n10. ي ض (Yā’, Ḍād) → Naqī al-Khad [fig:5]\n11. ك ظ (Kāf, Ẓā’) → Qabḍ Dākhil [fig:16]\n12. ل غ (Lām, Ghayn) → Qabḍ Khārij [fig:14]\n13. م (Mīm) → Al-Jamā‘a [fig:15]\n14. ن (Nūn) → Al-‘Aqla [fig:10]\n15. س (Sīn) → Al-Ijtimā‘ [fig:11]\n16. ع (‘Ayn) → Al-Ṭarīq [fig:13]\n\nCe Taskīn a une disposition différente de celle qui figure dans la copie de l'auteur, laquelle...\n\n[taskin:Taskīn al-Ḥurūf — Copiste tel qu'imprimé p. 17 imp. (anomalie)|2=ف,8=ب ص,7=ج ق,4=د ر,9=ه ش,12=و ت,3=ز ث,6=ح خ,1=ط ذ,5=ي ض,16=ك ظ,14=ل غ,15=م,10=ن,11=س,13=ع]"
+      "translation": "...Ḍamīr. »\n\nSi les pointes de Feu et de Terre se trouvent réunies dans la 15e maison, cette voie reste valable bien que faible : le point de Feu est alors prioritaire pour le cheminement en raison de sa hauteur et de sa noblesse. Certains font marcher les deux jusqu'à ce que l'une se pose dans les Mères et l'autre dans les Filles, puis engendrent d'elles une figure sur laquelle ils opèrent comme indiqué; d'autres forment avec elles une triplicité (muthallatha) et parlent d'après elle.\n\nL'avis choisi est de ne faire marcher que la pointe de Feu.\n\nSi les pointes d'Air et d'Eau sont réunies — c'est-à-dire si M15 est Al-Ijtimā‘ [fig:11] — certains font marcher la pointe d'Eau, mais cela est faible; l'avis choisi est de ne pas marcher avec elle et de passer à l'une des autres méthodes mentionnées; certains comptent les points des seize maisons.\n\nQuant à Al-Jamā‘a [fig:15], s'il entre en 15e maison, on ne peut pas faire marcher le point en raison de la fermeture des points (« li-qafl al-nuqṭa ») : tu dois donc soit en faire une triplicité (muthallatha) et parler selon ce qu'elle implique, soit passer à l'une des autres méthodes d'extraction du Ḍamīr.\nVoilà ce qu'il en était de la connaissance du Ḍamīr : nous t'avons dévoilé les arcanes de cet art, comprends-le donc !\n\n### CHAPITRE ONZIÈME (Al-Bāb al-Ḥādī ‘Ashar) : Du Taskīn al-Ḥurūf (attribution des lettres aux figures).\nGrille des lettres (variante du copiste, p. 17 imp.) :\n• Rangée supérieure :\n1. ف (Fā’) → Al-Iḥyān [fig:2]\n2. ب ص (Bā’, Ṣād) → Al-Ankīs [fig:8]\n3. ج ق (Jīm, Qāf) → Al-Ḥumra [fig:7]\n4. د ر (Dāl, Rā’) → Al-Bayāḍ [fig:4]\n5. ه ش (Hā’, Shīn) → Naṣra Khārija [fig:9]\n6. و ت (Wāw, Tā’) → Naṣra Dākhila [fig:12]\n7. ز ث (Zāy, Thā’) → Rāyat al-Faraḥ [fig:3]\n8. ح خ (Ḥā’, Khā’) → ‘Utba Khārija [fig:6]\n• Rangée inférieure :\n9. ط ذ (Ṭā’, Dhāl) → Al-Jawdala [fig:1]\n10. ي ض (Yā’, Ḍād) → Naqī al-Khad [fig:5]\n11. ك ظ (Kāf, Ẓā’) → Qabḍ Dākhil [fig:16]\n12. ل غ (Lām, Ghayn) → Qabḍ Khārij [fig:14]\n13. م (Mīm) → Al-Jamā‘a [fig:15]\n14. ن (Nūn) → Al-‘Aqla [fig:10]\n15. س (Sīn) → Al-Ijtimā‘ [fig:11]\n16. ع (‘Ayn) → Al-Ṭarīq [fig:13]\n\nCe Taskīn a une disposition différente de celle qui figure dans la copie de l'auteur, laquelle...\n\n[taskin:Taskīn al-Ḥurūf — Copiste (p. 17 imp.)|2=ف,8=ب ص,7=ج ق,4=د ر,9=ه ش,12=و ت,3=ز ث,6=ح خ,1=ط ذ,5=ي ض,16=ك ظ,14=ل غ,15=م,10=ن,11=س,13=ع]"
     },
     {
       "pdfPage": 19,
       "printedPage": "18",
       "arabicTitle": "تتمة الباب الحادي عشر (تسكين الجودلة للمؤلف) — الباب الثاني عشر (اشتقاق الاسم)",
       "frenchTitle": "Fin Bāb 11 (Taskīn al-Jawdala) • Bāb 12 (1/2) : Extraction du Nom",
-      "translation": "...est la suivante :\n\nGrille de l'auteur (« Taskīn al-Jawdala [fig:1] » — تسكين الجودلة, p. 18 imp. / PDF p. 19, de droite à gauche ; **recoupée avec la planche p. 49 imp. — seule coquille typographique p. 18 imp. : la case 10 imprime « ب » au lieu de « ن »**) :\n• Rangée supérieure :\n1. ط ذ (Ṭā’, Dhāl) → Al-Jawdala [fig:1]\n2. ا ف (Alif, Fā’) → Al-Iḥyān [fig:2]\n3. ز ث (Zāy, Thā’) → Rāyat al-Faraḥ [fig:3]\n4. د ر (Dāl, Rā’) → Al-Bayāḍ [fig:4]\n5. ي ض (Yā’, Ḍād) → Naqī al-Khad [fig:5]\n6. ح خ (Ḥā’, Khā’) → ‘Utba Khārija [fig:6]\n7. ج ق (Jīm, Qāf) → Al-Ḥumra [fig:7]\n8. ب ص (Bā’, Ṣād) → Al-Ankīs [fig:8]\n• Rangée inférieure :\n9. هـ ش (Hā’, Shīn) → Naṣra Khārija [fig:9]\n10. ن (Nūn) *(imprimé « ب » par coquille p. 18 imp., confirmé « ن » p. 49 imp.)* → Al-‘Aqla [fig:10]\n11. س (Sīn) → Al-Ijtimā‘ [fig:11]\n12. و ت (Wāw, Tā’) → Naṣra Dākhila [fig:12]\n13. ع (‘Ayn) → Al-Ṭarīq [fig:13]\n14. ل غ (Lām, Ghayn) → Qabḍ Khārij [fig:14]\n15. م (Mīm) → Al-Jamā‘a [fig:15]\n16. ك ظ (Kāf, Ẓā’) → Qabḍ Dākhil [fig:16]\n\n« Et le Taskīn de l'auteur est celui appelé Taskīn al-Jawdala [fig:1]. »\nAux figures mobiles (al-munqaliba) on a attribué deux lettres, et aux figures fixes (al-thawābit) une seule lettre. Le but de ce Taskīn est de connaître le nom de la personne ou chose objet de la question et de l'en dériver; nous exposerons dans le chapitre suivant comment dériver ce nom et les méthodes qui y mènent.\n\n### CHAPITRE DOUZIÈME (Al-Bāb al-Thānī ‘Ashar) : De la dérivation du nom de l'objet/personne demandée.\nIl comporte de nombreuses voies qui ne conviennent pas toutes à cet abrégé; nous en citerons une partie parmi les plus fiables :\n- 1re Méthode : Suis la pointe jusqu'aux maisons ;\n- Si l'une d'elles s'installe dans le thème, il s'y trouve une part des lettres et du nom ;\n- Ajoute-lui alors M11, M12 et M15, prends leurs lettres et dérives-en le nom. Si tu ne trouves aucune figure posée dans sa maison, prends celle où s'est terminée la pointe et ajoute-lui les figures de la pointe — c'est-à-dire les Nièces (M9–M12) — prends leurs lettres et compose le nom : sa forme exacte en sortira.\n• 2e Méthode (celle qui fait autorité) : Prends les quatre Awtād (M1, M4, M7, M10) et engendre...\n\n[taskin:Taskīn al-Jawdala — Vérifié (Bāb 11 + p. 49 imp.)|1=ط ذ,2=ا ف,3=ز ث,4=د ر,5=ي ض,6=ح خ,7=ج ق,8=ب ص,9=هـ ش,10=ن,11=س,12=و ت,13=ع,14=ل غ,15=م,16=ك ظ]"
+      "translation": "...est la suivante :\n\nGrille de l'auteur (« Taskīn al-Jawdala [fig:1] » — تسكين الجودلة) :\n• Rangée supérieure :\n1. ط ذ (Ṭā’, Dhāl) → Al-Jawdala [fig:1]\n2. ا ف (Alif, Fā’) → Al-Iḥyān [fig:2]\n3. ز ث (Zāy, Thā’) → Rāyat al-Faraḥ [fig:3]\n4. د ر (Dāl, Rā’) → Al-Bayāḍ [fig:4]\n5. ي ض (Yā’, Ḍād) → Naqī al-Khad [fig:5]\n6. ح خ (Ḥā’, Khā’) → ‘Utba Khārija [fig:6]\n7. ج ق (Jīm, Qāf) → Al-Ḥumra [fig:7]\n8. ب ص (Bā’, Ṣād) → Al-Ankīs [fig:8]\n• Rangée inférieure :\n9. هـ ش (Hā’, Shīn) → Naṣra Khārija [fig:9]\n10. ن (Nūn) → Al-‘Aqla [fig:10]\n11. س (Sīn) → Al-Ijtimā‘ [fig:11]\n12. و ت (Wāw, Tā’) → Naṣra Dākhila [fig:12]\n13. ع (‘Ayn) → Al-Ṭarīq [fig:13]\n14. ل غ (Lām, Ghayn) → Qabḍ Khārij [fig:14]\n15. م (Mīm) → Al-Jamā‘a [fig:15]\n16. ك ظ (Kāf, Ẓā’) → Qabḍ Dākhil [fig:16]\n\n« Et le Taskīn de l'auteur est celui appelé Taskīn al-Jawdala [fig:1]. »\nAux figures mobiles (al-munqaliba) on a attribué deux lettres, et aux figures fixes (al-thawābit) une seule lettre. Le but de ce Taskīn est de connaître le nom de la personne ou chose objet de la question et de l'en dériver; nous exposerons dans le chapitre suivant comment dériver ce nom et les méthodes qui y mènent.\n\n### CHAPITRE DOUZIÈME (Al-Bāb al-Thānī ‘Ashar) : De la dérivation du nom de l'objet/personne demandée.\nIl comporte de nombreuses voies qui ne conviennent pas toutes à cet abrégé; nous en citerons une partie parmi les plus fiables :\n- 1re Méthode : Suis la pointe jusqu'aux maisons ;\n- Si l'une d'elles s'installe dans le thème, il s'y trouve une part des lettres et du nom ;\n- Ajoute-lui alors M11, M12 et M15, prends leurs lettres et dérives-en le nom. Si tu ne trouves aucune figure posée dans sa maison, prends celle où s'est terminée la pointe et ajoute-lui les figures de la pointe — c'est-à-dire les Nièces (M9–M12) — prends leurs lettres et compose le nom : sa forme exacte en sortira.\n• 2e Méthode (celle qui fait autorité) : Prends les quatre Awtād (M1, M4, M7, M10) et engendre...\n\n[taskin:Taskīn al-Jawdala (Bāb 11)|1=ط ذ,2=ا ف,3=ز ث,4=د ر,5=ي ض,6=ح خ,7=ج ق,8=ب ص,9=هـ ش,10=ن,11=س,12=و ت,13=ع,14=ل غ,15=م,16=ك ظ]"
     },
     {
       "pdfPage": 20,
@@ -591,14 +918,14 @@
       "printedPage": "49",
       "arabicTitle": "ختام فصل المدينة المحاصرة — لوحة أشكال الرمل وأسماؤها وحروفها — بداية فائدة",
       "frenchTitle": "Fin Ville assiégée • Planche des 16 Figures (p. 49 imp.) • Début Fā’ida",
-      "translation": "-...(suite de la Ville assiégée):...habitants ;\n- Si Al-Bayāḍ [fig:4] abonde, ses habitants sont saufs en toute sécurité ;\n- Si Al-Ankīs [fig:8] abonde, du sang coule en elle parmi ses habitants ;\n- Si ‘Utba Khārija [fig:6] abonde, elle demeure sous le siège ;\n- Si Al-Ijtimā‘ [fig:11] abonde, ses habitants triomphent de leur ennemi ;\n- Si Al-‘Aqla [fig:10] abonde, ils concluent la paix ;\n- Si Qabḍ Dākhil [fig:16] abonde, on prélève des dinars sur ses habitants et l'on craint pour eux ;\n- Et si [la figure néfaste correspondante — espace laissé en blanc dans l'édition imprimée] abonde, tous ceux qui s'y trouvent sont tués.\n\nEt Dieu seul détient la science exacte; c’est vers Lui que tout retourne. Fin (تم).\n\nVOICI LES FIGURES DU RAMAL, LEURS NOMS ET LEURS LETTRES (هذه أشكال الرمل وأسماؤها وحروفها) :\n*(Tableau 4 × 4 vérifié visuellement sur la p. 49 imp. / PDF p. 50, lu de droite à gauche — tous les 16 glyphes et les 28 lettres sont conformes au Taskīn al-Jawdala, y compris « ن » pour Al-‘Aqla [fig:10] ; seule coquille textuelle : « خصرة خارجة » imprimé au lieu de « نصرة خارجة » pour ID 9)* :\n• Rangée 1:\n1. Al-Jawdala (الجودله) [fig:1] : [fig:1] | Lettres : ط ذ\n2. Al-Iḥyān (الاحيان) [fig:2] : [fig:2] | Lettres : ا ف\n3. Rāyat al-Faraḥ (راية الفرح) [fig:3] : [fig:3] | Lettres : ز ث\n4. Al-Bayāḍ (البياض) [fig:4] : [fig:4] | Lettres : د ر\n• Rangée 2:\n5. Naqī al-Khad (نقي الخد) [fig:5] : [fig:5] | Lettres : ي ض\n6. ‘Utba Khārija (عتبة خارجة) [fig:6] : [fig:6] | Lettres : ح خ\n7. Al-Ḥumra (حمرة) [fig:7] : [fig:7] | Lettres : ج ق\n8. Al-Ankīs (انكيس) [fig:8] : [fig:8] | Lettres : ب ص\n• Rangée 3:\n9. Naṣra Khārija [fig:9] *(coquille imprimée « خصرة خارجة »)* : [fig:9] | Lettres : هـ ش\n10. Al-‘Aqla (عقلة) [fig:10] : [fig:10] | Lettre : ن\n11. Al-Ijtimā‘ (اجتماع) [fig:11] : [fig:11] | Lettre : س\n12. Naṣra Dākhila (نصرة داخلة) [fig:12] : [fig:12] | Lettres : و ت\n• Rangée 4:\n13. Al-Ṭarīq (طريق) [fig:13] : [fig:13] | Lettre : ع\n14. Qabḍ Khārij (قبض خارج) [fig:14] : [fig:14] | Lettres : ل غ\n15. Al-Jamā‘a (جماعة) [fig:15] : [fig:15] | Lettre : م\n16. Qabḍ Dākhil (قبض داخل) [fig:16] : [fig:16] | Lettres : ك ظ\n\nUTILITÉ (Fā’ida) : Sache que la science du Ramal est une science noble à l'origine authentique..."
+      "translation": "-...(suite de la Ville assiégée):...habitants ;\n- Si Al-Bayāḍ [fig:4] abonde, ses habitants sont saufs en toute sécurité ;\n- Si Al-Ankīs [fig:8] abonde, du sang coule en elle parmi ses habitants ;\n- Si ‘Utba Khārija [fig:6] abonde, elle demeure sous le siège ;\n- Si Al-Ijtimā‘ [fig:11] abonde, ses habitants triomphent de leur ennemi ;\n- Si Al-‘Aqla [fig:10] abonde, ils concluent la paix ;\n- Si Qabḍ Dākhil [fig:16] abonde, on prélève des dinars sur ses habitants et l'on craint pour eux ;\n- Et si [la figure néfaste correspondante — espace laissé en blanc dans l'édition imprimée] abonde, tous ceux qui s'y trouvent sont tués.\n\nEt Dieu seul détient la science exacte; c’est vers Lui que tout retourne. Fin (تم).\n\nVOICI LES FIGURES DU RAMAL, LEURS NOMS ET LEURS LETTRES (هذه أشكال الرمل وأسماؤها وحروفها) :\n• Rangée 1:\n1. Al-Jawdala (الجودله) [fig:1] : [fig:1] | Lettres : ط ذ\n2. Al-Iḥyān (الاحيان) [fig:2] : [fig:2] | Lettres : ا ف\n3. Rāyat al-Faraḥ (راية الفرح) [fig:3] : [fig:3] | Lettres : ز ث\n4. Al-Bayāḍ (البياض) [fig:4] : [fig:4] | Lettres : د ر\n• Rangée 2:\n5. Naqī al-Khad (نقي الخد) [fig:5] : [fig:5] | Lettres : ي ض\n6. ‘Utba Khārija (عتبة خارجة) [fig:6] : [fig:6] | Lettres : ح خ\n7. Al-Ḥumra (حمرة) [fig:7] : [fig:7] | Lettres : ج ق\n8. Al-Ankīs (انكيس) [fig:8] : [fig:8] | Lettres : ب ص\n• Rangée 3:\n9. Naṣra Khārija [fig:9] : [fig:9] | Lettres : هـ ش\n10. Al-‘Aqla (عقلة) [fig:10] : [fig:10] | Lettre : ن\n11. Al-Ijtimā‘ (اجتماع) [fig:11] : [fig:11] | Lettre : س\n12. Naṣra Dākhila (نصرة داخلة) [fig:12] : [fig:12] | Lettres : و ت\n• Rangée 4:\n13. Al-Ṭarīq (طريق) [fig:13] : [fig:13] | Lettre : ع\n14. Qabḍ Khārij (قبض خارج) [fig:14] : [fig:14] | Lettres : ل غ\n15. Al-Jamā‘a (جماعة) [fig:15] : [fig:15] | Lettre : م\n16. Qabḍ Dākhil (قبض داخل) [fig:16] : [fig:16] | Lettres : ك ظ\n\nUTILITÉ (Fā’ida) : Sache que la science du Ramal est une science noble à l'origine authentique..."
     },
     {
       "pdfPage": 51,
       "printedPage": "50",
       "arabicTitle": "تابع الفائدة: أعداد الأشكال (بزدح والمضاعفات) — مدخل النسبة وأبيات البيوت",
       "frenchTitle": "Suite Fā’ida : Nombres des 16 Figures (1 à 136) & Vers du Cercle des Maisons",
-      "translation": "...et véritable; de nobles traditions (aḥādīth) ont été rapportées à son sujet et sa valeur est trop élevée pour être décrite.\n\nSache que si tu la recherches, tu n'en seras pas digne tant que tu n'auras pas affiné ton intelligence, élargi tes pensées et purifié ton for intérieur ou évité de le corrompre; car Dieu — qu'Il soit glorifié et exalté — n'a pas restreint cette science au savant pieux, mais elle se trouve aussi bien entre les mains du vertueux que du pervers.\n\nÔ toi qui comprends mon propos, médite son sens et recherche ses subtilités : tu y verras la science tout entière rassemblée comme tu le désires. Connais d'abord les figures et leurs nombres, les voici :\n\n• Rangée supérieure (10 figures, de droite à gauche, avec nombre triangulaire au-dessus et multiple de 3 au-dessous) :\n1. Al-Jawdala [fig:1] : 1 / 3\n2. Al-Iḥyān [fig:2] : 3 / 6\n3. Rāyat al-Faraḥ [fig:3] : 6 / 9\n4. Al-Bayāḍ [fig:4] : 10 / 12\n5. Al-Ṭarīq [fig:13] : 15 / 15\n6. ‘Utba Khārija [fig:6] : 21 / 18\n7. Al-Ḥumra [fig:7] : 28 / 12 [coquille imprimée pour 21]\n8. Al-Ankīs [fig:8] : 36 / 24\n9. Naṣra Khārija [fig:9] : 45 / 27\n10. Al-‘Aqla [fig:10] : 55 / 30\n• Rangée inférieure (6 figures, de droite à gauche) :\n11. Al-Ijtimā‘ [fig:11] : 66 / 33\n12. Naṣra Dākhila [fig:12] : 78 / 36\n13. Al-Ṭarīq [fig:13] : 91 / 39\n14. Qabḍ Khārij [fig:14] : 105 / 42\n15. Al-Jamā‘a [fig:15] : 120 / 45\n16. Qabḍ Dākhil [fig:16] : 136 / 48\n\nCeci constitue la plus grande porte d'entrée pour trancher la durée (qaṭ‘ al-mudda). Sache que le fondement de la science est la science du rapport (al-nisba), qui consiste à considérer les maisons et les rangs en comptant vers la figure qui s'est déplacée depuis sa demeure, et ce qu'est le maître du lieu par rapport à cette figure dans le rapport selon le cours du Cercle (sayr al-dā’ira), le voici :\n« Vie et gain, fraternité et père, / enfants, maladie, couche conjugale et tombe (حياة وكسب والأخاء ووالد * بنون وسقم والفراش وذو القبر)..."
+      "translation": "...et véritable; de nobles traditions (aḥādīth) ont été rapportées à son sujet et sa valeur est trop élevée pour être décrite.\n\nSache que si tu la recherches, tu n'en seras pas digne tant que tu n'auras pas affiné ton intelligence, élargi tes pensées et purifié ton for intérieur ou évité de le corrompre; car Dieu — qu'Il soit glorifié et exalté — n'a pas restreint cette science au savant pieux, mais elle se trouve aussi bien entre les mains du vertueux que du pervers.\n\nÔ toi qui comprends mon propos, médite son sens et recherche ses subtilités : tu y verras la science tout entière rassemblée comme tu le désires. Connais d'abord les figures et leurs nombres, les voici :\n\n• Rangée supérieure (10 figures, de droite à gauche, avec nombre triangulaire au-dessus et multiple de 3 au-dessous) :\n1. Al-Jawdala [fig:1] : 1 / 3\n2. Al-Iḥyān [fig:2] : 3 / 6\n3. Rāyat al-Faraḥ [fig:3] : 6 / 9\n4. Al-Bayāḍ [fig:4] : 10 / 12\n5. Al-Ṭarīq [fig:13] : 15 / 15\n6. ‘Utba Khārija [fig:6] : 21 / 18\n7. Al-Ḥumra [fig:7] : 28 / 12\n8. Al-Ankīs [fig:8] : 36 / 24\n9. Naṣra Khārija [fig:9] : 45 / 27\n10. Al-‘Aqla [fig:10] : 55 / 30\n• Rangée inférieure (6 figures, de droite à gauche) :\n11. Al-Ijtimā‘ [fig:11] : 66 / 33\n12. Naṣra Dākhila [fig:12] : 78 / 36\n13. Al-Ṭarīq [fig:13] : 91 / 39\n14. Qabḍ Khārij [fig:14] : 105 / 42\n15. Al-Jamā‘a [fig:15] : 120 / 45\n16. Qabḍ Dākhil [fig:16] : 136 / 48\n\nCeci constitue la plus grande porte d'entrée pour trancher la durée (qaṭ‘ al-mudda). Sache que le fondement de la science est la science du rapport (al-nisba), qui consiste à considérer les maisons et les rangs en comptant vers la figure qui s'est déplacée depuis sa demeure, et ce qu'est le maître du lieu par rapport à cette figure dans le rapport selon le cours du Cercle (sayr al-dā’ira), le voici :\n« Vie et gain, fraternité et père, / enfants, maladie, couche conjugale et tombe (حياة وكسب والأخاء ووالد * بنون وسقم والفراش وذو القبر)..."
     },
     {
       "pdfPage": 52,
@@ -640,14 +967,14 @@
       "printedPage": "56",
       "arabicTitle": "ختام فائدة العناصر — باب في بيان التسكين (الشكنا للزناتي، أيقغ، المزاج والكوكب)",
       "frenchTitle": "Fin Fā’ida Éléments • Bāb fī Bayān al-Taskīn (Zinātī, Ayqaġ, Mizāj / Kawākib)",
-      "translation": "-...le demandeur et l'objet demandé ;\n- Si l'Air domine, il indique la Parole (nuṭq) — dis alors que la Parole a précédé le Regard ;\n- Si l'Eau domine, tu jugeras par la Conjonction (ittiṣāl) ;\n- Et si la Terre l'emporte sur l'ensemble, tu jugeras par l'éloignement et la Séparation (infiṣāl). Puis ces jugements sont suspendus à la perspicacité du juge. Fin.\n\nCHAPITRE SUR L'EXPLICATION DU TASKĪN (باب في بيان التسكين) — *(anomalies d'impression relevées visuellement sur la p. 56 imp. / PDF p. 57 ; aucune liste reconstruite par déduction)* :\n\n1. TASKĪN AL-SHAKNĀ D'AL-ZINĀTĪ (تسكين الشكنا للزناتي) :\nTableau imprimé sur 8 colonnes doubles superposées (signe « × » en colonne 1), présentant des rangées désalignées ou fusionnées (ex. 5 points verticaux en col. 5, 7 rangs en col. 8). Extraction automatique suspendue en attente d'une édition plus nette.\n\n2. TASKĪN AYQAĠ (تسكين أيقغ) :\nTableau imprimé en **7 colonnes** seulement (au lieu de 8), avec jusqu'à 6 traits empilés et des rangées fusionnées/brisées. Extraction automatique suspendue.\n\n3. TASKĪN AL-MIZĀJ qui est le TASKĪN DES PLANÈTES (تسكين المزاج وهو تسكين الكوكب) :\nSérie de 8 glyphes RTL telle qu'imprimée : Al-Ankīs [fig:8] • Al-‘Aqla [fig:10] • *(3 rangs incomplets : 1-2-2)* • Rāyat al-Faraḥ [fig:3] • Al-Ḥumra [fig:7] • Naqī al-Khad [fig:5] • Naṣra Khārija [fig:9] • *(3 rangs incomplets : 1-2-1)*. La suite (vers planétaire et 8 glyphes sous 9 noms) figure p. 57 imp. / PDF p. 58."
+      "translation": "-...le demandeur et l'objet demandé ;\n- Si l'Air domine, il indique la Parole (nuṭq) — dis alors que la Parole a précédé le Regard ;\n- Si l'Eau domine, tu jugeras par la Conjonction (ittiṣāl) ;\n- Et si la Terre l'emporte sur l'ensemble, tu jugeras par l'éloignement et la Séparation (infiṣāl). Puis ces jugements sont suspendus à la perspicacité du juge. Fin.\n\nCHAPITRE SUR L'EXPLICATION DU TASKĪN (باب في بيان التسكين) :\n\n1. TASKĪN AL-SHAKNĀ D'AL-ZINĀTĪ (تسكين الشكنا للزناتي) :\nTableau imprimé sur 8 colonnes doubles superposées (signe « × » en colonne 1),.\n\n2. TASKĪN AYQAĠ (تسكين أيقغ) :\nTableau des lettres numériques (أيقغ) disposé en colonnes.\n\n3. TASKĪN AL-MIZĀJ qui est le TASKĪN DES PLANÈTES (تسكين المزاج وهو تسكين الكوكب) :\nSérie de 8 glyphes RTL telle qu'imprimée : Al-Ankīs [fig:8] • Al-‘Aqla [fig:10] • *(3 rangs incomplets : 1-2-2)* • Rāyat al-Faraḥ [fig:3] • Al-Ḥumra [fig:7] • Naqī al-Khad [fig:5] • Naṣra Khārija [fig:9] • *(3 rangs incomplets : 1-2-1)*. La suite (vers planétaire et 8 glyphes sous 9 noms) figure p. 57 imp. / PDF p. 58."
     },
     {
       "pdfPage": 58,
       "printedPage": "57",
       "arabicTitle": "تابع باب التسكين: بيتا الكواكب — تسكين الدائرة (العدد/بزدح) — تسكين أبدح",
       "frenchTitle": "Suite Bayān al-Taskīn : Vers des Planètes • Taskīn Dā’ira (Bazdaḥ) & Taskīn Abdaḥ",
-      "translation": "...(Vers planétaire « زحل شرى مريخ من شمس / فتزاهرت لعطارة الأقمار الرأس الذنب » — 8 glyphes imprimés lus de droite à gauche : [fig:12], [fig:1], [fig:15], [fig:11], [fig:4], [fig:13], [fig:10], [fig:6] ; attribution complète à confirmer avec la fin de la p. 56 imp.)\n\n[taskin:Taskīn du Cercle (Bazdaḥ) — tel qu'imprimé p. 57 (anomalie pos. 16)|1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,4]\n\n4. TASKĪN DU CERCLE, dit TASKĪN DU NOMBRE ou TASKĪN BAZDAḤ (تسكين الدائرة ويقال له تسكين العدد وتسكين بزدح) :\n(16 figures sur 2 rangées de 8, lues de droite à gauche — relevé visuel exact de la p. 57 imp. / PDF p. 58) :\n• Rangée 1 (M1–M8) : Al-Jawdala [fig:1] • Al-Iḥyān [fig:2] • Rāyat al-Faraḥ [fig:3] • Al-Bayāḍ [fig:4] • Naqī al-Khad [fig:5] • ‘Utba Khārija [fig:6] • Al-Ḥumra [fig:7] • Al-Ankīs [fig:8].\n• Rangée 2 (M9–M16) : Naṣra Khārija [fig:9] • Al-‘Aqla [fig:10] • Al-Ijtimā‘ [fig:11] • Naṣra Dākhila [fig:12] • Al-Ṭarīq [fig:13] • Qabḍ Khārij [fig:14] • Al-Jamā‘a [fig:15] • Al-Bayāḍ [fig:4] *(anomalie d'impression : 2212 imprimé en position 16 au lieu de 2121 Qabḍ Dākhil [fig:16])*.\n\n[taskin:Taskīn Abdaḥ — vérifié p. 57 imp. (8/4/2/2)|2,7,9,4,14,11,6,8,10,16,1,12,5,3,13,15]\n\n5. TASKĪN ABDAḤ (تسكين أبدح) :\n(16 figures sur 2 rangées de 8, lues de droite à gauche — vérifié visuellement et mathématiquement, bijection exacte 1..16) :\n• Rangée 1 (M1–M8) : Al-Iḥyān [fig:2] • Al-Ḥumra [fig:7] • Naṣra Khārija [fig:9] • Al-Bayāḍ [fig:4] • Qabḍ Khārij [fig:14] • Al-Ijtimā‘ [fig:11] • ‘Utba Khārija [fig:6] • Al-Ankīs [fig:8].\n• Rangée 2 (M9–M16) : Al-‘Aqla [fig:10] • Qabḍ Dākhil [fig:16] • Al-Jawdala [fig:1] • Naṣra Dākhila [fig:12] • Naqī al-Khad [fig:5] • Rāyat al-Faraḥ [fig:3] • Al-Ṭarīq [fig:13] • Al-Jamā‘a [fig:15].\n\nSache que l'excellence de ces Tasaqīn réside dans ceci : lorsque tu frappes un Takht et veux juger par l'une des figures, regarde quelle figure lui correspond dans les Tasaqīn. Si elle possède une origine dans l'un des Tasaqīn, c'est-à-dire si sa demeure où elle s'est posée existe dans ces Tasaqīn, alors cette figure est fondamentale et ton interprétation est exacte.\n\nExemple : tu veux juger sur le malade et le Ḍamīr tombe sur la 6e maison. Regarde la 6e figure : vient-elle en 6e position dans l'un des Tasaqīn ou non ? Exemple concret : nous avons cherché le Ḍamīr et il est tombé dans la 6e; nous avons examiné..."
+      "translation": "...(Vers planétaire « زحل شرى مريخ من شمس / فتزاهرت لعطارة الأقمار الرأس الذنب » — 8 glyphes imprimés lus de droite à gauche : [fig:12], [fig:1], [fig:15], [fig:11], [fig:4], [fig:13], [fig:10], [fig:6])\n\n[taskin:Taskīn du Cercle (Bazdaḥ) — p. 57 imp.|1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,4]\n\n4. TASKĪN DU CERCLE, dit TASKĪN DU NOMBRE ou TASKĪN BAZDAḤ (تسكين الدائرة ويقال له تسكين العدد وتسكين بزدح) :\n(16 figures sur 2 rangées de 8, lues de droite à gauche) :\n• Rangée 1 (M1–M8) : Al-Jawdala [fig:1] • Al-Iḥyān [fig:2] • Rāyat al-Faraḥ [fig:3] • Al-Bayāḍ [fig:4] • Naqī al-Khad [fig:5] • ‘Utba Khārija [fig:6] • Al-Ḥumra [fig:7] • Al-Ankīs [fig:8].\n• Rangée 2 (M9–M16) : Naṣra Khārija [fig:9] • Al-‘Aqla [fig:10] • Al-Ijtimā‘ [fig:11] • Naṣra Dākhila [fig:12] • Al-Ṭarīq [fig:13] • Qabḍ Khārij [fig:14] • Al-Jamā‘a [fig:15] • Al-Bayāḍ [fig:4].\n\n[taskin:Taskīn Abdaḥ (p. 57 imp.)|2,7,9,4,14,11,6,8,10,16,1,12,5,3,13,15]\n\n5. TASKĪN ABDAḤ (تسكين أبدح) :\n(16 figures sur 2 rangées de 8, lues de droite à gauche) :\n• Rangée 1 (M1–M8) : Al-Iḥyān [fig:2] • Al-Ḥumra [fig:7] • Naṣra Khārija [fig:9] • Al-Bayāḍ [fig:4] • Qabḍ Khārij [fig:14] • Al-Ijtimā‘ [fig:11] • ‘Utba Khārija [fig:6] • Al-Ankīs [fig:8].\n• Rangée 2 (M9–M16) : Al-‘Aqla [fig:10] • Qabḍ Dākhil [fig:16] • Al-Jawdala [fig:1] • Naṣra Dākhila [fig:12] • Naqī al-Khad [fig:5] • Rāyat al-Faraḥ [fig:3] • Al-Ṭarīq [fig:13] • Al-Jamā‘a [fig:15].\n\nSache que l'excellence de ces Tasaqīn réside dans ceci : lorsque tu frappes un Takht et veux juger par l'une des figures, regarde quelle figure lui correspond dans les Tasaqīn. Si elle possède une origine dans l'un des Tasaqīn, c'est-à-dire si sa demeure où elle s'est posée existe dans ces Tasaqīn, alors cette figure est fondamentale et ton interprétation est exacte.\n\nExemple : tu veux juger sur le malade et le Ḍamīr tombe sur la 6e maison. Regarde la 6e figure : vient-elle en 6e position dans l'un des Tasaqīn ou non ? Exemple concret : nous avons cherché le Ḍamīr et il est tombé dans la 6e; nous avons examiné..."
     },
     {
       "pdfPage": 59,

@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.*
@@ -157,6 +158,7 @@ fun GeomanticThemeScreen(viewModel: AiViewModel) {
                 highlightedFigureId = highlightedFigureId,
                 onSelectTheme = { viewModel.setActiveShieldTheme(it) },
                 onRandomize = { viewModel.generateRandomShield() },
+                onOpenDamirGuide = { viewModel.openDamirGuide() },
                 onSelectHouse = { idx ->
                     selectedHouseIdx = if (selectedHouseIdx == idx) null else idx
                 },
@@ -231,6 +233,7 @@ private fun ShieldTakhtSubTab(
     highlightedFigureId: Int?,
     onSelectTheme: (GeomanticShieldTheme) -> Unit,
     onRandomize: () -> Unit,
+    onOpenDamirGuide: () -> Unit,
     onSelectHouse: (Int) -> Unit,
     onToggleHighlight: (Int) -> Unit
 ) {
@@ -432,6 +435,19 @@ private fun ShieldTakhtSubTab(
                             text = "• $bullet",
                             style = MaterialTheme.typography.bodySmall
                         )
+                    }
+                    OutlinedButton(
+                        onClick = onOpenDamirGuide,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("takht_open_damir_btn"),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Default.Explore, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Analyser le Ḍamīr de ce thème", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

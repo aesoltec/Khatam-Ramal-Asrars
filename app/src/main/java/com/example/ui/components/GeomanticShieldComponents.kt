@@ -251,6 +251,7 @@ fun GeomanticShieldBoard(
     useManuscriptNames: Boolean = isTaskinLayout,
     slotSubLabels: List<String>? = null,
     highlightedFigureId: Int? = null,
+    highlightedHouseNumbers: Set<Int> = emptySet(),
     selectedHouseNumber: Int? = null,
     sourceNames: List<String>? = null,
     sourceGlyphRows: Map<Int, List<Int>> = emptyMap(),
@@ -388,8 +389,9 @@ fun GeomanticShieldBoard(
                             subLabel = slotSubLabels?.getOrNull(idx),
                             displayNameOverride = sourceNames?.getOrNull(idx),
                             sourceRows = sourceGlyphRows[idx + 1],
-                            isHighlighted = highlightedFigureId == houses[idx].id,
-                            isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
+                            isHighlighted = highlightedFigureId == houses[idx].id || slotNum in highlightedHouseNumbers,
+                            isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[idx].id) ||
+                                (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && slotNum !in highlightedHouseNumbers),
                             isSelected = selectedHouseNumber == slotNum,
                             modifier = Modifier.weight(1f),
                             onClick = { onHouseClick(idx) }
@@ -416,8 +418,9 @@ fun GeomanticShieldBoard(
                         subLabel = slotSubLabels?.getOrNull(idx),
                         displayNameOverride = sourceNames?.getOrNull(idx),
                         sourceRows = sourceGlyphRows[idx + 1],
-                        isHighlighted = highlightedFigureId == houses[idx].id,
-                        isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
+                        isHighlighted = highlightedFigureId == houses[idx].id || hNum in highlightedHouseNumbers,
+                        isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[idx].id) ||
+                            (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && hNum !in highlightedHouseNumbers),
                         isSelected = selectedHouseNumber == hNum,
                         modifier = Modifier.weight(1f),
                         onClick = { onHouseClick(idx) }
@@ -446,8 +449,9 @@ fun GeomanticShieldBoard(
                         subLabel = slotSubLabels?.getOrNull(idx),
                         displayNameOverride = sourceNames?.getOrNull(idx),
                         sourceRows = sourceGlyphRows[idx + 1],
-                        isHighlighted = highlightedFigureId == houses[idx].id,
-                        isDimmed = highlightedFigureId != null && highlightedFigureId != houses[idx].id,
+                        isHighlighted = highlightedFigureId == houses[idx].id || hNum in highlightedHouseNumbers,
+                        isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[idx].id) ||
+                            (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && hNum !in highlightedHouseNumbers),
                         isSelected = selectedHouseNumber == hNum,
                         modifier = Modifier.weight(1f),
                         onClick = { onHouseClick(idx) }
@@ -476,8 +480,9 @@ fun GeomanticShieldBoard(
                     subLabel = slotSubLabels?.getOrNull(13),
                     displayNameOverride = sourceNames?.getOrNull(13),
                     sourceRows = sourceGlyphRows[13 + 1],
-                    isHighlighted = highlightedFigureId == houses[13].id,
-                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[13].id,
+                    isHighlighted = highlightedFigureId == houses[13].id || 14 in highlightedHouseNumbers,
+                    isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[13].id) ||
+                        (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && 14 !in highlightedHouseNumbers),
                     isSelected = selectedHouseNumber == 14,
                     modifier = Modifier.weight(3.2f),
                     onClick = { onHouseClick(13) }
@@ -495,8 +500,9 @@ fun GeomanticShieldBoard(
                     subLabel = slotSubLabels?.getOrNull(12),
                     displayNameOverride = sourceNames?.getOrNull(12),
                     sourceRows = sourceGlyphRows[12 + 1],
-                    isHighlighted = highlightedFigureId == houses[12].id,
-                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[12].id,
+                    isHighlighted = highlightedFigureId == houses[12].id || 13 in highlightedHouseNumbers,
+                    isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[12].id) ||
+                        (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && 13 !in highlightedHouseNumbers),
                     isSelected = selectedHouseNumber == 13,
                     modifier = Modifier.weight(3.2f),
                     onClick = { onHouseClick(12) }
@@ -525,8 +531,9 @@ fun GeomanticShieldBoard(
                     subLabel = slotSubLabels?.getOrNull(14),
                     displayNameOverride = sourceNames?.getOrNull(14),
                     sourceRows = sourceGlyphRows[14 + 1],
-                    isHighlighted = highlightedFigureId == houses[14].id,
-                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[14].id,
+                    isHighlighted = highlightedFigureId == houses[14].id || 15 in highlightedHouseNumbers,
+                    isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[14].id) ||
+                        (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && 15 !in highlightedHouseNumbers),
                     isSelected = selectedHouseNumber == 15,
                     modifier = Modifier.weight(1.8f),
                     onClick = { onHouseClick(14) }
@@ -562,8 +569,9 @@ fun GeomanticShieldBoard(
                     subLabel = slotSubLabels?.getOrNull(15),
                     displayNameOverride = sourceNames?.getOrNull(15),
                     sourceRows = sourceGlyphRows[15 + 1],
-                    isHighlighted = highlightedFigureId == houses[15].id,
-                    isDimmed = highlightedFigureId != null && highlightedFigureId != houses[15].id,
+                    isHighlighted = highlightedFigureId == houses[15].id || 16 in highlightedHouseNumbers,
+                    isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[15].id) ||
+                        (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && 16 !in highlightedHouseNumbers),
                     isSelected = selectedHouseNumber == 16,
                     modifier = Modifier.weight(1.8f),
                     onClick = { onHouseClick(15) }
@@ -762,8 +770,15 @@ fun HouseDetailCard(
 ) {
     val houseMeta = GeomancyEngine.housesMeta[houseIndex]
     val fig = allHouses[houseIndex]
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+    val resolved = remember(fig, activeModel, alQawlData, bulughData) {
+        NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+    }
+    val effectiveElem = resolved.element.element
     val matchingHouses = allHouses.indices.filter { allHouses[it].id == fig.id }.map { "M${it + 1}" }
-    val elemColor = Color(fig.element.colorHex)
+    val elemColor = effectiveElem?.let { Color(it.colorHex) } ?: Color(fig.element.colorHex)
 
     Card(
         modifier = Modifier
@@ -790,7 +805,7 @@ fun HouseDetailCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "${houseMeta.nameAr} • ${houseMeta.shortFr}",
+                        text = "${houseMeta.nameAr} • ${houseMeta.shortFr} • Modèle : ${activeModel.labelFr}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -830,17 +845,21 @@ fun HouseDetailCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = "${fig.nameAr} — ${fig.nameFr} (${fig.tradName})",
+                        text = "${resolved.primaryName} — ${resolved.secondaryName}",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Élément : ${fig.element.labelFr} (${fig.element.labelAr}) • Astre : ${fig.planetFr}",
+                        text = buildString {
+                            append("Élément : ${effectiveElem?.let { "${it.labelFr} (${it.labelAr})" } ?: "Non confirmé"}")
+                            resolved.directionLabel?.let { append(" • $it") }
+                            append(" • Astre : ${fig.planetFr}")
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Signe : ${fig.zodiacFr} (${fig.zodiacAr}) • Lettres : ${fig.lettersAr} • Bazdaḥ : ${fig.bazdahValue}",
+                        text = "Signe : ${fig.zodiacFr} (${fig.zodiacAr}) • Lettres : ${resolved.lettersAr} • Bazdaḥ : ${fig.bazdahValue}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -894,6 +913,9 @@ fun ManualMothersComposerDialog(
         )
     }
     var activeMotherIdx by remember { mutableIntStateOf(0) }
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -913,13 +935,16 @@ fun ManualMothersComposerDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                // Mother tabs M4..M1 (RTL) or M1..M4
+                // Mother tabs M1..M4
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     for (i in 0..3) {
                         val isSel = activeMotherIdx == i
+                        val resolvedMother = remember(selected[i], activeModel, alQawlData, bulughData) {
+                            NotationModelResolver.resolveFigure(selected[i], activeModel, alQawlData, bulughData)
+                        }
                         Surface(
                             modifier = Modifier
                                 .weight(1f)
@@ -940,7 +965,7 @@ fun ManualMothersComposerDialog(
                                     color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = selected[i].tradName,
+                                    text = resolvedMother.primaryName,
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -953,6 +978,9 @@ fun ManualMothersComposerDialog(
 
                 // Direct 4-row bit toggle for active mother
                 val activeFig = selected[activeMotherIdx]
+                val resolvedActive = remember(activeFig, activeModel, alQawlData, bulughData) {
+                    NotationModelResolver.resolveFigure(activeFig, activeModel, alQawlData, bulughData)
+                }
                 val rowNames = listOf("Feu", "Air", "Eau", "Terre")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -970,7 +998,7 @@ fun ManualMothersComposerDialog(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = "${activeFig.nameAr} (${activeFig.nameFr})",
+                            text = "${resolvedActive.primaryName} (${resolvedActive.secondaryName})",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -1003,6 +1031,9 @@ fun ManualMothersComposerDialog(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(GeomancyEngine.allFigures) { fig ->
                         val isMatch = fig.id == activeFig.id
+                        val resolvedTile = remember(fig, activeModel, alQawlData, bulughData) {
+                            NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                        }
                         Surface(
                             modifier = Modifier
                                 .width(64.dp)
@@ -1023,7 +1054,7 @@ fun ManualMothersComposerDialog(
                                     modifier = Modifier.size(36.dp, 32.dp)
                                 )
                                 Text(
-                                    text = fig.tradName,
+                                    text = resolvedTile.primaryName,
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis

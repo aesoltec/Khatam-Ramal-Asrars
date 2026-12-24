@@ -26,6 +26,7 @@
     <string name="nav_chat">Chat</string>
     <string name="nav_khatam">Khatam</string>
     <string name="nav_ramal">Ramal</string>
+    <string name="nav_oracle">Oracle</string>
     <string name="nav_themes">Takht</string>
     <string name="nav_cours">Cours</string>
     <string name="nav_more">Plus</string>
@@ -35,15 +36,21 @@
     <string name="topbar_chat">Dialogue spirituel</string>
     <string name="topbar_khatam">Khatam Souleyman</string>
     <string name="topbar_ramal">Tirage Ramal</string>
+    <string name="topbar_oracle">Oracle — Consultation</string>
     <string name="topbar_themes">Takht &amp; Tables</string>
     <string name="topbar_cours">Bibliothèque</string>
     <string name="topbar_more">Outils &amp; Réglages</string>
+    <string name="topbar_damir">Guide du Ḍamīr</string>
 
     <string name="more_section_tools">Outils spirituels</string>
     <string name="more_section_spiritual">Outils spirituels</string>
     <string name="more_section_appearance">Lecture &amp; apparence</string>
     <string name="more_section_reading">Lecture &amp; apparence</string>
     <string name="more_section_app">Application</string>
+    <string name="more_oracle_title">Oracle — Maître Géomancien</string>
+    <string name="more_oracle_sub">Choix du Taskīn, 4 Mères, révélation du Ḍamīr et verdict</string>
+    <string name="more_damir_title">Guide &amp; Tutoriel du Ḍamīr</string>
+    <string name="more_damir_sub">Déterminer la question cachée : Voie du Point, Sahel &amp; calculs</string>
     <string name="more_khatam_title">Khatam Souleyman</string>
     <string name="more_khatam_sub">Carrés magiques (Awfāq), Noms Divins &amp; Zikr</string>
     <string name="more_khatam_subtitle">Carrés magiques (Awfāq), Noms Divins &amp; Zikr</string>
@@ -53,6 +60,7 @@
     <string name="more_settings_title">Paramètres</string>
     <string name="more_settings_sub">Notation par défaut, historique local et à propos</string>
     <string name="more_settings_subtitle">Notation par défaut, historique local et à propos</string>
+    <string name="ramal_open_damir_btn">Guide Ḍamīr</string>
     <string name="more_theme_label">Thème d’affichage</string>
     <string name="more_notation_label">Notation des figures</string>
     <string name="theme_menu_desc">Changer le thème d’affichage</string>
@@ -108,11 +116,18 @@
     <string name="settings_notation_title">Style visuel des figures</string>
     <string name="settings_notation_subtitle">Rendu graphique par défaut des 16 figures</string>
     <string name="settings_notation_model_title">Modèle de notation</string>
-    <string name="settings_notation_model_subtitle">Référentiel de noms et d’éléments : Sahel, Al-Qawl ou Taskīn traditionnel</string>
-    <string name="settings_notation_model_note">Les tableaux historiques vérifiés dans les cours conservent toujours leur tracé et leurs noms imprimés d’origine.</string>
+    <string name="settings_notation_model_subtitle">Référentiel dynamique appliqué à tous les cours, au Ramal et au Takht</string>
+    <string name="settings_notation_model_note">S’applique en temps réel à tous les cours, fiches de figures et tirages. Les planches historiques vérifiées (Kassibo p. 13, Al-Qawl p. 5) conservent leurs mentions d’origine.</string>
     <string name="settings_notation_model_preview">Aperçu sur la figure ID 3 (2111)</string>
+    <string name="ramal_damir_calc_title">Calculateur interactif du Ḍamīr</string>
+    <string name="ramal_damir_calc_subtitle">Sélectionnez les 4 Mères (M1–M4) puis les 2 Témoins (M13–M14) pas à pas</string>
     <string name="settings_history_title">Historique local</string>
     <string name="settings_library_title">Bibliothèque des manuscrits</string>
     <string name="settings_about_title">À propos</string>
     <string name="settings_about_body">Khatam &amp; Ramal — Version 1.0\nCompagnon d’étude en ‘Ilm al-Ramal (علم الرمل), Khatam Souleyman (خاتم سليمان) et Zikr quotidien. Vos tirages et préférences restent stockés uniquement sur cet appareil.</string>
+    <string name="export_action_label">Exporter (PDF / TXT)</string>
+    <string name="export_short_label">Exporter</string>
+    <string name="export_all_history_label">Exporter tout (PDF / TXT)</string>
+    <string name="export_damir_report_label">Exporter le rapport du Ḍamīr (PDF / TXT)</string>
+    <string name="export_reading_desc">Exporter ce tirage en PDF ou texte</string>
 </resources>

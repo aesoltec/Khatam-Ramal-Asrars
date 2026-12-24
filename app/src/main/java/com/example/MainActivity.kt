@@ -22,9 +22,11 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -43,10 +45,12 @@ import com.example.ui.AiViewModel
 import com.example.ui.MainDestination
 import com.example.ui.MoreSubScreen
 import com.example.ui.screens.ChatScreen
+import com.example.ui.screens.DamirGuideScreen
 import com.example.ui.screens.GeomanticThemeScreen
 import com.example.ui.screens.KhatamScreen
 import com.example.ui.screens.ManuscriptCourseScreen
 import com.example.ui.screens.MoreMenuScreen
+import com.example.ui.screens.OracleScreen
 import com.example.ui.screens.RamalScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.MyApplicationTheme
@@ -73,6 +77,13 @@ private val PRIMARY_DESTINATIONS = listOf(
         selectedIcon = Icons.Filled.AutoAwesome,
         unselectedIcon = Icons.Outlined.AutoAwesome,
         testTag = "nav_dest_ramal"
+    ),
+    NavDestinationSpec(
+        destination = MainDestination.ORACLE,
+        labelRes = R.string.nav_oracle,
+        selectedIcon = Icons.Filled.Visibility,
+        unselectedIcon = Icons.Outlined.Visibility,
+        testTag = "nav_dest_oracle"
     ),
     NavDestinationSpec(
         destination = MainDestination.TAKHT,
@@ -141,6 +152,7 @@ fun AppRootContent(viewModel: AiViewModel) {
 
         val topBarTitle = if (inMoreSubScreen) {
             when (moreSubScreen) {
+                MoreSubScreen.DAMIR_GUIDE -> stringResource(R.string.topbar_damir)
                 MoreSubScreen.KHATAM -> stringResource(R.string.topbar_khatam)
                 MoreSubScreen.CHAT -> stringResource(R.string.topbar_chat)
                 MoreSubScreen.SETTINGS -> stringResource(R.string.settings_title)
@@ -150,6 +162,7 @@ fun AppRootContent(viewModel: AiViewModel) {
             when (currentDestination) {
                 MainDestination.COURS -> stringResource(R.string.topbar_cours)
                 MainDestination.RAMAL -> stringResource(R.string.topbar_ramal)
+                MainDestination.ORACLE -> stringResource(R.string.topbar_oracle)
                 MainDestination.TAKHT -> stringResource(R.string.topbar_themes)
                 MainDestination.MORE -> stringResource(R.string.topbar_more)
             }
@@ -300,14 +313,18 @@ fun AppRootContent(viewModel: AiViewModel) {
                 when (currentDestination) {
                     MainDestination.COURS -> ManuscriptCourseScreen(viewModel)
                     MainDestination.RAMAL -> RamalScreen(viewModel)
+                    MainDestination.ORACLE -> OracleScreen(viewModel)
                     MainDestination.TAKHT -> GeomanticThemeScreen(viewModel)
                     MainDestination.MORE -> when (moreSubScreen) {
                         MoreSubScreen.NONE -> MoreMenuScreen(
                             viewModel = viewModel,
+                            onOpenOracle = { viewModel.openOracleSpace() },
+                            onOpenDamirGuide = { viewModel.openMoreSubScreen(MoreSubScreen.DAMIR_GUIDE) },
                             onOpenKhatam = { viewModel.openMoreSubScreen(MoreSubScreen.KHATAM) },
                             onOpenChat = { viewModel.openMoreSubScreen(MoreSubScreen.CHAT) },
                             onOpenSettings = { viewModel.openMoreSubScreen(MoreSubScreen.SETTINGS) }
                         )
+                        MoreSubScreen.DAMIR_GUIDE -> DamirGuideScreen(viewModel)
                         MoreSubScreen.KHATAM -> KhatamScreen(viewModel)
                         MoreSubScreen.CHAT -> ChatScreen(viewModel)
                         MoreSubScreen.SETTINGS -> SettingsScreen(viewModel = viewModel)

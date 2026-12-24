@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
@@ -31,11 +32,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.AppThemeMode
+import com.example.export.ExportPayload
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.NotationModel
 import com.example.geomancy.NotationModelResolver
 import com.example.ui.AiViewModel
 import com.example.ui.components.GeomanticFigureGlyph
+import com.example.ui.components.rememberGeomancyExporter
 import com.example.ui.theme.SahelCrimson
 import com.example.ui.theme.SahelGoldRim
 import com.example.ui.theme.SahelSandOchre
@@ -50,16 +53,20 @@ fun SettingsScreen(viewModel: AiViewModel) {
     val savedReadings by viewModel.savedReadings.collectAsStateWithLifecycle()
     var showClearDialog by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val exporter = rememberGeomancyExporter(snackbarHostState = snackbarHostState)
     val sampleFig = remember { GeomancyEngine.figureById(2) } // Al-Ihyan
     val modelPreviewFig = remember { GeomancyEngine.figureById(3) } // ID 3 (2111) — variante Al-Qawl claire
+    val modelPreviewFig16 = remember { GeomancyEngine.figureById(16) } // ID 16 (2121) — divergences élémentaires
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
         // Theme mode selector
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -248,7 +255,17 @@ fun SettingsScreen(viewModel: AiViewModel) {
                                 bulughData = bulughData
                             )
                         }
+                        val preview16 = remember(model, alQawlData, bulughData) {
+                            NotationModelResolver.resolveFigure(
+                                figure = modelPreviewFig16,
+                                model = model,
+                                alQawlData = alQawlData,
+                                bulughData = bulughData
+                            )
+                        }
                         val previewElemColor = preview.element.element?.let { Color(it.colorHex) }
+                            ?: MaterialTheme.colorScheme.outline
+                        val preview16ElemColor = preview16.element.element?.let { Color(it.colorHex) }
                             ?: MaterialTheme.colorScheme.outline
 
                         Surface(
@@ -345,30 +362,60 @@ fun SettingsScreen(viewModel: AiViewModel) {
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(3.dp),
                                         modifier = Modifier.padding(top = 2.dp)
                                     ) {
-                                        Text(
-                                            text = "ID 3 → ${preview.primaryName}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        preview.element.element?.let { elem ->
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Text(
+                                                text = "ID 3 → ${preview.primaryName}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            preview.element.element?.let { elem ->
+                                                Surface(
+                                                    shape = RoundedCornerShape(4.dp),
+                                                    color = previewElemColor.copy(alpha = 0.16f)
+                                                ) {
+                                                    Text(
+                                                        text = preview.directionLabel?.substringBefore(" ")?.let { dirAr ->
+                                                            "${elem.labelFr} · $dirAr"
+                                                        } ?: elem.labelFr,
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                                        color = previewElemColor,
+                                                        fontWeight = FontWeight.Bold,
+                                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                                                        maxLines = 1
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Text(
+                                                text = "ID 16 → ${preview16.primaryName}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
                                             Surface(
                                                 shape = RoundedCornerShape(4.dp),
-                                                color = previewElemColor.copy(alpha = 0.16f)
+                                                color = preview16ElemColor.copy(alpha = 0.16f)
                                             ) {
                                                 Text(
-                                                    text = preview.directionLabel?.substringBefore(" ")?.let { dirAr ->
-                                                        "${elem.labelFr} · $dirAr"
-                                                    } ?: elem.labelFr,
+                                                    text = preview16.element.element?.labelFr ?: "Non confirmé",
                                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                                    color = previewElemColor,
+                                                    color = preview16ElemColor,
                                                     fontWeight = FontWeight.Bold,
                                                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                                                     maxLines = 1
@@ -397,20 +444,19 @@ fun SettingsScreen(viewModel: AiViewModel) {
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, SahelSandOchre.copy(alpha = 0.4f))
         ) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.History, contentDescription = null, tint = SahelCrimson)
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.settings_history_title),
                             style = MaterialTheme.typography.titleMedium,
@@ -424,17 +470,42 @@ fun SettingsScreen(viewModel: AiViewModel) {
                         )
                     }
                 }
-                OutlinedButton(
-                    onClick = { showClearDialog = true },
-                    enabled = savedReadings.isNotEmpty(),
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
-                        .testTag("settings_clear_history_btn"),
-                    shape = RoundedCornerShape(10.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Vider")
+                    FilledTonalButton(
+                        onClick = {
+                            exporter.requestExport(ExportPayload.ReadingHistory(savedReadings))
+                        },
+                        enabled = savedReadings.isNotEmpty(),
+                        modifier = Modifier
+                            .weight(1.2f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("settings_export_history_btn"),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.export_action_label),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { showClearDialog = true },
+                        enabled = savedReadings.isNotEmpty(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("settings_clear_history_btn"),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Vider", maxLines = 1)
+                    }
                 }
             }
         }
@@ -520,6 +591,14 @@ fun SettingsScreen(viewModel: AiViewModel) {
                 )
             }
         }
+    }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(12.dp)
+        )
     }
 
     if (showClearDialog) {

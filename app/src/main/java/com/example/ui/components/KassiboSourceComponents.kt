@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -174,67 +171,6 @@ fun KassiboSourcePlate(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
-        // Note explicite sur l'omission typographique M12 Nunkoro
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("kassibo_m12_anomaly_note"),
-            shape = RoundedCornerShape(10.dp),
-            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f))
-        ) {
-            Row(
-                modifier = Modifier.padding(10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = "Omission d'impression signalée",
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = KassiboPlateData.M12_PRINTING_OMISSION_NOTE,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
-                )
-            }
-        }
-
-        // Note de provenance pp. 9–10 et pp. 34–36
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(10.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-        ) {
-            Row(
-                modifier = Modifier.padding(10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Note de provenance",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = "Éléments et orientations : Ali Kaïtina (${KassiboPlateData.SARAKAS_PP_34_36_REF}), " +
-                            "conservés tels qu’imprimés (M15 Mori Sumana : Air, orientale ; M16 Jamati Moussa : Feu, occidentale).",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = KassiboPlateData.DISTINCT_TABLES_PP_9_10_NOTE,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
     }
 
     selectedEntry?.let { entry ->
@@ -531,11 +467,16 @@ fun KassiboEzZenatiTableCard(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
         )
-        Text(
-            text = "Kassibo · ${KassiboPlateData.TABLE_9_SOURCE_REF} · 16 tracés à quatre niveaux (faites glisser le tableau →).",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Kassibo · ${KassiboPlateData.TABLE_9_SOURCE_REF} · 16 tracés à quatre niveaux (faites glisser le tableau →).",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
         Column(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -617,18 +558,12 @@ fun KassiboEzZenatiTableCard(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             }
         }
-        Text(
-            text = "Note : en ligne III (2111), Kassibo imprime « Otba ed dakhel » et « vent et est » (conservés tels quels). " +
-                "En ligne XII, « Nacrat ed dakhel » (Nouhoun) confirme le tracé complet 2211.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
 /**
  * Tableaux II (« Noms des signes ») & III (« Tableau d’Ali Kaïtina »),
- * Kassibo PDF p. 10 / imp. 549 — distincts du tableau p. 9 et de la planche p. 13.
+ * Kassibo PDF p. 10 / imp. 549.
  */
 @Composable
 fun KassiboPage10TablesCard() {
@@ -648,7 +583,7 @@ fun KassiboPage10TablesCard() {
             color = MaterialTheme.colorScheme.primary
         )
         Text(
-            text = "Kassibo · ${KassiboPlateData.TABLE_10_SOURCE_REF} · Distinct du tableau d’Ez Zenati (p. 9) et de la planche 13.",
+            text = "Kassibo · ${KassiboPlateData.TABLE_10_SOURCE_REF}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -728,12 +663,5 @@ fun KassiboPage10TablesCard() {
                 }
             }
         }
-        Text(
-            text = "Variantes imprimées préservées telles quelles entre les deux tableaux de la page 10 " +
-                "(ex. #1 Dianfa Almamy / Janfa almami ; #8 Mankussi / Mankusi ; #10 Mansa Solomani / Mansa Souleymani ; " +
-                "#15 Mori Zumana / Mori Soumana).",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }

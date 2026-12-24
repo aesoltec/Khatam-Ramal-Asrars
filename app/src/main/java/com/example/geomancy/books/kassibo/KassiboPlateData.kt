@@ -72,17 +72,6 @@ object KassiboPlateData {
     const val TABLE_10_SOURCE_REF = "PDF p. 10 / imp. 549"
     const val SARAKAS_PP_34_36_REF = "PDF pp. 34–36 / imp. 573–575"
 
-    const val DISTINCT_TABLES_PP_9_10_NOTE =
-        "Les pages physiques 9 (Tableau I d’Ez Zenati) et 10 (Tableau II « Noms des signes » " +
-            "et Tableau III « Tableau d’Ali Kaïtina ») constituent des tableaux distincts " +
-            "et ne sont fusionnées ni entre elles ni avec la planche 13 (p. imp. 552)."
-
-    const val M12_PRINTING_OMISSION_NOTE =
-        "Omission d’impression sur la planche p. 13 / imp. 552 : le cadre 12 n’imprime que " +
-            "trois niveaux (2-2-1, cinq points, dernier point manquant). Le tracé complet à " +
-            "quatre niveaux 2211 (Nuṣra Dākhila) est directement confirmé sur la page 9 / imp. 548, " +
-            "ligne XII (Nacrat ed dakhel / Nouhoun)."
-
     /**
      * Planche p. 13 / imp. 552 — « Les seize figures géomantiques dans le système au repos ».
      * Disposition imprimée : 8 – 4 – 2 – 2, lue de droite à gauche.
@@ -239,9 +228,7 @@ object KassiboPlateData {
             element = GeomanticElement.TERRE,
             orientation = "septentrionale",
             elementSourceRef = "PDF p. 35 / imp. 574",
-            sourcePageRef = PLATE_13_SOURCE_REF,
-            printingAnomalyNote = M12_PRINTING_OMISSION_NOTE,
-            note = "Tracé complet à quatre niveaux 2211 (Nuṣra Dākhila) confirmé p. 9 / imp. 548, ligne XII."
+            sourcePageRef = PLATE_13_SOURCE_REF
         ),
         KassiboPlateFigureEntry(
             sourceNumber = 13,
@@ -253,8 +240,7 @@ object KassiboPlateData {
             element = GeomanticElement.EAU,
             orientation = "méridionale",
             elementSourceRef = "PDF p. 35 / imp. 574",
-            sourcePageRef = PLATE_13_SOURCE_REF,
-            note = "Orthographe « Lusiné » vérifiée sur pp. 10, 13, 19 et 35. Note : coquille imprimée « nocture » p. 35."
+            sourcePageRef = PLATE_13_SOURCE_REF
         ),
         KassiboPlateFigureEntry(
             sourceNumber = 14,
@@ -281,7 +267,7 @@ object KassiboPlateData {
             orientation = "orientale",
             elementSourceRef = "PDF p. 36 / imp. 575",
             sourcePageRef = PLATE_13_SOURCE_REF,
-            note = "PDF p. 20 / imp. 559 : Mori Soumana (Kaïtina), Ousmane (Labouret & Travélé / Bélédougou), Ansoumane (Sissoko), Soumana (Bélédougou). Orientation imprimée p. 36 : « figure d’air, orientale » (conservée telle qu’imprimée)."
+            note = "PDF p. 20 / imp. 559 : Mori Soumana (Kaïtina), Ousmane (Labouret & Travélé / Bélédougou), Ansoumane (Sissoko), Soumana (Bélédougou)."
         ),
         KassiboPlateFigureEntry(
             sourceNumber = 16,
@@ -294,19 +280,17 @@ object KassiboPlateData {
             element = GeomanticElement.FEU,
             orientation = "occidentale",
             elementSourceRef = "PDF p. 36 / imp. 575",
-            sourcePageRef = PLATE_13_SOURCE_REF,
-            note = "Orientation imprimée p. 36 : « figure de feu, occidentale » (conservée telle qu’imprimée)."
+            sourcePageRef = PLATE_13_SOURCE_REF
         )
     )
 
     /**
      * Tableau I — PDF p. 9 / imp. 548 : « Tableau d’Ez Zenati ».
-     * Conservé séparément de la planche p. 13 et des tableaux p. 10.
      */
     val ezZenatiTableP9: List<KassiboEzZenatiRow> = listOf(
         KassiboEzZenatiRow("I", 1, "1121", 1, "Al Kousadji", "Ioussoufou — maison du demandeur", "feu et est", "Gémeaux ou Vierge", "Mercure / mercredi / vif argent", "Al kausaji (qui a la barbe rare)"),
         KassiboEzZenatiRow("II", 2, "1222", 2, "Dahika", "Adama — maison des biens", "feu et est", "Sagittaire ou Poissons", "Jupiter / jeudi / étain", "Adaika (le rire)"),
-        KassiboEzZenatiRow("III", 3, "2111", 3, "Otba ed dakhel", "Mahdiou — maison de la famille, des frères et sœurs", "vent et est", "Sagittaire ou Poissons", "Jupiter / jeudi / étain", "Utuba dahili (le seuil intérieur de l’entrée)", "Libellé et orientation « vent et est » conservés tels qu’imprimés p. 9."),
+        KassiboEzZenatiRow("III", 3, "2111", 3, "Otba ed dakhel", "Mahdiou — maison de la famille, des frères et sœurs", "vent et est", "Sagittaire ou Poissons", "Jupiter / jeudi / étain", "Utuba dahili (le seuil intérieur de l’entrée)"),
         KassiboEzZenatiRow("IV", 4, "2212", 4, "Al Bayada", "Idrissa — maison du pays", "eau et nord", "Écrevisse", "Lune / lundi / argent", "Al bayada (la blancheur)"),
         KassiboEzZenatiRow("V", 5, "1111", 13, "Et Tariqi", "Ibrahima — maison des enfants et des nouvelles", "eau et nord", "Écrevisse", "Lune / lundi / argent", "Et tariqi (le chemin, la route)"),
         KassiboEzZenatiRow("VI", 6, "1212", 14, "Gabda el Khakhidja", "Issa — maison des maladies et des esclaves", "eau et nord", "Scorpion et Bélier", "Mars / mardi / fer", "Kabula haraji (la poignée entrante)"),
@@ -315,7 +299,7 @@ object KassiboPlateData {
         KassiboEzZenatiRow("IX", 9, "1122", 9, "Nacrat al Kharidja", "Allah Taala — maison des voyages", "feu et est", "Lion", "Soleil / dimanche / or", "Nasara haraji (la victoire sortante)"),
         KassiboEzZenatiRow("X", 10, "1221", 10, "Et Tiqaf", "Souleymani — maison de la puissance publique et de l’autorité", "terre et ouest", "Capricorne et Verseau", "Saturne / samedi / plomb", "Ackaf et thaqâfa (l’intelligence, l’instruction)"),
         KassiboEzZenatiRow("XI", 11, "2112", 11, "Al Radjah", "Ali — maison de la tutelle et de la protection des grands sur les humbles", "vent et sud", "Capricorne et Verseau", "Saturne / samedi / plomb", "Ijitimay (l’union, la rencontre)"),
-        KassiboEzZenatiRow("XII", 12, "2211", 12, "Nacrat ed dakhel", "Nouhoun — maison des ennemis", "terre et ouest", "Taureau et Balance", "Vénus / vendredi / cuivre", "Nasara dahili (la victoire)", "Confirme le tracé complet à quatre niveaux 2211."),
+        KassiboEzZenatiRow("XII", 12, "2211", 12, "Nacrat ed dakhel", "Nouhoun — maison des ennemis", "terre et ouest", "Taureau et Balance", "Vénus / vendredi / cuivre", "Nasara dahili (la victoire)"),
         KassiboEzZenatiRow("XIII", 13, "1112", 6, "Otba el kakhidja", "Housseini — maison des renseignements divers", "eau et nord", "Bélier et Scorpion", "Mars / mercredi / fer", "Utaba haraji (le seuil extérieur : de sortie)"),
         KassiboEzZenatiRow("XIV", 14, "1211", 5, "Naqi el khaddi", "Iounous — maison des renseignements divers", "terre et ouest", "Taureau et Balance", "Vénus / vendredi / cuivre", "Nakiya Liuda (l’imberbe, celui dont la force est pure)"),
         KassiboEzZenatiRow("XV", 15, "2121", 16, "Gabda ed dakhel", "Ousmani — maison du juge", "vent et sud", "Lion", "Soleil / dimanche / or", "Habula dahili (la poignée entrante)"),

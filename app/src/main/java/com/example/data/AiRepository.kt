@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticElement
 import com.example.geomancy.GeomanticFigure
+import com.example.geomancy.OracleConsultationResult
 import com.example.khatam.KhatamOrder
 import com.example.khatam.KhatamSquareResult
 import com.example.khatam.parseKhatamSquareJson
@@ -314,5 +315,56 @@ class AiRepository {
             3. La recommandation de Khatam / Zikr / verset de la Fātiḥa associée pour l'ouverture et la sérénité.
         """.trimIndent()
         return generateText(prompt)
+    }
+
+    fun streamOracleMasterConsultation(
+        oracleResult: OracleConsultationResult,
+        consultantName: String,
+        silentIntention: String,
+        model: com.example.geomancy.NotationModel
+    ): Flow<String> {
+        val houses = oracleResult.houses
+        val taskin = oracleResult.selectedTaskin
+        val formatHouse: (Int) -> String = { idx ->
+            val fig = houses[idx]
+            val meta = GeomancyEngine.housesMeta[idx]
+            "M${meta.number} (${meta.nameFr} / ${meta.nameAr}) : ${fig.nameFr} (${fig.nameAr}) [${fig.binaryCode}, ${fig.element.labelFr}, ${fig.quality.labelFr}, ${fig.movement.labelFr}]"
+        }
+        val restList = if (oracleResult.restMatchesInTaskin.isEmpty()) {
+            "Aucune figure assise chez elle dans ce Taskīn"
+        } else {
+            oracleResult.restMatchesInTaskin.joinToString(", ") { "M${it.houseNumber} (${it.figure.nameFr})" }
+        }
+        val speakerLine = if (consultantName.isNotBlank()) "Nom du consultant : $consultantName." else "Le consultant est venu s'asseoir devant toi sans donner son nom."
+        val intentionLine = if (silentIntention.isNotBlank()) "Question ou note mentionnée : \"$silentIntention\"." else "Le consultant garde sa question secrète : révèle-lui son Ḍamīr."
+
+        val prompt = """
+            Tu es un grand Maître géomancien (Mu‘allim al-Raml / Karamoko) expérimenté dans les traités classiques (Bulūgh al-Amal, Al-Falk Al-Mashhoun, ‘Amalī Kitāb-i Raml, Madaan ul Ramal) et la tradition ouest-africaine (Kassibo / Ali Kaïtina).
+            Parle directement au consultant à la deuxième personne (« tu » / « mon fils/ma fille » ou son nom s'il est donné), d'une voix sage, pénétrante, posée et authentique — comme une vraie consultation en tête-à-tête devant le sable sacré. Pas de listes robotiques ni d'ASCII.
+
+            Contexte exact du tirage et du Taskīn choisi :
+            - Référentiel de notation actif : ${model.labelFr} (${model.labelAr})
+            - Taskīn retenu pour cette consultation : ${taskin.nameFr} (${taskin.nameAr}) — ${taskin.ruleSummaryFr}
+            - $speakerLine
+            - $intentionLine
+            - Figures au repos dans ce Taskīn : $restList
+            - Siège naturel de M1 (où se porte le cœur du consultant dans ce Taskīn) : M${oracleResult.consultantHeartHouseInTaskin}
+            - Indice spécifique du Taskīn : ${oracleResult.taskinSpecificMetricLabelFr}
+            - Ḍamīr révélé par convergence : M${oracleResult.primaryDamir.houseNumber} (${oracleResult.primaryDamir.houseMeta.nameFr} / ${oracleResult.primaryDamir.aliKaitinaLabel}) avec ${oracleResult.primaryDamir.resolvedName} (${oracleResult.primaryDamir.reasonsFr.joinToString(" ; ")})
+
+            Les 16 Maisons calculées depuis les 4 Mères (M1–M4) :
+            - Mères : ${(0..3).joinToString(" | ", transform = formatHouse)}
+            - Filles : ${(4..7).joinToString(" | ", transform = formatHouse)}
+            - Nièces : ${(8..11).joinToString(" | ", transform = formatHouse)}
+            - Témoins, Juge & Conclave : ${(12..15).joinToString(" | ", transform = formatHouse)}
+
+            Structure ta parole orale de Maître Géomancien en 5 temps fluides :
+            1. Ce que je vois sur toi dès l'instant où tu t'assois (lecture vivante de M1 ${houses[0].nameFr}, caractère, souci présent, où repose ton esprit en M${oracleResult.consultantHeartHouseInTaskin}).
+            2. Révélation de ton Ḍamīr (dévoile avec assurance la maison M${oracleResult.primaryDamir.houseNumber} et l'enjeu secret qui t'occupe).
+            3. Ce que dit particulièrement le ${taskin.nameFr} (interprétation des demeures au repos ou de la règle propre à ce Taskīn).
+            4. Le verdict de la Cour (Témoins M13–M14, Juge M15 ${houses[14].nameFr} et Conclave M16 ${houses[15].nameFr}).
+            5. Prescriptions du Maître : attitude concrète à adopter, écueil à éviter, et un Zikr ou Nom Divin discret adapté à l'élément manquant.
+        """.trimIndent()
+        return streamText(prompt)
     }
 }
