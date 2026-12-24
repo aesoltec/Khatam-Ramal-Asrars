@@ -1,11 +1,8 @@
-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
-
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.secrets)
-  alias(libs.plugins.google.services)
 }
 
 android {
@@ -79,7 +76,25 @@ secrets {
   ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
 }
 
-googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+val googleServicesFile = file("google-services.json")
+val configuredApplicationId = android.defaultConfig.applicationId ?: ""
+val hasMatchingGoogleServices = googleServicesFile.exists() &&
+  configuredApplicationId.isNotEmpty() &&
+  Regex("\"package_name\"\\s*:\\s*\"${Regex.escape(configuredApplicationId)}\"")
+    .containsMatchIn(googleServicesFile.readText())
+
+if (hasMatchingGoogleServices) {
+  apply(plugin = "com.google.gms.google-services")
+} else {
+  logger.warn(
+    "Skipping com.google.gms.google-services: " +
+      if (!googleServicesFile.exists()) {
+        "app/google-services.json is missing."
+      } else {
+        "app/google-services.json has no client matching '$configuredApplicationId'."
+      }
+  )
+}
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.

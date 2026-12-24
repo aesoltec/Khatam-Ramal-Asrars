@@ -35,6 +35,43 @@ jobs:
       - name: Ensure .env exists from template for Secrets Gradle Plugin
         run: cp -n .env.example .env || true
 
+      - name: Generate stub google-services.json if missing
+        run: |
+          if [ ! -f app/google-services.json ]; then
+            echo "Generating CI stub app/google-services.json for com.aesoltec.khatamraml"
+            cat <<'EOF' > app/google-services.json
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "ci-stub-khatam-raml",
+              "storage_bucket": "ci-stub-khatam-raml.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+                  "android_client_info": {
+                    "package_name": "com.aesoltec.khatamraml"
+                  }
+                },
+                "oauth_client": [],
+                "api_key": [
+                  {
+                    "current_key": "CI_STUB_API_KEY_NOT_FOR_PRODUCTION"
+                  }
+                ],
+                "services": {
+                  "appinvite_service": {
+                    "other_platform_oauth_client": []
+                  }
+                }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
+          fi
+
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon
 
