@@ -2,7 +2,7 @@
 
 Ce document décrit l'organisation des modules, les responsabilités de chaque package et les principaux flux de données de l'application Android **Khatam & Raml Asrars**.
 
-> Note : la migration physique du namespace et de l'`applicationId` vers `com.aesoltec.khatamraml` est documentée dans le plan de refactorisation ; tant que `app/google-services.json` est lié au projet Firebase AI Studio existant (`com.aistudio.geministudio.kxmpzq`), le code source conserve le répertoire actuel `com/example/`.
+> Package cible : `com.aesoltec.khatamraml` (`namespace` et `applicationId`). Remplacez `app/google-services.json` depuis la console Firebase avec un client Android enregistré pour `com.aesoltec.khatamraml` avant de tester Firebase AI Logic en direct.
 
 ---
 

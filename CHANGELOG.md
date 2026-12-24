@@ -17,7 +17,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
   - `MainDestination.RAMAL` → `MainDestination.RAML`
   - Clés de préférences `khatam_ramal_prefs` → `khatam_raml_prefs` et `saved_ramal_readings` → `saved_raml_readings`
 - Extraction de l'interface **`AiService`** et de son implémentation **`FirebaseAiService`** afin de découpler `AiRepository` de Firebase AI Logic et faciliter les tests unitaires.
-- Préparation du changement d'identité vers `com.aesoltec.khatamraml` (en attente de synchronisation de `app/google-services.json` côté console Firebase).
+- Migration complète du `namespace`, de l'`applicationId` et des répertoires sources (`main`, `test`, `androidTest`) vers `com.aesoltec.khatamraml` (66 fichiers mis à jour). Pensez à remplacer `app/google-services.json` depuis Firebase Console pour `com.aesoltec.khatamraml`.
 
 ### Added
 - Documentation complète du dépôt : `README.md`, `docs/ARCHITECTURE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`.

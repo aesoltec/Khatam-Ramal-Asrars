@@ -172,7 +172,7 @@ graph TD
 │       ├── main/
 │       │   ├── AndroidManifest.xml
 │       │   ├── assets/courses/     # 10 manuscrits JSON embarqués
-│       │   ├── java/<package>/
+│       │   ├── java/com/aesoltec/khatamraml/
 │       │   │   ├── data/           # Persistance, cours, AiService & AiRepository
 │       │   │   ├── export/         # Export PDF / TXT
 │       │   │   ├── geomancy/       # Moteurs Raml, Damīr, Oracle & données livres
@@ -195,7 +195,7 @@ graph TD
 
 ## Feuille de route
 
-- [ ] Finalisation de la migration du namespace et de l'`applicationId` vers `com.aesoltec.khatamraml` (après mise à jour coordonnée de `google-services.json` dans Firebase Console).
+- [x] Migration du namespace et de l'`applicationId` vers `com.aesoltec.khatamraml` (pensez à remplacer `app/google-services.json` par celui enregistré pour `com.aesoltec.khatamraml` dans Firebase Console).
 - [ ] Extension de la couverture de tests unitaires sur les parsers de manuscrits et l'export PDF.
 - [ ] Internationalisation complète (`values-en`, `values-ar` avec RTL natif).
 - [ ] Intégration continue GitHub Actions (`ci.yml`) pour chaque PR (build debug + tests + `grep` anti-régression `Ramal`).

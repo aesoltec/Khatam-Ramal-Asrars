@@ -9,11 +9,11 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.aesoltec.khatamraml"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.geministudio.kxmpzq"
+    applicationId = "com.aesoltec.khatamraml"
 
     minSdk = 24
     targetSdk = 37
