@@ -4,7 +4,7 @@ import com.example.geomancy.GeomancyEngine
 
 /**
  * Traduction française fidèle, structurée page par page (PDF = imprimée + 1), des 98 pages de
- * « Bulugh al-Amal fi Ilm al-Ramal » (بلوغ الأمل في علم الرمل) — Sheikh Abd al-Fattah al-Toukhi (Beyrouth, 1991).
+ * « Bulugh al-Amal fi Ilm al-Raml » (بلوغ الأمل في علم الرمل) — Sheikh Abd al-Fattah al-Toukhi (Beyrouth, 1991).
  */
 object BulughCourseData {
 
@@ -35,10 +35,10 @@ object BulughCourseData {
     fun resolveBulughFigureIndex(pageNum: Int): Int = resolveBulughFigureIndices(pageNum).first()
 
     fun pageText(pageNum: Int, section: TocSection): String = when (pageNum) {
-        1 -> "Couverture officielle — « Bulūgh al-Amal fī ‘Ilm al-Ramal » :\n\nPremière de couverture de l'ouvrage de Sheikh ‘Abd al-Fattāḥ al-Sayyid al-Ṭūkhī (directeur de l'Institut astronomique d'Al-Futūḥ au Caire)."
+        1 -> "Couverture officielle — « Bulūgh al-Amal fī ‘Ilm al-Raml » :\n\nPremière de couverture de l'ouvrage de Sheikh ‘Abd al-Fattāḥ al-Sayyid al-Ṭūkhī (directeur de l'Institut astronomique d'Al-Futūḥ au Caire)."
         2 -> "Page blanche de garde :\n\nFeuillet de garde précédant le frontispice de l'édition beyrouthine."
-        3 -> "Portrait officiel de l'auteur & Vers d'ouverture :\n\nPhotographie de Sheikh ‘Abd al-Fattāḥ al-Ṭūkhī accompagnée de vers célébrant la clarté de la science du Ramal transmise par les sages."
-        4 -> "Page de titre intérieure — « Bulūgh al-Amal fī ‘Ilm al-Ramal » :\n\nPrésentation complète du titre et de l'auteur avant les mentions d'édition."
+        3 -> "Portrait officiel de l'auteur & Vers d'ouverture :\n\nPhotographie de Sheikh ‘Abd al-Fattāḥ al-Ṭūkhī accompagnée de vers célébrant la clarté de la science du Raml transmise par les sages."
+        4 -> "Page de titre intérieure — « Bulūgh al-Amal fī ‘Ilm al-Raml » :\n\nPrésentation complète du titre et de l'auteur avant les mentions d'édition."
         5 -> "Mentions d'édition & Préambule (Al-Maktaba al-Thaqāfiyya, Beyrouth — 1411 H / 1991 M) :\n\nNotice de publication et avertissement moral réservant cette science aux chercheurs sincères et pieux."
         6, 7 -> "Bāb 1 — Règles de frappe et génération du thème (PDF pp. 6–8 / imp. pp. 5–7) :\n\nTrace 4 lignes de points (≤ 12 points croissants de préférence) et réduis par paires : reste 1 = Fard (•), reste 2 = Zouj (—). Engendre M1–M4, puis les Filles (M5–M8), Nièces (M9–M12), Témoins (M13–M14), le Juge pair obligatoire (M15) et M16.\n\nLe traité précise les heures propices (la nuit est préférable au jour), la récitation d'Al-Fātiḥa, des versets des Clés de l'Invisible (Mafātīḥ al-Ghayb) et d'Al-Zalzala avec un du‘ā, et limite la consultation à 3 frappes maximum par jour."
         8 -> "Fin du Bāb 1, Bāb 2 (Masculin/Sortant vs Féminin/Entrant) & début Bāb 3 :\n\n• Bāb 2 : distinction entre figures masculines/sortantes et figures féminines/entrantes selon l'ouverture des rangs.\n• Fin Bāb 1 : rappel des conditions de validité et d'éthique de la consultation."
@@ -70,7 +70,7 @@ object BulughCourseData {
         49 -> "Fin du Faṣl des 16 Figures du Ḍamīr & Ville assiégée :\n\nClôture de la liste du Ḍamīr et ouverture du chapitre militaire sur le sort d'une cité assiégée (M1 défenseurs, M7 assaillants, M4 murailles)."
         50 -> "Fin de la Ville assiégée & Planche officielle des 16 Figures (p. 49 imp. / PDF 50) :\n\nGrande planche synoptique canonique de Bulūgh al-Amal donnant le dessin, le nom et les lettres de chaque figure dans l'ordre exact 1..16 (d'Al-Jawdala à Qabḍ Dākhil)."
         51 -> "Table des nombres Bazdaḥ (1 à 136) & Poème mnémotechnique (p. 50 imp. / PDF 51) :\n\nSérie triangulaire 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 91, 105, 120, 136 suivie du poème « Ḥayāt wa kasb... » résumant la nature des 16 maisons."
-        in 52..56 -> "Règles du Ḍamīr, Tasaqīn, Awfāq 4×4, Qalb al-Ramal & Naẓar/Nuṭq (PDF pp. 52–56) :\n\nExposé méthodologique sur le renversement du thème (Qalb al-Ramal), les carrés 4×4 associés aux maisons, et le calcul des quatre rapports (Naẓar, Nuṭq, Ittiṣāl, Infiṣāl)."
+        in 52..56 -> "Règles du Ḍamīr, Tasaqīn, Awfāq 4×4, Qalb al-Raml & Naẓar/Nuṭq (PDF pp. 52–56) :\n\nExposé méthodologique sur le renversement du thème (Qalb al-Raml), les carrés 4×4 associés aux maisons, et le calcul des quatre rapports (Naẓar, Nuṭq, Ittiṣāl, Infiṣāl)."
         57, 58 -> "Bāb fī Bayān al-Taskīn — Zinātī, Ayqaġ, Kawākib, Dā’ira/Bazdaḥ & Abdaḥ (pp. 56–57 imp. / PDF 57–58) :\n\nExplication comparée des principaux Tasaqīn utilisés en géomancie arabe pour fixer la maison naturelle de chaque figure."
         in 59..62 -> "Exemples appliqués de Tasaqīn : Mariage, Poste, Mer & Prisonnier (PDF pp. 59–62) :\n\nDémonstrations pas à pas montrant comment choisir le Taskīn adapté selon qu'on interroge sur une union, une nomination, une navigation ou une libération."
         63 -> "Chapitre de la Maladie & Ouverture des Portraits des 16 Figures :\n\nCritères de pronostic médical en M6/M8 suivis du début du grand Faṣl descriptif des 16 figures."

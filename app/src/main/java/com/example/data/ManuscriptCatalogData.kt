@@ -15,7 +15,7 @@ enum class ManuscriptId(
 ) {
     MADAAN(
         shortLabel = "Madaan (110p)",
-        titleFr = "Madaan ul Ramal",
+        titleFr = "Madaan ul Raml",
         titleAr = "معدن الرمل",
         authorAndEdition = "Édition Lucknow, 1309 Hégire",
         totalPages = 110
@@ -36,7 +36,7 @@ enum class ManuscriptId(
     ),
     KITAB_196(
         shortLabel = "Manuscrit (196p)",
-        titleFr = "Kitab fi Ilm al-Ramal",
+        titleFr = "Kitab fi Ilm al-Raml",
         titleAr = "مخطوط في علم الرمل",
         authorAndEdition = "Manuscrit calligraphié à l'encre noire & rouge (196 folios)",
         totalPages = 196
@@ -186,7 +186,7 @@ object ManuscriptCatalog {
             TocSection(14, 27, "الباب ٩–١٦: الضمير وتسكين الحروف والخبيئة", "Bāb 9–16 : Ḍamīr, Taskīn al-Ḥurūf, Khabī’a & Aḍdād"),
             TocSection(28, 49, "الباب ١٧–٤٠: أحكام الرمل وفصل المدينة", "Bāb 17–40 : Vol, Voyage, Mariage, Ville assiégée & Ḍamīr"),
             TocSection(50, 51, "لوحة الأشكال (ص ٤٩) وأعداد بزدح (ص ٥٠)", "Planche 16 Figures (PDF 50) & Nombres Bazdaḥ (PDF 51)"),
-            TocSection(52, 62, "قواعد الضمير والتساكين وأمثلة تطبيقية", "Ḍamīr, Qalb al-Ramal, Bayān al-Taskīn & cas appliqués"),
+            TocSection(52, 62, "قواعد الضمير والتساكين وأمثلة تطبيقية", "Ḍamīr, Qalb al-Raml, Bayān al-Taskīn & cas appliqués"),
             TocSection(63, 72, "فصل الحلي والملامح والأعداء والسرقة", "Maladie, Portraits des 16 Figures, Noms, Vol & Marques"),
             TocSection(73, 93, "حلول الأشكال الستة عشر في البيوت", "Ḥulūl al-Ashkāl : les 16 Figures × 16 Maisons (ordre Bulūgh)"),
             TocSection(94, 98, "النسب الكبرى (ص ٩٣) والتربيع والخصومة", "Al-Nisab al-Kubrā (PDF 94), Tarbī‘, Ṣidq & Khuṣūma")

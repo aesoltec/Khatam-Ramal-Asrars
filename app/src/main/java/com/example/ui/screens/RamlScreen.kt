@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.data.LocalRamalStore
-import com.example.data.SavedRamalReading
+import com.example.data.LocalRamlStore
+import com.example.data.SavedRamlReading
 import com.example.export.ExportPayload
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.LocalAlQawlBookData
@@ -54,14 +54,14 @@ import com.example.geomancy.LocalBulughBookData
 import com.example.geomancy.LocalNotationModel
 import com.example.geomancy.NotationModelResolver
 import com.example.ui.AiViewModel
-import com.example.ui.RamalInterpretationState
+import com.example.ui.RamlInterpretationState
 import com.example.ui.components.GeomanticShieldBoard
-import com.example.ui.components.RamalDamirCalculatorCard
-import com.example.ui.components.RamalElementBalanceCard
-import com.example.ui.components.RamalFigurePickerSheet
-import com.example.ui.components.RamalHistorySheet
-import com.example.ui.components.RamalHouseInspectorSheet
-import com.example.ui.components.RamalTierCard
+import com.example.ui.components.RamlDamirCalculatorCard
+import com.example.ui.components.RamlElementBalanceCard
+import com.example.ui.components.RamlFigurePickerSheet
+import com.example.ui.components.RamlHistorySheet
+import com.example.ui.components.RamlHouseInspectorSheet
+import com.example.ui.components.RamlTierCard
 import com.example.ui.components.SahelianChevronBorder
 import com.example.ui.components.SahelianTalismanDiamond
 import com.example.ui.components.SandStrikeRitualSheet
@@ -72,7 +72,7 @@ import com.example.ui.theme.SahelSandGold
 import com.example.ui.theme.SahelSandOchre
 import kotlinx.coroutines.launch
 
-private val quickRamalTopics = listOf(
+private val quickRamlTopics = listOf(
     "Lecture générale" to "Donne une lecture générale complète de ce tirage : situation actuelle, dynamique et conseil spirituel.",
     "Voyage" to "Quel est le présage concernant mon prochain voyage ?",
     "Commerce & Rizq" to "Comment évoluera mon commerce et mon ouverture financière (Rizq) ?",
@@ -83,11 +83,11 @@ private val quickRamalTopics = listOf(
 )
 
 @Composable
-fun RamalScreen(viewModel: AiViewModel) {
+fun RamlScreen(viewModel: AiViewModel) {
     val activeTheme by viewModel.activeShieldTheme.collectAsStateWithLifecycle()
     val notationMode by viewModel.notationMode.collectAsStateWithLifecycle()
     val overriddenIndices by viewModel.overriddenHouseIndices.collectAsStateWithLifecycle()
-    val interpState by viewModel.ramalInterpretationState.collectAsStateWithLifecycle()
+    val interpState by viewModel.ramlInterpretationState.collectAsStateWithLifecycle()
     val savedReadings by viewModel.savedReadings.collectAsStateWithLifecycle()
 
     val houses = activeTheme.houses
@@ -98,8 +98,8 @@ fun RamalScreen(viewModel: AiViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     val exporter = rememberGeomancyExporter(snackbarHostState = snackbarHostState)
     val coroutineScope = rememberCoroutineScope()
-    val copiedToast = stringResource(R.string.ramal_copied_toast)
-    val savedToast = stringResource(R.string.ramal_save_toast)
+    val copiedToast = stringResource(R.string.raml_copied_toast)
+    val savedToast = stringResource(R.string.raml_save_toast)
 
     var questionInput by remember { mutableStateOf("") }
     var showShieldPreview by remember { mutableStateOf(false) }
@@ -109,8 +109,8 @@ fun RamalScreen(viewModel: AiViewModel) {
     var inspectorHouseIndex by remember { mutableStateOf<Int?>(null) }
 
     val currentInterpretationText = when (val s = interpState) {
-        is RamalInterpretationState.Success -> s.fullText
-        is RamalInterpretationState.Streaming -> s.partialText
+        is RamlInterpretationState.Success -> s.fullText
+        is RamlInterpretationState.Streaming -> s.partialText
         else -> ""
     }
 
@@ -134,7 +134,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.ramal_title),
+                        text = stringResource(R.string.raml_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -142,7 +142,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = stringResource(R.string.ramal_subtitle),
+                        text = stringResource(R.string.raml_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -154,7 +154,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
-                        .testTag("ramal_notation_toggle_btn"),
+                        .testTag("raml_notation_toggle_btn"),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     val label = when (notationMode) {
@@ -186,7 +186,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                     modifier = Modifier
                         .weight(1.35f)
                         .heightIn(min = 50.dp)
-                        .testTag("ramal_random_cast_btn"),
+                        .testTag("raml_random_cast_btn"),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SahelCrimson,
@@ -197,7 +197,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                     Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = stringResource(R.string.ramal_cast_random),
+                        text = stringResource(R.string.raml_cast_random),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -209,14 +209,14 @@ fun RamalScreen(viewModel: AiViewModel) {
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 50.dp)
-                        .testTag("ramal_sand_ritual_btn"),
+                        .testTag("raml_sand_ritual_btn"),
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                 ) {
                     Icon(Icons.Default.TouchApp, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        text = stringResource(R.string.ramal_sand_strikes),
+                        text = stringResource(R.string.raml_sand_strikes),
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
                     )
@@ -226,7 +226,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                     onClick = { viewModel.setActiveTab(3) },
                     modifier = Modifier
                         .heightIn(min = 50.dp)
-                        .testTag("ramal_open_takht_card"),
+                        .testTag("raml_open_takht_card"),
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                 ) {
@@ -249,7 +249,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                     modifier = Modifier
                         .weight(1f)
                         .defaultMinSize(minHeight = 48.dp)
-                        .testTag("ramal_history_btn"),
+                        .testTag("raml_history_btn"),
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
                 ) {
@@ -267,14 +267,14 @@ fun RamalScreen(viewModel: AiViewModel) {
                     enabled = houses.size >= 16,
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
-                        .testTag("ramal_open_damir_btn"),
+                        .testTag("raml_open_damir_btn"),
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Icon(Icons.Default.Explore, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        text = stringResource(R.string.ramal_open_damir_btn),
+                        text = stringResource(R.string.raml_open_damir_btn),
                         maxLines = 1,
                         fontSize = 12.sp
                     )
@@ -288,20 +288,20 @@ fun RamalScreen(viewModel: AiViewModel) {
                     enabled = houses.size >= 16,
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
-                        .testTag("ramal_save_btn"),
+                        .testTag("raml_save_btn"),
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.BookmarkAdd,
-                        contentDescription = stringResource(R.string.ramal_save_desc),
+                        contentDescription = stringResource(R.string.raml_save_desc),
                         modifier = Modifier.size(18.dp)
                     )
                 }
 
                 OutlinedButton(
                     onClick = {
-                        val summary = LocalRamalStore.formatCastSummaryForShare(
+                        val summary = LocalRamlStore.formatCastSummaryForShare(
                             titleFr = activeTheme.titleFr,
                             titleAr = activeTheme.titleAr,
                             question = questionInput,
@@ -314,13 +314,13 @@ fun RamalScreen(viewModel: AiViewModel) {
                     enabled = houses.size >= 16,
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
-                        .testTag("ramal_share_btn"),
+                        .testTag("raml_share_btn"),
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Share,
-                        contentDescription = stringResource(R.string.ramal_share_desc),
+                        contentDescription = stringResource(R.string.raml_share_desc),
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -343,7 +343,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.ramal_study_mode_banner),
+                                text = stringResource(R.string.raml_study_mode_banner),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = SahelCrimson,
                                 fontWeight = FontWeight.SemiBold
@@ -358,11 +358,11 @@ fun RamalScreen(viewModel: AiViewModel) {
                             onClick = { viewModel.recomputeCanonicalFromMothers() },
                             modifier = Modifier
                                 .defaultMinSize(minHeight = 48.dp)
-                                .testTag("ramal_recompute_btn")
+                                .testTag("raml_recompute_btn")
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.ramal_recompute_canonical), fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.raml_recompute_canonical), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -370,7 +370,7 @@ fun RamalScreen(viewModel: AiViewModel) {
 
             if (houses.size >= 16) {
                 // Tier 1: Mothers (M1–M4)
-                RamalTierCard(
+                RamlTierCard(
                     titleFr = "Les 4 Mères",
                     titleAr = "الأمهات (M1–M4)",
                     subtitle = "Fondation du tirage • Touchez une figure pour la sélectionner",
@@ -385,7 +385,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                 )
 
                 // Tier 2: Daughters (M5–M8)
-                RamalTierCard(
+                RamlTierCard(
                     titleFr = "Les 4 Filles",
                     titleAr = "البنات (M5–M8)",
                     subtitle = "Dérivées des rangs horizontaux des Mères • Touchez pour ajuster",
@@ -400,7 +400,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                 )
 
                 // Tier 3: Nephews (M9–M12)
-                RamalTierCard(
+                RamlTierCard(
                     titleFr = "Les 4 Nièces",
                     titleAr = "الأحفاد (M9–M12)",
                     subtitle = "M9=M1+M2 • M10=M3+M4 • M11=M5+M6 • M12=M7+M8",
@@ -423,7 +423,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                     NotationModelResolver.resolveFigure(judge, activeModel, alQawlData, bulughData).element.element ?: judge.element
                 }
                 val isPair = judge.dotCount % 2 == 0
-                RamalTierCard(
+                RamlTierCard(
                     titleFr = "Témoins, Juge & Conclave",
                     titleAr = "الشاهدان والميزان (M13–M16)",
                     subtitle = "Touchez M13–M14 pour ajuster • M15 : ${judge.dotCount} pts (${if (isPair) "Pair ✓" else "Impair — étude"})",
@@ -440,7 +440,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                 )
 
                 // Elemental Balance Bar
-                RamalElementBalanceCard(houses = houses)
+                RamlElementBalanceCard(houses = houses)
 
                 // Expandable full 16-house shield preview
                 Card(
@@ -456,14 +456,14 @@ fun RamalScreen(viewModel: AiViewModel) {
                                 .defaultMinSize(minHeight = 48.dp)
                                 .clickable { showShieldPreview = !showShieldPreview }
                                 .padding(horizontal = 14.dp, vertical = 10.dp)
-                                .testTag("ramal_toggle_shield_preview"),
+                                .testTag("raml_toggle_shield_preview"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
                                 text = stringResource(
-                                    if (showShieldPreview) R.string.ramal_shield_preview_hide
-                                    else R.string.ramal_shield_preview_show
+                                    if (showShieldPreview) R.string.raml_shield_preview_hide
+                                    else R.string.raml_shield_preview_show
                                 ),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
@@ -489,7 +489,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                 }
 
                 // Interactive Step-by-Step Damir Calculator (Mothers -> Witnesses -> Damir)
-                RamalDamirCalculatorCard(
+                RamlDamirCalculatorCard(
                     activeHouses = houses,
                     notationMode = notationMode,
                     onApplyToCast = { m1, m2, m3, m4, customM13, customM14 ->
@@ -522,17 +522,17 @@ fun RamalScreen(viewModel: AiViewModel) {
 
             // Quick Topics
             Text(
-                text = stringResource(R.string.ramal_quick_topics),
+                text = stringResource(R.string.raml_quick_topics),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(quickRamalTopics) { (chipLabel, promptText) ->
+                items(quickRamlTopics) { (chipLabel, promptText) ->
                     SuggestionChip(
                         onClick = { questionInput = promptText },
                         modifier = Modifier
                             .heightIn(min = 48.dp)
-                            .testTag("ramal_topic_$chipLabel"),
+                            .testTag("raml_topic_$chipLabel"),
                         label = { Text(chipLabel, fontSize = 12.sp, fontWeight = FontWeight.Medium) }
                     )
                 }
@@ -542,23 +542,23 @@ fun RamalScreen(viewModel: AiViewModel) {
             OutlinedTextField(
                 value = questionInput,
                 onValueChange = { questionInput = it },
-                label = { Text(stringResource(R.string.ramal_question_label)) },
-                placeholder = { Text(stringResource(R.string.ramal_question_placeholder)) },
+                label = { Text(stringResource(R.string.raml_question_label)) },
+                placeholder = { Text(stringResource(R.string.raml_question_placeholder)) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("ramal_question_input"),
+                    .testTag("raml_question_input"),
                 shape = RoundedCornerShape(14.dp),
                 minLines = 2
             )
 
-            val isBusy = interpState is RamalInterpretationState.Loading || interpState is RamalInterpretationState.Streaming
+            val isBusy = interpState is RamlInterpretationState.Loading || interpState is RamlInterpretationState.Streaming
             Button(
                 onClick = { viewModel.interpretActiveCast(questionInput) },
                 enabled = !isBusy && houses.size >= 16,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
-                    .testTag("ramal_consult_btn"),
+                    .testTag("raml_consult_btn"),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = SahelCrimson,
@@ -576,15 +576,15 @@ fun RamalScreen(viewModel: AiViewModel) {
                 }
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = if (isBusy) stringResource(R.string.ramal_interpreting_status)
-                    else stringResource(R.string.ramal_interpret_btn),
+                    text = if (isBusy) stringResource(R.string.raml_interpreting_status)
+                    else stringResource(R.string.raml_interpret_btn),
                     fontWeight = FontWeight.Bold
                 )
             }
 
             // Interpretation Result Card (Streaming / Success / Loading / Error)
             when (val state = interpState) {
-                is RamalInterpretationState.Loading -> {
+                is RamlInterpretationState.Loading -> {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
@@ -600,13 +600,13 @@ fun RamalScreen(viewModel: AiViewModel) {
                         ) {
                             CircularProgressIndicator(color = SahelCrimson)
                             Text(
-                                text = stringResource(R.string.ramal_interpreting_status),
+                                text = stringResource(R.string.raml_interpreting_status),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
                     }
                 }
-                is RamalInterpretationState.Streaming -> {
+                is RamlInterpretationState.Streaming -> {
                     InterpretationCard(
                         text = state.partialText,
                         isStreaming = true,
@@ -615,7 +615,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                             coroutineScope.launch { snackbarHostState.showSnackbar(copiedToast) }
                         },
                         onShare = {
-                            val summary = LocalRamalStore.formatCastSummaryForShare(
+                            val summary = LocalRamlStore.formatCastSummaryForShare(
                                 titleFr = activeTheme.titleFr,
                                 titleAr = activeTheme.titleAr,
                                 question = questionInput,
@@ -626,7 +626,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                             shareText(context, summary)
                         },
                         onExport = {
-                            val reading = SavedRamalReading(
+                            val reading = SavedRamlReading(
                                 id = "active_${System.currentTimeMillis()}",
                                 timestampMs = System.currentTimeMillis(),
                                 titleFr = activeTheme.titleFr,
@@ -640,7 +640,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                         }
                     )
                 }
-                is RamalInterpretationState.Success -> {
+                is RamlInterpretationState.Success -> {
                     InterpretationCard(
                         text = state.fullText,
                         isStreaming = false,
@@ -649,7 +649,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                             coroutineScope.launch { snackbarHostState.showSnackbar(copiedToast) }
                         },
                         onShare = {
-                            val summary = LocalRamalStore.formatCastSummaryForShare(
+                            val summary = LocalRamlStore.formatCastSummaryForShare(
                                 titleFr = activeTheme.titleFr,
                                 titleAr = activeTheme.titleAr,
                                 question = questionInput,
@@ -660,7 +660,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                             shareText(context, summary)
                         },
                         onExport = {
-                            val reading = SavedRamalReading(
+                            val reading = SavedRamlReading(
                                 id = "active_${System.currentTimeMillis()}",
                                 timestampMs = System.currentTimeMillis(),
                                 titleFr = activeTheme.titleFr,
@@ -674,7 +674,7 @@ fun RamalScreen(viewModel: AiViewModel) {
                         }
                     )
                 }
-                is RamalInterpretationState.Error -> {
+                is RamlInterpretationState.Error -> {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
@@ -694,16 +694,16 @@ fun RamalScreen(viewModel: AiViewModel) {
                                 modifier = Modifier
                                     .align(Alignment.End)
                                     .defaultMinSize(minHeight = 48.dp)
-                                    .testTag("ramal_retry_btn")
+                                    .testTag("raml_retry_btn")
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(stringResource(R.string.ramal_retry))
+                                Text(stringResource(R.string.raml_retry))
                             }
                         }
                     }
                 }
-                RamalInterpretationState.Idle -> {}
+                RamlInterpretationState.Idle -> {}
             }
 
             Spacer(modifier = Modifier.height(18.dp))
@@ -721,7 +721,7 @@ fun RamalScreen(viewModel: AiViewModel) {
     pickerHouseIndex?.let { idx ->
         val fig = houses.getOrNull(idx)
         if (fig != null) {
-            RamalFigurePickerSheet(
+            RamlFigurePickerSheet(
                 houseIndex = idx,
                 currentFigure = fig,
                 notationMode = notationMode,
@@ -740,7 +740,7 @@ fun RamalScreen(viewModel: AiViewModel) {
 
     inspectorHouseIndex?.let { idx ->
         if (idx in houses.indices) {
-            RamalHouseInspectorSheet(
+            RamlHouseInspectorSheet(
                 houseIndex = idx,
                 allHouses = houses,
                 notationMode = notationMode,
@@ -767,7 +767,7 @@ fun RamalScreen(viewModel: AiViewModel) {
     }
 
     if (showHistorySheet) {
-        RamalHistorySheet(
+        RamlHistorySheet(
             readings = savedReadings,
             notationMode = notationMode,
             onDismiss = { showHistorySheet = false },
@@ -778,7 +778,7 @@ fun RamalScreen(viewModel: AiViewModel) {
             },
             onShareReading = { reading ->
                 val readingHouses = reading.houseIds.map { GeomancyEngine.figureById(it) }
-                val summary = LocalRamalStore.formatCastSummaryForShare(
+                val summary = LocalRamlStore.formatCastSummaryForShare(
                     titleFr = reading.titleFr,
                     titleAr = reading.titleAr,
                     question = reading.question,
@@ -804,7 +804,7 @@ fun RamalScreen(viewModel: AiViewModel) {
 private fun shareText(context: Context, text: String) {
     val sendIntent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "Khatam & Ramal — Tirage géomantique")
+        putExtra(Intent.EXTRA_SUBJECT, "Khatam & Raml — Tirage géomantique")
         putExtra(Intent.EXTRA_TEXT, text)
     }
     context.startActivity(Intent.createChooser(sendIntent, "Partager ce tirage"))
@@ -821,7 +821,7 @@ private fun InterpretationCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("ramal_interpretation_card"),
+            .testTag("raml_interpretation_card"),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         border = BorderStroke(1.2.dp, SahelSandOchre),
         shape = RoundedCornerShape(18.dp)
@@ -847,7 +847,7 @@ private fun InterpretationCard(
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        text = stringResource(R.string.ramal_interpretation_title),
+                        text = stringResource(R.string.raml_interpretation_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -863,7 +863,7 @@ private fun InterpretationCard(
                 Row {
                     IconButton(
                         onClick = onExport,
-                        modifier = Modifier.testTag("ramal_export_interpretation_btn")
+                        modifier = Modifier.testTag("raml_export_interpretation_btn")
                     ) {
                         Icon(
                             imageVector = Icons.Default.Download,
@@ -874,22 +874,22 @@ private fun InterpretationCard(
                     }
                     IconButton(
                         onClick = onShare,
-                        modifier = Modifier.testTag("ramal_share_interpretation_btn")
+                        modifier = Modifier.testTag("raml_share_interpretation_btn")
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,
-                            contentDescription = stringResource(R.string.ramal_share_desc),
+                            contentDescription = stringResource(R.string.raml_share_desc),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                     IconButton(
                         onClick = onCopy,
-                        modifier = Modifier.testTag("ramal_copy_interpretation_btn")
+                        modifier = Modifier.testTag("raml_copy_interpretation_btn")
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
-                            contentDescription = stringResource(R.string.ramal_copy_interpretation),
+                            contentDescription = stringResource(R.string.raml_copy_interpretation),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )

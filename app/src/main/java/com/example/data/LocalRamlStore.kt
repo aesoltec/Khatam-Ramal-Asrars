@@ -22,7 +22,7 @@ enum class AppThemeMode(val storageKey: String, val labelFr: String) {
     }
 }
 
-data class SavedRamalReading(
+data class SavedRamlReading(
     val id: String,
     val timestampMs: Long,
     val titleFr: String,
@@ -33,14 +33,14 @@ data class SavedRamalReading(
     val interpretationText: String
 )
 
-private const val PREFS_NAME = "khatam_ramal_prefs"
+private const val PREFS_NAME = "khatam_raml_prefs"
 private const val KEY_THEME_MODE = "theme_mode"
 private const val KEY_DEFAULT_NOTATION = "default_notation_mode"
 private const val KEY_NOTATION_MODEL = "notation_model"
-private const val KEY_SAVED_READINGS = "saved_ramal_readings"
+private const val KEY_SAVED_READINGS = "saved_raml_readings"
 private const val MAX_SAVED_READINGS = 60
 
-class LocalRamalStore(context: Context) {
+class LocalRamlStore(context: Context) {
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -65,7 +65,7 @@ class LocalRamalStore(context: Context) {
         prefs.edit().putString(KEY_NOTATION_MODEL, model.storageKey).apply()
     }
 
-    fun loadReadings(): List<SavedRamalReading> {
+    fun loadReadings(): List<SavedRamlReading> {
         val raw = prefs.getString(KEY_SAVED_READINGS, null) ?: return emptyList()
         return runCatching {
             val arr = JSONArray(raw)
@@ -84,7 +84,7 @@ class LocalRamalStore(context: Context) {
                         }
                     }
                     add(
-                        SavedRamalReading(
+                        SavedRamlReading(
                             id = obj.optString("id"),
                             timestampMs = obj.optLong("timestampMs"),
                             titleFr = obj.optString("titleFr"),
@@ -100,7 +100,7 @@ class LocalRamalStore(context: Context) {
         }.getOrDefault(emptyList())
     }
 
-    private fun persistReadings(readings: List<SavedRamalReading>) {
+    private fun persistReadings(readings: List<SavedRamlReading>) {
         val arr = JSONArray()
         readings.take(MAX_SAVED_READINGS).forEach { item ->
             val obj = JSONObject().apply {
@@ -118,20 +118,20 @@ class LocalRamalStore(context: Context) {
         prefs.edit().putString(KEY_SAVED_READINGS, arr.toString()).apply()
     }
 
-    fun saveReading(reading: SavedRamalReading): List<SavedRamalReading> {
+    fun saveReading(reading: SavedRamlReading): List<SavedRamlReading> {
         val current = loadReadings().filterNot { it.id == reading.id }
         val updated = (listOf(reading) + current).take(MAX_SAVED_READINGS)
         persistReadings(updated)
         return updated
     }
 
-    fun deleteReading(id: String): List<SavedRamalReading> {
+    fun deleteReading(id: String): List<SavedRamlReading> {
         val updated = loadReadings().filterNot { it.id == id }
         persistReadings(updated)
         return updated
     }
 
-    fun clearAllReadings(): List<SavedRamalReading> {
+    fun clearAllReadings(): List<SavedRamlReading> {
         prefs.edit().remove(KEY_SAVED_READINGS).apply()
         return emptyList()
     }
@@ -150,7 +150,7 @@ class LocalRamalStore(context: Context) {
             overriddenIndices: Set<Int>,
             interpretationText: String
         ): String = buildString {
-            appendLine("Khatam & Ramal — $titleFr ($titleAr)")
+            appendLine("Khatam & Raml — $titleFr ($titleAr)")
             if (question.isNotBlank()) {
                 appendLine("Question : $question")
             }
@@ -185,7 +185,7 @@ class LocalRamalStore(context: Context) {
                 "M${m.number} (${m.nameFr}): ${f.nameAr} / ${f.nameFr} [${f.element.labelFr}, ${f.quality.labelFr}, ${f.dotCount} pts]"
             }
             return buildString {
-                appendLine("[Contexte du tirage Ramal actif — $titleFr]")
+                appendLine("[Contexte du tirage Raml actif — $titleFr]")
                 if (overriddenIndices.isNotEmpty()) {
                     appendLine("Mode Étude : maisons modifiées = ${overriddenIndices.sorted().joinToString(", ") { "M${it + 1}" }}")
                 }

@@ -49,7 +49,7 @@ import kotlin.random.Random
  * Étape 3 : Détermination complète du Ḍamīr (Convergence, Voie du Point, Sahel & Calculs)
  */
 @Composable
-fun RamalDamirCalculatorCard(
+fun RamlDamirCalculatorCard(
     activeHouses: List<GeomanticFigure>,
     notationMode: Int,
     onApplyToCast: (
@@ -104,7 +104,7 @@ fun RamalDamirCalculatorCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .testTag("ramal_damir_calculator_card"),
+            .testTag("raml_damir_calculator_card"),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.2.dp, SahelCrimson.copy(alpha = 0.4f))
@@ -116,7 +116,7 @@ fun RamalDamirCalculatorCard(
                     .defaultMinSize(minHeight = 52.dp)
                     .clickable { expanded = !expanded }
                     .padding(horizontal = 14.dp, vertical = 10.dp)
-                    .testTag("ramal_damir_calc_header"),
+                    .testTag("raml_damir_calc_header"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -135,13 +135,13 @@ fun RamalDamirCalculatorCard(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.ramal_damir_calc_title),
+                        text = stringResource(R.string.raml_damir_calc_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = stringResource(R.string.ramal_damir_calc_subtitle),
+                        text = stringResource(R.string.raml_damir_calc_subtitle),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,

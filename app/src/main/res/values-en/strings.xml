@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Khatam &amp; Raml Asrars</string>
+    <string name="raml_title">Ilm al-Raml (علم الرمل)</string>
+    <string name="raml_subtitle">16-House Casting • Mothers, Daughters, Nieces &amp; AI Interpretation</string>
+    <string name="nav_raml">Raml</string>
+    <string name="topbar_raml">Raml Casting</string>
+    <string name="settings_about_body">Khatam &amp; Raml Asrars — Version 1.0\nStudy companion for ‘Ilm al-Raml (علم الرمل), Khatam Souleyman (خاتم سليمان), and daily Zikr. Your readings and preferences remain stored locally on this device.</string>
+</resources>

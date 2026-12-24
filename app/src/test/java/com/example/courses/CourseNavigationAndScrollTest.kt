@@ -179,7 +179,7 @@ class CourseNavigationAndScrollTest {
 
         // Default destination is Cours (Library visible)
         composeRule.onNodeWithTag("nav_dest_cours").assertIsDisplayed()
-        composeRule.onNodeWithTag("nav_dest_ramal").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_dest_raml").assertIsDisplayed()
         composeRule.onNodeWithTag("nav_dest_takht").assertIsDisplayed()
         composeRule.onNodeWithTag("nav_dest_more").assertIsDisplayed()
         composeRule.onNodeWithTag("course_resume_btn").assertIsDisplayed()

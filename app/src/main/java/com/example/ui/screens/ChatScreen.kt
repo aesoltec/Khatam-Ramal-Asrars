@@ -31,7 +31,7 @@ import com.example.ui.theme.SahelSandOchre
 private data class DomainPersona(val shortLabel: String, val fullName: String)
 
 private val domainPersonas = listOf(
-    DomainPersona("Ramal", "Maître Ramal (علم الرمل)"),
+    DomainPersona("Raml", "Maître Raml (علم الرمل)"),
     DomainPersona("Khatam", "Savant Khatam (الأوفاق)"),
     DomainPersona("Fātiḥa", "Guide Fātiḥa & Zikr"),
     DomainPersona("Abjad", "Lettres & Abjad (الحروف)"),
@@ -160,7 +160,7 @@ fun ChatScreen(viewModel: AiViewModel) {
             )
         }
 
-        // Toggleable active Ramal cast context pill
+        // Toggleable active Raml cast context pill
         val judgeFig = activeTheme.houses.getOrNull(14)
         FilterChip(
             selected = includeCast,

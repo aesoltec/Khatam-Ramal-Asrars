@@ -665,7 +665,7 @@ object DamirEngine {
                     stepNumber = 2,
                     tradition = DamirTradition.SAYR_AL_NUQTA,
                     titleFr = "Remonter M15 → Témoin → Nièce",
-                    ruleRef = "Principe XOR du Bouclier (‘Ilm al-Ramal)",
+                    ruleRef = "Principe XOR du Bouclier (‘Ilm al-Raml)",
                     explanationFr = "Puisque M15 est la somme des deux Témoins (M13 + M14), un point impair « 1 » en M15 provient obligatoirement d'un seul parent ayant « 1 » à ce même rang : ici M${p[1]} (${houses[p[1] - 1].nameFr}), qui provient à son tour de la Nièce M${p[2]} (${houses[p[2] - 1].nameFr}).",
                     highlightedHouses = setOf(15, p[1], p[2]),
                     primaryFocusHouse = p[2],

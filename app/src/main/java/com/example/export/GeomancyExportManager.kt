@@ -8,8 +8,8 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
-import com.example.data.LocalRamalStore
-import com.example.data.SavedRamalReading
+import com.example.data.LocalRamlStore
+import com.example.data.SavedRamlReading
 import com.example.geomancy.DamirConsultationReport
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticFigure
@@ -45,8 +45,8 @@ enum class ExportFormat(
 }
 
 sealed class ExportPayload {
-    data class SingleReading(val reading: SavedRamalReading) : ExportPayload()
-    data class ReadingHistory(val readings: List<SavedRamalReading>) : ExportPayload()
+    data class SingleReading(val reading: SavedRamlReading) : ExportPayload()
+    data class ReadingHistory(val readings: List<SavedRamlReading>) : ExportPayload()
     data class DamirReport(
         val titleFr: String,
         val subtitleFr: String = "",
@@ -79,9 +79,9 @@ object GeomancyExportManager {
     ): String {
         val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date(timestampMs))
         val prefix = when (payload) {
-            is ExportPayload.SingleReading -> "khatam-ramal-tirage"
-            is ExportPayload.ReadingHistory -> "khatam-ramal-historique"
-            is ExportPayload.DamirReport -> "khatam-ramal-damir"
+            is ExportPayload.SingleReading -> "khatam-raml-tirage"
+            is ExportPayload.ReadingHistory -> "khatam-raml-historique"
+            is ExportPayload.DamirReport -> "khatam-raml-damir"
         }
         return "$prefix-$stamp.${format.extension}"
     }
@@ -167,19 +167,19 @@ object GeomancyExportManager {
     }
 
     fun formatReadingAsText(
-        reading: SavedRamalReading,
+        reading: SavedRamlReading,
         model: NotationModel = NotationModel.SAHEL,
         alQawlData: AlQawlBookData? = null,
         bulughData: BulughBookData? = null
     ): String = buildString {
-        val title = reading.titleFr.ifBlank { "Tirage Ilm al-Ramal" }
+        val title = reading.titleFr.ifBlank { "Tirage Ilm al-Raml" }
         val houses = reading.houseIds.map { GeomancyEngine.figureById(it) }
 
         appendLine("============================================================")
-        appendLine("KHATAM & RAMAL — CONSULTATION GÉOMANTIQUE")
+        appendLine("KHATAM & RAML — CONSULTATION GÉOMANTIQUE")
         appendLine("============================================================")
         appendLine("Titre     : $title${if (reading.titleAr.isNotBlank()) " (${reading.titleAr})" else ""}")
-        appendLine("Date      : ${LocalRamalStore.formatTimestampFr(reading.timestampMs)}")
+        appendLine("Date      : ${LocalRamlStore.formatTimestampFr(reading.timestampMs)}")
         appendLine("Référent  : ${model.labelFr} (${model.labelAr})")
         if (reading.question.isNotBlank()) {
             appendLine("Question  : ${reading.question}")
@@ -205,16 +205,16 @@ object GeomancyExportManager {
     }.trim()
 
     fun formatHistoryAsText(
-        readings: List<SavedRamalReading>,
+        readings: List<SavedRamlReading>,
         model: NotationModel = NotationModel.SAHEL,
         alQawlData: AlQawlBookData? = null,
         bulughData: BulughBookData? = null,
         exportedAtMs: Long = System.currentTimeMillis()
     ): String = buildString {
         appendLine("============================================================")
-        appendLine("KHATAM & RAMAL — HISTORIQUE DES CONSULTATIONS")
+        appendLine("KHATAM & RAML — HISTORIQUE DES CONSULTATIONS")
         appendLine("============================================================")
-        appendLine("Exporté le : ${LocalRamalStore.formatTimestampFr(exportedAtMs)}")
+        appendLine("Exporté le : ${LocalRamlStore.formatTimestampFr(exportedAtMs)}")
         appendLine("Référent   : ${model.labelFr} (${model.labelAr})")
         appendLine("Total      : ${readings.size} tirage(s)")
         appendLine()
@@ -242,13 +242,13 @@ object GeomancyExportManager {
     ): String = buildString {
         val houses = report.houses
         appendLine("============================================================")
-        appendLine("KHATAM & RAMAL — RAPPORT D’ANALYSE DU ḌAMĪR (الضمير)")
+        appendLine("KHATAM & RAML — RAPPORT D’ANALYSE DU ḌAMĪR (الضمير)")
         appendLine("============================================================")
         appendLine("Thème      : ${titleFr.ifBlank { "Consultation du Ḍamīr" }}")
         if (subtitleFr.isNotBlank()) {
             appendLine("Origine    : $subtitleFr")
         }
-        appendLine("Exporté le : ${LocalRamalStore.formatTimestampFr(exportedAtMs)}")
+        appendLine("Exporté le : ${LocalRamlStore.formatTimestampFr(exportedAtMs)}")
         appendLine("Référent   : ${model.labelFr} (${model.labelAr})")
         appendLine()
 
@@ -342,7 +342,7 @@ object GeomancyExportManager {
 
     fun writeReadingPdfToStream(
         output: OutputStream,
-        reading: SavedRamalReading,
+        reading: SavedRamlReading,
         model: NotationModel = NotationModel.SAHEL,
         alQawlData: AlQawlBookData? = null,
         bulughData: BulughBookData? = null
@@ -366,7 +366,7 @@ object GeomancyExportManager {
 
     fun writeHistoryPdfToStream(
         output: OutputStream,
-        readings: List<SavedRamalReading>,
+        readings: List<SavedRamlReading>,
         model: NotationModel = NotationModel.SAHEL,
         alQawlData: AlQawlBookData? = null,
         bulughData: BulughBookData? = null,
@@ -380,9 +380,9 @@ object GeomancyExportManager {
                     headerSubtitle = "Historique des consultations (${readings.size})"
                 )
                 writer.drawTitleBanner(
-                    title = "Journal des consultations ‘Ilm al-Ramal",
+                    title = "Journal des consultations ‘Ilm al-Raml",
                     metaLines = listOf(
-                        "Exporté le ${LocalRamalStore.formatTimestampFr(exportedAtMs)}",
+                        "Exporté le ${LocalRamlStore.formatTimestampFr(exportedAtMs)}",
                         "Modèle de notation : ${model.labelFr} (${model.labelAr}) • ${readings.size} tirage(s)"
                     )
                 )
@@ -424,7 +424,7 @@ object GeomancyExportManager {
                 val writer = PaginatedPdfWriter(doc, headerSubtitle = "Rapport d’analyse du Ḍamīr")
                 val meta = buildList {
                     if (subtitleFr.isNotBlank()) add(subtitleFr)
-                    add("Exporté le ${LocalRamalStore.formatTimestampFr(exportedAtMs)}")
+                    add("Exporté le ${LocalRamlStore.formatTimestampFr(exportedAtMs)}")
                     add("Modèle de notation : ${model.labelFr} (${model.labelAr})")
                 }
                 writer.drawTitleBanner(
@@ -519,7 +519,7 @@ object GeomancyExportManager {
                 val clean = toPdfSafeLatin(line)
                 if (clean.length <= 90) listOf(clean) else clean.chunked(90)
             }
-            .ifEmpty { listOf("Khatam & Ramal") }
+            .ifEmpty { listOf("Khatam & Raml") }
 
         val linesPerPage = 52
         val pageChunks = wrappedLines.chunked(linesPerPage)
@@ -607,17 +607,17 @@ object GeomancyExportManager {
 
     private fun drawReadingBlock(
         writer: PaginatedPdfWriter,
-        reading: SavedRamalReading,
+        reading: SavedRamlReading,
         model: NotationModel,
         alQawlData: AlQawlBookData?,
         bulughData: BulughBookData?,
         sectionIndex: Int?
     ) {
         val houses = reading.houseIds.map { GeomancyEngine.figureById(it) }
-        val baseTitle = reading.titleFr.ifBlank { "Tirage Ilm al-Ramal" }
+        val baseTitle = reading.titleFr.ifBlank { "Tirage Ilm al-Raml" }
         val title = if (sectionIndex != null) "#$sectionIndex — $baseTitle" else baseTitle
         val meta = buildList {
-            add("Date : ${LocalRamalStore.formatTimestampFr(reading.timestampMs)}")
+            add("Date : ${LocalRamlStore.formatTimestampFr(reading.timestampMs)}")
             add("Modèle : ${model.labelFr} (${model.labelAr})")
             if (reading.overriddenIndices.isNotEmpty()) {
                 add("Mode Étude : ${reading.overriddenIndices.sorted().joinToString(", ") { "M${it + 1}" }}")
@@ -758,7 +758,7 @@ object GeomancyExportManager {
             canvas = c
 
             c.drawRect(0f, 0f, PAGE_WIDTH_PT.toFloat(), PAGE_HEIGHT_PT.toFloat(), bgPaint)
-            c.drawText("KHATAM & RAMAL — علم الرمل", MARGIN_X, MARGIN_TOP, headerTitlePaint)
+            c.drawText("KHATAM & RAML — علم الرمل", MARGIN_X, MARGIN_TOP, headerTitlePaint)
             val subWidth = footerPaint.measureText(headerSubtitle)
             c.drawText(headerSubtitle, PAGE_WIDTH_PT - MARGIN_X - subWidth, MARGIN_TOP, footerPaint)
             c.drawLine(MARGIN_X, MARGIN_TOP + 6f, PAGE_WIDTH_PT - MARGIN_X, MARGIN_TOP + 6f, goldPaint)
@@ -769,7 +769,7 @@ object GeomancyExportManager {
             val c = canvas ?: return
             val y = PAGE_HEIGHT_PT - 18f
             c.drawLine(MARGIN_X, y - 10f, PAGE_WIDTH_PT - MARGIN_X, y - 10f, borderPaint)
-            c.drawText("Khatam & Ramal • Archive hors-ligne", MARGIN_X, y, footerPaint)
+            c.drawText("Khatam & Raml • Archive hors-ligne", MARGIN_X, y, footerPaint)
             val label = "Page $pageNumber"
             c.drawText(label, PAGE_WIDTH_PT - MARGIN_X - footerPaint.measureText(label), y, footerPaint)
         }

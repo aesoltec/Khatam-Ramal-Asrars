@@ -536,8 +536,8 @@ fun SettingsScreen(viewModel: AiViewModel) {
                 val books = listOf(
                     "Khatam Souleyman (خاتم سليمان)" to "7 / 7 pages",
                     "Bulugh al-Amal (بلوغ الأمل)" to "98 / 98 pages",
-                    "Madaan ul Ramal (معدن الرمل)" to "110 / 110 pages",
-                    "Kitāb fī ‘Ilm al-Ramal (كتاب في علم الرمل)" to "196 / 196 pages"
+                    "Madaan ul Raml (معدن الرمل)" to "110 / 110 pages",
+                    "Kitāb fī ‘Ilm al-Raml (كتاب في علم الرمل)" to "196 / 196 pages"
                 )
                 books.forEach { (title, count) ->
                     Row(

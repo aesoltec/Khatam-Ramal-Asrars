@@ -7,8 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.AiRepository
 import com.example.data.AppThemeMode
 import com.example.data.CourseProgressStore
-import com.example.data.LocalRamalStore
-import com.example.data.SavedRamalReading
+import com.example.data.LocalRamlStore
+import com.example.data.SavedRamlReading
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.GeomanticFigure
 import com.example.geomancy.GeomanticShieldTheme
@@ -56,17 +56,17 @@ sealed interface UiState {
     data class Error(val message: String) : UiState
 }
 
-sealed interface RamalInterpretationState {
-    data object Idle : RamalInterpretationState
-    data object Loading : RamalInterpretationState
-    data class Streaming(val partialText: String) : RamalInterpretationState
-    data class Success(val fullText: String) : RamalInterpretationState
-    data class Error(val message: String) : RamalInterpretationState
+sealed interface RamlInterpretationState {
+    data object Idle : RamlInterpretationState
+    data object Loading : RamlInterpretationState
+    data class Streaming(val partialText: String) : RamlInterpretationState
+    data class Success(val fullText: String) : RamlInterpretationState
+    data class Error(val message: String) : RamlInterpretationState
 }
 
 enum class MainDestination {
     COURS,
-    RAMAL,
+    RAML,
     ORACLE,
     TAKHT,
     MORE
@@ -96,7 +96,7 @@ class AiViewModel(
     private val _moreSubScreen = MutableStateFlow(MoreSubScreen.NONE)
     val moreSubScreen: StateFlow<MoreSubScreen> = _moreSubScreen.asStateFlow()
 
-    // Backwards-compatible legacy tab index (0=Chat, 1=Khatam, 2=Ramal, 3=Takht, 4=Cours)
+    // Backwards-compatible legacy tab index (0=Chat, 1=Khatam, 2=Raml, 3=Takht, 4=Cours)
     private val _activeTab = MutableStateFlow(4)
     val activeTab: StateFlow<Int> = _activeTab.asStateFlow()
 
@@ -121,13 +121,13 @@ class AiViewModel(
     private val _bulughBookData = MutableStateFlow<BulughBookData?>(null)
     val bulughBookData: StateFlow<BulughBookData?> = _bulughBookData.asStateFlow()
 
-    private var localStore: LocalRamalStore? = null
+    private var localStore: LocalRamlStore? = null
 
     private val _themeMode = MutableStateFlow(AppThemeMode.SYSTEM)
     val themeMode: StateFlow<AppThemeMode> = _themeMode.asStateFlow()
 
-    private val _savedReadings = MutableStateFlow<List<SavedRamalReading>>(emptyList())
-    val savedReadings: StateFlow<List<SavedRamalReading>> = _savedReadings.asStateFlow()
+    private val _savedReadings = MutableStateFlow<List<SavedRamlReading>>(emptyList())
+    val savedReadings: StateFlow<List<SavedRamlReading>> = _savedReadings.asStateFlow()
 
     private val _includeCastInChat = MutableStateFlow(false)
     val includeCastInChat: StateFlow<Boolean> = _includeCastInChat.asStateFlow()
@@ -136,10 +136,10 @@ class AiViewModel(
     private val _overriddenHouseIndices = MutableStateFlow<Set<Int>>(emptySet())
     val overriddenHouseIndices: StateFlow<Set<Int>> = _overriddenHouseIndices.asStateFlow()
 
-    private val _ramalInterpretationState = MutableStateFlow<RamalInterpretationState>(RamalInterpretationState.Idle)
-    val ramalInterpretationState: StateFlow<RamalInterpretationState> = _ramalInterpretationState.asStateFlow()
+    private val _ramlInterpretationState = MutableStateFlow<RamlInterpretationState>(RamlInterpretationState.Idle)
+    val ramlInterpretationState: StateFlow<RamlInterpretationState> = _ramlInterpretationState.asStateFlow()
 
-    private var ramalInterpretationJob: Job? = null
+    private var ramlInterpretationJob: Job? = null
 
     // ORACLE Master Consultation Module State
     private val _oracleConsultationMode = MutableStateFlow(OracleConsultationMode.PERSONAL)
@@ -170,15 +170,15 @@ class AiViewModel(
     private val _oracleResult = MutableStateFlow<OracleConsultationResult?>(null)
     val oracleResult: StateFlow<OracleConsultationResult?> = _oracleResult.asStateFlow()
 
-    private val _oracleMasterAiState = MutableStateFlow<RamalInterpretationState>(RamalInterpretationState.Idle)
-    val oracleMasterAiState: StateFlow<RamalInterpretationState> = _oracleMasterAiState.asStateFlow()
+    private val _oracleMasterAiState = MutableStateFlow<RamlInterpretationState>(RamlInterpretationState.Idle)
+    val oracleMasterAiState: StateFlow<RamlInterpretationState> = _oracleMasterAiState.asStateFlow()
 
     private var oracleAiJob: Job? = null
 
     fun initStorage(context: Context) {
         if (localStore != null) return
         val appCtx = context.applicationContext
-        val store = LocalRamalStore(appCtx)
+        val store = LocalRamlStore(appCtx)
         localStore = store
         _themeMode.value = store.loadThemeMode()
         _notationMode.value = store.loadDefaultNotationMode()
@@ -212,7 +212,7 @@ class AiViewModel(
         }
         _activeTab.value = when (destination) {
             MainDestination.COURS -> 4
-            MainDestination.RAMAL -> 2
+            MainDestination.RAML -> 2
             MainDestination.ORACLE -> 6
             MainDestination.TAKHT -> 3
             MainDestination.MORE -> when (_moreSubScreen.value) {
@@ -241,7 +241,7 @@ class AiViewModel(
         when (tabIndex) {
             0 -> openMoreSubScreen(MoreSubScreen.CHAT)
             1 -> openMoreSubScreen(MoreSubScreen.KHATAM)
-            2 -> navigateTo(MainDestination.RAMAL)
+            2 -> navigateTo(MainDestination.RAML)
             3 -> navigateTo(MainDestination.TAKHT)
             4 -> navigateTo(MainDestination.COURS)
             5 -> openMoreSubScreen(MoreSubScreen.SETTINGS)
@@ -263,7 +263,7 @@ class AiViewModel(
     fun setActiveShieldTheme(theme: GeomanticShieldTheme) {
         _activeShieldTheme.value = theme
         _overriddenHouseIndices.value = emptySet()
-        resetRamalInterpretation()
+        resetRamlInterpretation()
     }
 
     fun openShieldInTakht(theme: GeomanticShieldTheme) {
@@ -272,10 +272,10 @@ class AiViewModel(
         navigateTo(MainDestination.TAKHT)
     }
 
-    fun resetRamalInterpretation() {
-        ramalInterpretationJob?.cancel()
-        ramalInterpretationJob = null
-        _ramalInterpretationState.value = RamalInterpretationState.Idle
+    fun resetRamlInterpretation() {
+        ramlInterpretationJob?.cancel()
+        ramlInterpretationJob = null
+        _ramlInterpretationState.value = RamlInterpretationState.Idle
     }
 
     fun generateRandomShield() {
@@ -286,7 +286,7 @@ class AiViewModel(
         val m4 = GeomancyEngine.findFigureByRows(List(4) { random.nextBoolean() })
         buildCustomShield(
             m1, m2, m3, m4,
-            titleFr = "Tirage Sacré du Sable (Al-Ramal)",
+            titleFr = "Tirage Sacré du Sable (Al-Raml)",
             titleAr = "تخت مضروب بالرمل",
             sourceRef = "Méthode traditionnelle : 4 Mères → Filles → Nièces → Témoins → Juge M15 → Conclave M16"
         )
@@ -319,7 +319,7 @@ class AiViewModel(
         val judge = houses[14]
         val aqiba = houses[15]
         _overriddenHouseIndices.value = emptySet()
-        resetRamalInterpretation()
+        resetRamlInterpretation()
         _activeShieldTheme.value = GeomanticShieldTheme(
             id = "custom_${System.currentTimeMillis()}",
             titleFr = titleFr,
@@ -340,7 +340,7 @@ class AiViewModel(
         val current = _activeShieldTheme.value.houses.toMutableList()
         if (current.size < 16 || houseIndex !in 0..13) return
 
-        resetRamalInterpretation()
+        resetRamlInterpretation()
 
         if (houseIndex in 0..3) {
             current[houseIndex] = figure
@@ -420,7 +420,7 @@ class AiViewModel(
         val judge = houses[14]
         val aqiba = houses[15]
         _overriddenHouseIndices.value = overrides
-        resetRamalInterpretation()
+        resetRamlInterpretation()
         _activeShieldTheme.value = GeomanticShieldTheme(
             id = "damir_calc_${System.currentTimeMillis()}",
             titleFr = if (overrides.isEmpty()) "Tirage Calculateur du Ḍamīr" else "Calculateur Ḍamīr (Témoins ajustés)",
@@ -455,12 +455,12 @@ class AiViewModel(
         )
     }
 
-    fun saveCurrentReading(question: String, interpretationText: String): SavedRamalReading? {
+    fun saveCurrentReading(question: String, interpretationText: String): SavedRamlReading? {
         val store = localStore ?: return null
         val theme = _activeShieldTheme.value
         if (theme.houses.size < 16) return null
-        val reading = SavedRamalReading(
-            id = "ramal_${System.currentTimeMillis()}",
+        val reading = SavedRamlReading(
+            id = "raml_${System.currentTimeMillis()}",
             timestampMs = System.currentTimeMillis(),
             titleFr = theme.titleFr,
             titleAr = theme.titleAr,
@@ -473,18 +473,18 @@ class AiViewModel(
         return reading
     }
 
-    fun loadSavedReading(reading: SavedRamalReading) {
+    fun loadSavedReading(reading: SavedRamlReading) {
         if (reading.houseIds.size < 16) return
-        resetRamalInterpretation()
+        resetRamlInterpretation()
         val houses = reading.houseIds.map { GeomancyEngine.figureById(it) }
         val judge = houses[14]
         val aqiba = houses[15]
         _overriddenHouseIndices.value = reading.overriddenIndices
         _activeShieldTheme.value = GeomanticShieldTheme(
             id = reading.id,
-            titleFr = reading.titleFr.ifBlank { "Tirage Ilm al-Ramal" },
+            titleFr = reading.titleFr.ifBlank { "Tirage Ilm al-Raml" },
             titleAr = reading.titleAr.ifBlank { "تخت الرمل" },
-            sourceRef = "Chargé depuis l'historique local (${LocalRamalStore.formatTimestampFr(reading.timestampMs)})",
+            sourceRef = "Chargé depuis l'historique local (${LocalRamlStore.formatTimestampFr(reading.timestampMs)})",
             descriptionFr = "Mères : ${(0..3).joinToString(", ") { houses[it].nameFr }}.",
             interpretationBullets = listOf(
                 "M1 (Consultant) : ${houses[0].nameAr} (${houses[0].nameFr}) — ${houses[0].quality.labelFr}.",
@@ -494,10 +494,10 @@ class AiViewModel(
             ),
             houses = houses
         )
-        _ramalInterpretationState.value = if (reading.interpretationText.isNotBlank()) {
-            RamalInterpretationState.Success(reading.interpretationText)
+        _ramlInterpretationState.value = if (reading.interpretationText.isNotBlank()) {
+            RamlInterpretationState.Success(reading.interpretationText)
         } else {
-            RamalInterpretationState.Idle
+            RamlInterpretationState.Idle
         }
     }
 
@@ -515,7 +515,7 @@ class AiViewModel(
     private val _messages = MutableStateFlow<List<ChatMessage>>(
         listOf(
             ChatMessage(
-                text = "As-salāmu ‘alaykum. Bienvenue dans votre compagnon Khatam Souleyman (خاتم سليمان) & ‘Ilm al-Ramal (علم الرمل). Comment puis-je vous guider aujourd’hui ?",
+                text = "As-salāmu ‘alaykum. Bienvenue dans votre compagnon Khatam Souleyman (خاتم سليمان) & ‘Ilm al-Raml (علم الرمل). Comment puis-je vous guider aujourd’hui ?",
                 isUser = false
             )
         )
@@ -525,15 +525,15 @@ class AiViewModel(
     private val _chatState = MutableStateFlow<UiState>(UiState.Idle)
     val chatState: StateFlow<UiState> = _chatState.asStateFlow()
 
-    // Ramal Consultation state
-    private val _ramalState = MutableStateFlow<UiState>(UiState.Idle)
-    val ramalState: StateFlow<UiState> = _ramalState.asStateFlow()
+    // Raml Consultation state
+    private val _ramlState = MutableStateFlow<UiState>(UiState.Idle)
+    val ramlState: StateFlow<UiState> = _ramlState.asStateFlow()
 
     // Khatam Souleyman magic square builder state
     private val _khatamState = MutableStateFlow<KhatamUiState>(KhatamUiState.Idle)
     val khatamState: StateFlow<KhatamUiState> = _khatamState.asStateFlow()
 
-    private var currentPersona: String = "Maître Ramal (علم الرمل)"
+    private var currentPersona: String = "Maître Raml (علم الرمل)"
 
     val weeklyZikrList = listOf(
         DayZikr(
@@ -603,11 +603,11 @@ class AiViewModel(
                     currentPersona.contains("Khatam") -> "Spécialiste des carrés magiques (Awfāq), du Sceau de Salomon (خاتم سليمان), des Noms Divins et des règles de construction."
                     currentPersona.contains("Fātiḥa") -> "Guide spirituel versé dans les versets de sourate Al-Fātiḥa, les Asrār et les Zikr quotidiens des sept jours."
                     currentPersona.contains("Abjad") -> "Érudit en ‘Ilm al-Ḥurūf (science des lettres arabes), calcul Abjad Kabīr / Bazdaḥ et correspondances élémentaires."
-                    currentPersona.contains("Manuscrits") -> "Pédagogue fidèle aux traités classiques : Khatam Souleyman, Bulugh al-Amal, Madaan ul Ramal et Kitāb fī ‘Ilm al-Ramal."
-                    else -> "Maître érudit en ‘Ilm al-Ramal (علم الرمل), lecture des 16 Maisons, figures canoniques, Témoins (M13–M14), Juge (M15) et Conclave (M16)."
+                    currentPersona.contains("Manuscrits") -> "Pédagogue fidèle aux traités classiques : Khatam Souleyman, Bulugh al-Amal, Madaan ul Raml et Kitāb fī ‘Ilm al-Raml."
+                    else -> "Maître érudit en ‘Ilm al-Raml (علم الرمل), lecture des 16 Maisons, figures canoniques, Témoins (M13–M14), Juge (M15) et Conclave (M16)."
                 }
                 val castContext = if (_includeCastInChat.value && _activeShieldTheme.value.houses.size >= 16) {
-                    "\n\n" + LocalRamalStore.formatCastContextForChat(
+                    "\n\n" + LocalRamlStore.formatCastContextForChat(
                         titleFr = _activeShieldTheme.value.titleFr,
                         houses = _activeShieldTheme.value.houses,
                         overriddenIndices = _overriddenHouseIndices.value
@@ -646,44 +646,44 @@ class AiViewModel(
     fun interpretActiveCast(question: String) {
         val houses = _activeShieldTheme.value.houses
         if (houses.size < 16) return
-        ramalInterpretationJob?.cancel()
-        ramalInterpretationJob = viewModelScope.launch {
-            _ramalInterpretationState.value = RamalInterpretationState.Loading
+        ramlInterpretationJob?.cancel()
+        ramlInterpretationJob = viewModelScope.launch {
+            _ramlInterpretationState.value = RamlInterpretationState.Loading
             var accumulated = ""
             try {
-                repository.streamRamalInterpretation(
+                repository.streamRamlInterpretation(
                     question = question,
                     houses = houses,
                     isCustomOverride = _overriddenHouseIndices.value.isNotEmpty()
                 ).collect { partial ->
                     accumulated = partial
-                    _ramalInterpretationState.value = RamalInterpretationState.Streaming(accumulated)
+                    _ramlInterpretationState.value = RamlInterpretationState.Streaming(accumulated)
                 }
                 if (accumulated.isBlank()) {
-                    _ramalInterpretationState.value = RamalInterpretationState.Error(
+                    _ramlInterpretationState.value = RamlInterpretationState.Error(
                         "Le modèle Gemini a retourné une interprétation vide. Veuillez réessayer."
                     )
                 } else {
-                    _ramalInterpretationState.value = RamalInterpretationState.Success(accumulated)
+                    _ramlInterpretationState.value = RamlInterpretationState.Success(accumulated)
                     saveCurrentReading(question = question, interpretationText = accumulated)
                 }
             } catch (e: TimeoutCancellationException) {
-                Log.e(VM_TAG, "Ramal interpretation timed out", e)
-                _ramalInterpretationState.value = RamalInterpretationState.Error(
+                Log.e(VM_TAG, "Raml interpretation timed out", e)
+                _ramlInterpretationState.value = RamlInterpretationState.Error(
                     "La consultation a expiré. Veuillez réessayer."
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(VM_TAG, "Ramal interpretation failed", e)
-                _ramalInterpretationState.value = RamalInterpretationState.Error(
+                Log.e(VM_TAG, "Raml interpretation failed", e)
+                _ramlInterpretationState.value = RamlInterpretationState.Error(
                     e.localizedMessage ?: "Impossible d'interpréter ce tirage pour le moment."
                 )
             }
         }
     }
 
-    fun consultRamal(question: String) {
+    fun consultRaml(question: String) {
         interpretActiveCast(question)
     }
 
@@ -694,7 +694,7 @@ class AiViewModel(
         if (_oracleResult.value != null) {
             recomputeOracleResultOnly()
             oracleAiJob?.cancel()
-            _oracleMasterAiState.value = RamalInterpretationState.Idle
+            _oracleMasterAiState.value = RamlInterpretationState.Idle
         }
     }
 
@@ -704,7 +704,7 @@ class AiViewModel(
         updated[index] = figure
         _oracleMothers.value = updated
         oracleAiJob?.cancel()
-        _oracleMasterAiState.value = RamalInterpretationState.Idle
+        _oracleMasterAiState.value = RamlInterpretationState.Idle
         if (_oracleResult.value != null) {
             recomputeOracleResultOnly()
         }
@@ -716,7 +716,7 @@ class AiViewModel(
             GeomancyEngine.findFigureByRows(List(4) { random.nextBoolean() })
         }
         oracleAiJob?.cancel()
-        _oracleMasterAiState.value = RamalInterpretationState.Idle
+        _oracleMasterAiState.value = RamlInterpretationState.Idle
         if (_oracleResult.value != null) {
             recomputeOracleResultOnly()
         }
@@ -761,7 +761,7 @@ class AiViewModel(
 
     fun revealOracleConsultation(): OracleConsultationResult {
         oracleAiJob?.cancel()
-        _oracleMasterAiState.value = RamalInterpretationState.Idle
+        _oracleMasterAiState.value = RamlInterpretationState.Idle
         return recomputeOracleResultOnly()
     }
 
@@ -769,7 +769,7 @@ class AiViewModel(
         val result = _oracleResult.value ?: recomputeOracleResultOnly()
         oracleAiJob?.cancel()
         oracleAiJob = viewModelScope.launch {
-            _oracleMasterAiState.value = RamalInterpretationState.Loading
+            _oracleMasterAiState.value = RamlInterpretationState.Loading
             var accumulated = ""
             try {
                 repository.streamOracleMasterConsultation(
@@ -779,26 +779,26 @@ class AiViewModel(
                     model = _notationModel.value
                 ).collect { partial ->
                     accumulated = partial
-                    _oracleMasterAiState.value = RamalInterpretationState.Streaming(accumulated)
+                    _oracleMasterAiState.value = RamlInterpretationState.Streaming(accumulated)
                 }
                 if (accumulated.isBlank()) {
-                    _oracleMasterAiState.value = RamalInterpretationState.Error(
+                    _oracleMasterAiState.value = RamlInterpretationState.Error(
                         "Le Maître IA n'a retourné aucune parole. Veuillez réessayer."
                     )
                 } else {
-                    _oracleMasterAiState.value = RamalInterpretationState.Success(accumulated)
+                    _oracleMasterAiState.value = RamlInterpretationState.Success(accumulated)
                     saveOracleConsultationToHistory(result, accumulated)
                 }
             } catch (e: TimeoutCancellationException) {
                 Log.e(VM_TAG, "Oracle AI master consultation timed out", e)
-                _oracleMasterAiState.value = RamalInterpretationState.Error(
+                _oracleMasterAiState.value = RamlInterpretationState.Error(
                     "L'audience avec le Maître a expiré. Veuillez réessayer."
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(VM_TAG, "Oracle AI master consultation failed", e)
-                _oracleMasterAiState.value = RamalInterpretationState.Error(
+                _oracleMasterAiState.value = RamlInterpretationState.Error(
                     e.localizedMessage ?: "Audience indisponible hors-ligne : la sentence complète du Maître reste visible ci-dessus."
                 )
             }
@@ -808,7 +808,7 @@ class AiViewModel(
     fun saveOracleConsultationToHistory(
         result: OracleConsultationResult? = _oracleResult.value,
         customVerdictText: String? = null
-    ): SavedRamalReading? {
+    ): SavedRamlReading? {
         val oracle = result ?: return null
         val store = localStore ?: return null
         val summaryText = customVerdictText?.takeIf { it.isNotBlank() }
@@ -832,7 +832,7 @@ class AiViewModel(
             }
         }
 
-        val reading = SavedRamalReading(
+        val reading = SavedRamlReading(
             id = "oracle_${System.currentTimeMillis()}",
             timestampMs = System.currentTimeMillis(),
             titleFr = readingTitle,

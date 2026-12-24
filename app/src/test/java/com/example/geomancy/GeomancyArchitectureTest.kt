@@ -2,7 +2,7 @@ package com.example.geomancy
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.example.data.LocalRamalStore
+import com.example.data.LocalRamlStore
 import com.example.data.ManuscriptCatalog
 import com.example.data.ManuscriptId
 import com.example.data.PageVisual
@@ -398,7 +398,7 @@ class GeomancyArchitectureTest {
     @Test
     fun `notation model resolver and store persist sahel al qawl and traditional taskin`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val store = LocalRamalStore(context)
+        val store = LocalRamlStore(context)
         assertEquals(NotationModel.SAHEL, NotationModel.fromKey(null))
         assertEquals(NotationModel.SAHEL, NotationModel.fromKey("unknown"))
 

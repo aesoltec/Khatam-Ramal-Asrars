@@ -129,7 +129,7 @@ data class OracleConsultationResult(
         bulughData: BulughBookData? = null
     ): String = buildString {
         appendLine("====================================================")
-        appendLine("ORACLE ‘ILM AL-RAMAL — VERDICT DU MAÎTRE GÉOMANCIEN")
+        appendLine("ORACLE ‘ILM AL-RAML — VERDICT DU MAÎTRE GÉOMANCIEN")
         appendLine("====================================================")
         appendLine("Taskīn retenu : ${selectedTaskin.nameFr} (${selectedTaskin.nameAr})")
         appendLine("Verdict       : ${pronouncement.verdictTone.labelFr} — ${pronouncement.verdictHeadlineFr}")
@@ -742,7 +742,7 @@ object OracleConsultationEngine {
             silentIntention.contains(kw, ignoreCase = true)
         }
         val peacefulRedirection = if (hasViolentIntent) {
-            "[ADAPTATION ÉTHIQUE ET PACIFIQUE] Redirection automatique : conformément aux principes éthiques de l'application et à la tradition pacifique du Ramal, toute consultation sur des conflits armés ou des violences est formellement proscrite. L'Oracle a converti cette analyse en prédiction de compétition sportive pacifique (match de football / confrontation loyale entre deux équipes)."
+            "[ADAPTATION ÉTHIQUE ET PACIFIQUE] Redirection automatique : conformément aux principes éthiques de l'application et à la tradition pacifique du Raml, toute consultation sur des conflits armés ou des violences est formellement proscrite. L'Oracle a converti cette analyse en prédiction de compétition sportive pacifique (match de football / confrontation loyale entre deux équipes)."
         } else null
 
         val resM1 = NotationModelResolver.resolveFigure(m1, model, alQawlData, bulughData).primaryName
@@ -1015,7 +1015,7 @@ object OracleConsultationEngine {
         )
 
         val regionalNote = "[VARIANTE RÉGIONALE] Selon le Taskīn sélectionné (${taskin.nameFr}), l'assignation des sièges au repos modifie les positions relatives (maison propre, 10e relative, 7e relative). Les résultats reflètent ce référentiel ouest-africain."
-        val limitsNote = "Non couvert par la base documentaire : les prolongations et séances de tirs au but modernes ne sont pas mentionnées dans les manuscrits classiques du Ramal (Al-Falk, Kitāb fī ‘Ilm al-Ramal). L'oracle s'en tient rigoureusement au temps réglementaire (M12) et aux 16 demeures canoniques."
+        val limitsNote = "Non couvert par la base documentaire : les prolongations et séances de tirs au but modernes ne sont pas mentionnées dans les manuscrits classiques du Raml (Al-Falk, Kitāb fī ‘Ilm al-Raml). L'oracle s'en tient rigoureusement au temps réglementaire (M12) et aux 16 demeures canoniques."
 
         return OracleDuelAnalysis(
             camp1Name = c1Name,

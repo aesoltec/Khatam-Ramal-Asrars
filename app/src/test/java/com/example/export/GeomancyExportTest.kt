@@ -10,8 +10,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.example.AppRootContent
-import com.example.data.LocalRamalStore
-import com.example.data.SavedRamalReading
+import com.example.data.LocalRamlStore
+import com.example.data.SavedRamlReading
 import com.example.geomancy.DamirEngine
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.NotationModel
@@ -40,9 +40,9 @@ class GeomancyExportTest {
         GeomancyEngine.figureById(16)
     )
 
-    private fun sampleReading(id: String = "r1"): SavedRamalReading {
+    private fun sampleReading(id: String = "r1"): SavedRamlReading {
         val shield = sampleShield()
-        return SavedRamalReading(
+        return SavedRamlReading(
             id = id,
             timestampMs = 1_766_570_000_000L,
             titleFr = "Tirage de voyage (Al-Falk)",
@@ -58,7 +58,7 @@ class GeomancyExportTest {
     fun `text export formats single reading history and damir report with active notation model`() {
         val reading = sampleReading()
         val singleSahel = GeomancyExportManager.formatReadingAsText(reading, NotationModel.SAHEL)
-        assertTrue(singleSahel.contains("KHATAM & RAMAL"))
+        assertTrue(singleSahel.contains("KHATAM & RAML"))
         assertTrue(singleSahel.contains("Tirage de voyage (Al-Falk)"))
         assertTrue(singleSahel.contains("Ce déplacement sera-t-il fructueux ?"))
         assertTrue(singleSahel.contains("M1 ("))
@@ -141,7 +141,7 @@ class GeomancyExportTest {
     @Test
     fun `ui_exportFormatDialogOpensFromHistorySettingsDamirGuideAndDamirCalculator`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val store = LocalRamalStore(context)
+        val store = LocalRamlStore(context)
         store.clearAllReadings()
         val seeded = sampleReading("seeded_export_1")
         store.saveReading(seeded)
@@ -153,10 +153,10 @@ class GeomancyExportTest {
         }
         composeRule.waitForIdle()
 
-        // 1. Export from Ramal History Sheet (All + Item)
-        composeRule.onNodeWithTag("nav_dest_ramal").performClick()
+        // 1. Export from Raml History Sheet (All + Item)
+        composeRule.onNodeWithTag("nav_dest_raml").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("ramal_history_btn").performScrollTo().performClick()
+        composeRule.onNodeWithTag("raml_history_btn").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("history_export_all_btn").assertIsDisplayed().performClick()
@@ -176,7 +176,7 @@ class GeomancyExportTest {
         composeRule.onNodeWithTag("history_close_btn").performClick()
         composeRule.waitForIdle()
 
-        // 2. Export from Step 3 of RamalDamirCalculatorCard
+        // 2. Export from Step 3 of RamlDamirCalculatorCard
         composeRule.onNodeWithTag("damir_calc_next_to_witnesses_btn").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("damir_calc_next_to_result_btn").performScrollTo().performClick()

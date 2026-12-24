@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Khatam &amp; Raml Asrars</string>
+    <string name="raml_title">علم الرمل (Ilm al-Raml)</string>
+    <string name="raml_subtitle">تخت الستة عشر بيتاً • الأمهات والبنات والأحفاد والتأويل بالذكاء الاصطناعي</string>
+    <string name="nav_raml">الرمل</string>
+    <string name="topbar_raml">تخت الرمل</string>
+    <string name="settings_about_body">Khatam &amp; Raml Asrars — الإصدار 1.0\nرفيق دراسة علم الرمل وخاتم سليمان والذكر اليومي. تُحفظ قراءاتك وإعداداتك محلياً على هذا الجهاز فقط.</string>
+</resources>

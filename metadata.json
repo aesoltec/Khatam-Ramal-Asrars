@@ -1,6 +1,6 @@
 {
-  "name": "Khatam & Ramal Asrars",
-  "description": "Spiritual companion and expert guide for Khatam Souleyman (Sceau de Salomon) and Ilm al-Ramal (علم الرمل), built with Gemini and Firebase AI Logic.",
+  "name": "Khatam & Raml Asrars",
+  "description": "Spiritual companion and expert guide for Khatam Souleyman (Sceau de Salomon) and Ilm al-Raml (علم الرمل), built with Gemini and Firebase AI Logic.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

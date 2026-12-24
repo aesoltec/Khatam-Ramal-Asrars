@@ -4,16 +4,16 @@ import com.example.geomancy.GeomancyEngine
 
 /**
  * Traduction française fidèle des 196 folios du manuscrit calligraphié
- * « Kitab fi Ilm al-Ramal » (مخطوط في علم الرمل) et des 7 pages du traité
+ * « Kitab fi Ilm al-Raml » (مخطوط في علم الرمل) et des 7 pages du traité
  * « Khatam Souleyman AS » (خاتم سليمان عليه السلام).
  */
 object KitabKhatamCourseData {
 
     fun kitabPageText(pageNum: Int, section: TocSection): String = when (pageNum) {
-        1 -> "Folio 1 / 196 — Couverture marbrée du manuscrit « Kitāb fī ‘Ilm al-Ramal » :\n\nReliure ancienne ouvrant le recueil manuscrit à l'encre noire et rouge (rubriques carmin pour les titres de chapitres, tableaux et figures géomantiques)."
+        1 -> "Folio 1 / 196 — Couverture marbrée du manuscrit « Kitāb fī ‘Ilm al-Raml » :\n\nReliure ancienne ouvrant le recueil manuscrit à l'encre noire et rouge (rubriques carmin pour les titres de chapitres, tableaux et figures géomantiques)."
         2 -> "Folio 2 / 196 — Grande Grille manuscrite 4×4 des 16 Figures et Alphabet Abjad :\n\nFeuillet liminaire présentant les 16 figures réparties en 4 rangées de 4 cases, accompagnées de leurs noms arabes et de la correspondance des lettres Abjad."
         3 -> "Folio 3 / 196 — Note manuscrite d'ouverture :\n\nPréambule calligraphié rappelant l'authenticité de la chaîne de transmission et les dispositions morales requises avant d'ouvrir le livre."
-        4 -> "Folio 4 / 196 — Bāb fī ‘Ilm al-Ramal (Ouverture du traité) :\n\nBasmala et exposé introductif sur l'art du sable, l'unité du Point (Nuqṭa) et la formation des quatre rangs élémentaires (Feu, Air, Eau, Terre)."
+        4 -> "Folio 4 / 196 — Bāb fī ‘Ilm al-Raml (Ouverture du traité) :\n\nBasmala et exposé introductif sur l'art du sable, l'unité du Point (Nuqṭa) et la formation des quatre rangs élémentaires (Feu, Air, Eau, Terre)."
         5 -> "Folio 5 / 196 — Exposé des 16 Maisons géomantiques :\n\nPrésentation ordonnée des 16 demeures (M1 à M16), de leur répartition en 4 Mères, 4 Filles, 4 Nièces, 2 Témoins, le Juge (M15) et l'‘Āqiba (M16)."
         6 -> "Folio 6 / 196 — Premier Bouclier (Takht) complet à l'encre rouge :\n\nModèle calligraphié en rouge et noir montrant l'alignement de la rangée supérieure (M8 à M1 de droite à gauche) surmontant les Nièces (M12–M9), les Témoins (M14–M13), le Juge (M15) et la Maison 16."
         in 7..10 -> "Folios 7–10 / 196 — Piliers (Awtād), Sa‘d/Naḥs, Dafīn et Ḍamīr (Folio $pageNum) :\n\nRègles fondamentales sur la force des Piliers (M1, M4, M7, M10), la distinction entre figures fastes (Sa‘d) et néfastes (Naḥs), la recherche du trésor enfoui (Dafīn) et l'extraction de la pensée cachée (Ḍamīr)."
@@ -33,7 +33,7 @@ object KitabKhatamCourseData {
         104 -> "Folio 104 / 196 — Grand Tableau rouge 12×3 de tirage et d'accord :\n\nTable synoptique à 12 colonnes et 3 rangs tracée en rouge et noir pour croiser les signes et trancher la réponse."
         in 105..120 -> resolveKitabWheelsAndZaija(pageNum)
         in 121..145 -> resolveKitabAsrarAwfaq(pageNum)
-        in 146..150 -> "Folios 146–150 / 196 — Traités avancés d'Aḥkām al-Ramal & Diagrammes rouges (Folio $pageNum) :\n\nRetour à l'art géomantique pur : cas complexes de combinaison des maisons et figures de synthèse, illustrés aux folios 148–149 par des diagrammes tracés à l'encre rouge."
+        in 146..150 -> "Folios 146–150 / 196 — Traités avancés d'Aḥkām al-Raml & Diagrammes rouges (Folio $pageNum) :\n\nRetour à l'art géomantique pur : cas complexes de combinaison des maisons et figures de synthèse, illustrés aux folios 148–149 par des diagrammes tracés à l'encre rouge."
         in 151..166 -> "Folios 151–166 / 196 — Chapitres mixtes d'Awfāq, Khawāṣṣ et Carrés 4×4 / 5×5 (Folio $pageNum) :\n\nFiches pratiques combinant propriétés des figures, invocations et tracés de carrés numériques 4×4 et 5×5 (notamment aux folios 158, 162, 163 et 164)."
         in 167..187 -> resolveKitabFinalHouses(pageNum)
         188, 189 -> "Folios 188–189 / 196 — Feuillets blancs de séparation :\n\nPages laissées vierges dans le recueil original entre le traité final des 16 Maisons et les notes annexes de clôture."

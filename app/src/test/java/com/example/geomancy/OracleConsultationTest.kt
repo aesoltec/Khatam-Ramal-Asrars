@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.example.AppRootContent
-import com.example.data.LocalRamalStore
+import com.example.data.LocalRamlStore
 import com.example.ui.AiViewModel
 import com.example.ui.MainDestination
 import com.example.ui.OracleConsultationMode
@@ -92,7 +92,7 @@ class OracleConsultationTest {
         assertTrue(sahelRes.pronouncement.masterAdviceFr.isNotBlank())
 
         val shared = bazdahRes.formatFullVerdictForShare(NotationModel.SAHEL)
-        assertTrue(shared.contains("ORACLE ‘ILM AL-RAMAL"))
+        assertTrue(shared.contains("ORACLE ‘ILM AL-RAML"))
         assertTrue(shared.contains("Taskīn retenu"))
         assertTrue(shared.contains("Ḍamīr révélé"))
     }
@@ -100,7 +100,7 @@ class OracleConsultationTest {
     @Test
     fun `ui_oracleSpaceSelectTaskinMothersRevealDamirSaveAndExport`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val store = LocalRamalStore(context)
+        val store = LocalRamlStore(context)
         store.clearAllReadings()
 
         val vm = AiViewModel().apply { initStorage(context) }
@@ -285,7 +285,7 @@ class OracleConsultationTest {
     @Test
     fun `ui_oracleDuelSwitchModeEnterTwoCampsAndDisplayDuelVerdictCard`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val store = LocalRamalStore(context)
+        val store = LocalRamlStore(context)
         store.clearAllReadings()
 
         val vm = AiViewModel().apply { initStorage(context) }

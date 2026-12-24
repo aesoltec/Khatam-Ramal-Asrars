@@ -23,8 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.data.LocalRamalStore
-import com.example.data.SavedRamalReading
+import com.example.data.LocalRamlStore
+import com.example.data.SavedRamlReading
 import com.example.geomancy.GeomancyEngine
 import com.example.ui.theme.SahelCrimson
 import com.example.ui.theme.SahelGoldRim
@@ -32,15 +32,15 @@ import com.example.ui.theme.SahelSandOchre
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RamalHistorySheet(
-    readings: List<SavedRamalReading>,
+fun RamlHistorySheet(
+    readings: List<SavedRamlReading>,
     notationMode: Int,
     onDismiss: () -> Unit,
-    onLoadReading: (SavedRamalReading) -> Unit,
-    onShareReading: (SavedRamalReading) -> Unit,
+    onLoadReading: (SavedRamlReading) -> Unit,
+    onShareReading: (SavedRamlReading) -> Unit,
     onDeleteReading: (String) -> Unit,
     onExportAll: (() -> Unit)? = null,
-    onExportReading: ((SavedRamalReading) -> Unit)? = null
+    onExportReading: ((SavedRamlReading) -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -176,7 +176,7 @@ fun RamalHistorySheet(
                                     }
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(
-                                            text = reading.titleFr.ifBlank { "Tirage Ilm al-Ramal" },
+                                            text = reading.titleFr.ifBlank { "Tirage Ilm al-Raml" },
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary,
@@ -184,7 +184,7 @@ fun RamalHistorySheet(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = LocalRamalStore.formatTimestampFr(reading.timestampMs),
+                                            text = LocalRamlStore.formatTimestampFr(reading.timestampMs),
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

@@ -123,7 +123,7 @@ fun ExportFormatDialog(
 ) {
     val subtitleText = when (payload) {
         is ExportPayload.SingleReading ->
-            "Tirage « ${payload.reading.titleFr.ifBlank { "Ilm al-Ramal" }} »"
+            "Tirage « ${payload.reading.titleFr.ifBlank { "Ilm al-Raml" }} »"
         is ExportPayload.ReadingHistory ->
             "Historique complet (${payload.readings.size} consultation${if (payload.readings.size > 1) "s" else ""})"
         is ExportPayload.DamirReport ->

@@ -22,7 +22,7 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Gemini Studio"
+rootProject.name = "Khatam & Raml Asrars"
 
 
 include(":app")

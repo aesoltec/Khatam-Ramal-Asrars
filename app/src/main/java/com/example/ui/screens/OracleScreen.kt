@@ -22,7 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.data.SavedRamalReading
+import com.example.data.SavedRamlReading
 import com.example.export.ExportPayload
 import com.example.geomancy.GeomancyEngine
 import com.example.geomancy.LocalAlQawlBookData
@@ -32,14 +32,14 @@ import com.example.geomancy.NotationModelResolver
 import com.example.geomancy.OracleConsultationEngine
 import com.example.ui.AiViewModel
 import com.example.ui.OracleConsultationMode
-import com.example.ui.RamalInterpretationState
+import com.example.ui.RamlInterpretationState
 import com.example.ui.components.GeomanticShieldBoard
 import com.example.ui.components.OracleDamirRevelationCard
 import com.example.ui.components.OracleDuelVerdictCard
 import com.example.ui.components.OracleFigurePaletteGrid
 import com.example.ui.components.OracleMasterPronouncementCard
 import com.example.ui.components.OracleMotherSlotRow
-import com.example.ui.components.RamalHouseInspectorSheet
+import com.example.ui.components.RamlHouseInspectorSheet
 import com.example.ui.components.SandStrikeRitualSheet
 import com.example.ui.components.rememberGeomancyExporter
 import com.example.ui.theme.SahelCrimson
@@ -461,7 +461,7 @@ fun OracleScreen(viewModel: AiViewModel) {
                             },
                             onExport = {
                                 val duel = currentResult.duelAnalysis
-                                val reading = SavedRamalReading(
+                                val reading = SavedRamlReading(
                                     id = "oracle_duel_export_${System.currentTimeMillis()}",
                                     timestampMs = System.currentTimeMillis(),
                                     titleFr = "Duel : ${duel.camp1Name} vs ${duel.camp2Name} (${currentResult.selectedTaskin.nameFr})",
@@ -541,14 +541,14 @@ fun OracleScreen(viewModel: AiViewModel) {
                         aiState = oracleAiState,
                         onConsultAiMaster = { viewModel.consultOracleAsMasterAi() },
                         onSave = {
-                            val aiText = (oracleAiState as? RamalInterpretationState.Success)?.fullText
+                            val aiText = (oracleAiState as? RamlInterpretationState.Success)?.fullText
                             viewModel.saveOracleConsultationToHistory(currentResult, aiText)
                             coroutineScope.launch {
                                 snackbarHostState.showSnackbar("Consultation Oracle enregistrée dans l’historique")
                             }
                         },
                         onExport = {
-                            val aiText = (oracleAiState as? RamalInterpretationState.Success)?.fullText
+                            val aiText = (oracleAiState as? RamlInterpretationState.Success)?.fullText
                             val readingText = buildString {
                                 append(currentResult.formatFullVerdictForShare(activeModel, alQawlData, bulughData))
                                 if (!aiText.isNullOrBlank()) {
@@ -558,7 +558,7 @@ fun OracleScreen(viewModel: AiViewModel) {
                                     appendLine(aiText)
                                 }
                             }
-                            val reading = SavedRamalReading(
+                            val reading = SavedRamlReading(
                                 id = "oracle_export_${System.currentTimeMillis()}",
                                 timestampMs = System.currentTimeMillis(),
                                 titleFr = "Oracle (${currentResult.selectedTaskin.nameFr})",
@@ -576,7 +576,7 @@ fun OracleScreen(viewModel: AiViewModel) {
                             val text = currentResult.formatFullVerdictForShare(activeModel, alQawlData, bulughData)
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "Oracle Khatam & Ramal")
+                                putExtra(Intent.EXTRA_SUBJECT, "Oracle Khatam & Raml")
                                 putExtra(Intent.EXTRA_TEXT, text)
                             }
                             context.startActivity(Intent.createChooser(sendIntent, "Partager le verdict de l’Oracle"))
@@ -597,7 +597,7 @@ fun OracleScreen(viewModel: AiViewModel) {
     inspectorHouseIndex?.let { idx ->
         val houses = oracleResult?.houses ?: liveShield
         if (idx in houses.indices) {
-            RamalHouseInspectorSheet(
+            RamlHouseInspectorSheet(
                 houseIndex = idx,
                 allHouses = houses,
                 notationMode = notationMode,

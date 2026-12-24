@@ -807,9 +807,9 @@ object GeomancyEngine {
         ),
         GeomanticShieldTheme(
             id = "madaan_p101",
-            titleFr = "Takht lithographié — Madaan ul Ramal (p. 101 imp.)",
+            titleFr = "Takht lithographié — Madaan ul Raml (p. 101 imp.)",
             titleAr = "تخت تطبيقي — معدن الرمل (صفحة ١٠١)",
-            sourceRef = "Madaan ul Ramal (Lucknow), p. 101 imp. (PDF p. 104)",
+            sourceRef = "Madaan ul Raml (Lucknow), p. 101 imp. (PDF p. 104)",
             descriptionFr = "Cas pratique exact gravé à la page 101 : M1=Al-Bayad, M2=Tariq, M3=Qabd Kharij, M4=Ijtima'.",
             interpretationBullets = listOf(
                 "M1 (Al-Bayad) : figure d'Eau en maison du Feu ; valeur d'Eau en Abdaḥ = 4 (4 années d'épreuve).",

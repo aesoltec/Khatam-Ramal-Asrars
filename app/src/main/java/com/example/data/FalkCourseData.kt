@@ -4,7 +4,7 @@ import com.example.geomancy.GeomancyEngine
 
 /**
  * Traduction française fidèle, structurée page par page selon le Fihrist original (PDF pp. 391–403),
- * des 407 pages de « Al-Falk Al-Mashhoun fi Ilm al-Ramal al-Masun » (PDF = imprimée + 2 à partir de p. 11)
+ * des 407 pages de « Al-Falk Al-Mashhoun fi Ilm al-Raml al-Masun » (PDF = imprimée + 2 à partir de p. 11)
  * (الفلك المشحون في علم الرمل المصون) — Sheikh Muhammad bin Shamas Al-Bahri (Oman, 1431 H / 2010).
  */
 object FalkCourseData {
@@ -29,9 +29,9 @@ object FalkCourseData {
     }
 
     fun pageText(pageNum: Int, section: TocSection): String = when (pageNum) {
-        in 1..10 -> "Pages liminaires de « Al-Falk al-Mashḥūn fī ‘Ilm al-Ramal al-Maṣūn » (PDF pp. 1–10) :\n\nCouverture, page éditoriale, frontispice calligraphié, portrait de l'auteur omanais Sheikh Muḥammad bin Shamas bin Sulaymān al-Baḥrī al-Suwayqī (1431 H / 2010 M) et page « Taqdīm », ouvrant ce traité qui réunit les doctrines d'Idrīs (AS), Dāniyāl (AS), Arisṭāṭālīs, Ṭumṭum al-Hindī, Al-Zinātī et Khalaf al-Barbarī."
+        in 1..10 -> "Pages liminaires de « Al-Falk al-Mashḥūn fī ‘Ilm al-Raml al-Maṣūn » (PDF pp. 1–10) :\n\nCouverture, page éditoriale, frontispice calligraphié, portrait de l'auteur omanais Sheikh Muḥammad bin Shamas bin Sulaymān al-Baḥrī al-Suwayqī (1431 H / 2010 M) et page « Taqdīm », ouvrant ce traité qui réunit les doctrines d'Idrīs (AS), Dāniyāl (AS), Arisṭāṭālīs, Ṭumṭum al-Hindī, Al-Zinātī et Khalaf al-Barbarī."
         11, 12 -> "Préface officielle de Sheikh Al-Busa‘īdī (imp. pp. 9–10 / PDF pp. 11–12) :\n\nPrésentation élogieuse soulignant l'ordre et la fiabilité de cet ouvrage omanais consacré aux règles d'extraction, aux Tasaqīn, aux délais, au Ḍamīr et aux sentences des maîtres."
-        in 13..16 -> "Présentation d'Al-Maḥrūqī et avertissement éditorial (imp. pp. 11–14 / PDF pp. 13–16) :\n\nRappel historique de la transmission du ‘Ilm al-Ramal en Oman et au Maghreb, et exhortation morale à préserver cet art des usages frivoles."
+        in 13..16 -> "Présentation d'Al-Maḥrūqī et avertissement éditorial (imp. pp. 11–14 / PDF pp. 13–16) :\n\nRappel historique de la transmission du ‘Ilm al-Raml en Oman et au Maghreb, et exhortation morale à préserver cet art des usages frivoles."
         in 17..20 -> "Muqaddima de l'auteur — Sheikh Muḥammad al-Baḥrī (imp. pp. 15–18 / PDF pp. 17–20) :\n\nL'auteur expose son dessein : livrer un manuel clair (« L'Arche chargée ») permettant à l'étudiant sincère de tracer un Takht juste, vérifier la parité et juger chaque question avec méthode."
         in 21..26 -> "Tamhīd & Poème didactique (Qaṣīda) de Nāṣir bin Mas‘ūd al-Bādī (imp. pp. 19–24 / PDF pp. 21–26) :\n\nPoème mnémotechnique célèbre résumant les noms des 16 figures, leurs points pairs/impairs, leurs maisons et la génération complète du Bouclier."
         27 -> "Chapitre des 16 Figures et de leurs Lettres associées (imp. p. 25 / PDF p. 27) :\n\nTableau d'ouverture présentant les 4 rangs élémentaires (ن هـ م ت : Feu, Air, Eau, Terre) et les 16 figures canoniques avec leurs lettres Abjad."
@@ -42,10 +42,10 @@ object FalkCourseData {
         42, 43 -> "Naẓar/Nuṭq & Figures Muettes (Ṣāmita) vs Parlantes (Nāṭiqa) (imp. pp. 40–41 / PDF pp. 42–43) :\n\nRègles des rapports entre figures et procédure à suivre si Al-Ṭarīq ou Al-Jamā‘a occupe M15 (reconstruire depuis les Awtād M1, M4, M7, M10 ou Mères+Filles)."
         44, 45 -> "Formules Mahat / Jazkas / Halhad / Buṭam & Sa‘d / Naḥs (imp. pp. 42–43 / PDF pp. 44–45) :\n\nRegroupement mnémotechnique des figures et distinction entre fastes (Sa‘d), néfastes (Naḥs) et mixtes (Mumtazij)."
         in 46..59 -> resolveFalkTaskinSection(pageNum)
-        60 -> "Origine du nom « ‘Ilm al-Ramal » et récit du Prophète Idrīs (AS) (imp. p. 58 / PDF p. 60) :\n\nTransmission de l'art du sable au Prophète Idrīs (AS) par voie angélique puis systématisation par Dāniyāl (AS) et les sages."
+        60 -> "Origine du nom « ‘Ilm al-Raml » et récit du Prophète Idrīs (AS) (imp. p. 58 / PDF p. 60) :\n\nTransmission de l'art du sable au Prophète Idrīs (AS) par voie angélique puis systématisation par Dāniyāl (AS) et les sages."
         in 61..89 -> "Burūj, Humeurs, Amitié/Inimitié, Métaux, Climats, Saisons & Mois (imp. pp. 59–87 / PDF pp. 61–89) :\n\nCorrespondances complètes avec les 12 signes du Zodiaque, les 4 humeurs, la table d'amitié/inimitié, les métaux, les points cardinaux, les saisons et les calendriers arabe, copte, européen et syriaque."
         90 -> "Spécialisation des 16 Maisons & Critères de Véracité du thème (imp. p. 88 / PDF p. 90) :\n\nLes quatre critères de véracité avant jugement : M15 pair et parlant, accord de M1 avec le consultant, clarté entre M13 et M14, absence d'entrave bloquante."
-        in 91..106 -> "Aḥkām al-Ramal (1re partie) : Ṣidq/Kadhib (Takht p. 92), Mariage & Fidélité (imp. pp. 89–104 / PDF pp. 91–106) :\n\n• Page 92 : vérification de vérité ou mensonge d'une nouvelle.\n• Pages 93–106 : demande en mariage, entente conjugale (M1 et M7), dot, fidélité et séparation."
+        in 91..106 -> "Aḥkām al-Raml (1re partie) : Ṣidq/Kadhib (Takht p. 92), Mariage & Fidélité (imp. pp. 89–104 / PDF pp. 91–106) :\n\n• Page 92 : vérification de vérité ou mensonge d'une nouvelle.\n• Pages 93–106 : demande en mariage, entente conjugale (M1 et M7), dot, fidélité et séparation."
         in 107..116 -> "Aḥkām de M4–M6 : Biens, Foyer, Grossesse & Enfants (imp. pp. 105–114 / PDF pp. 107–116) :\n\nÉtat des terres et du foyer (107–109), puis indices de grossesse, sexe de l'enfant et accouchement (110–116)."
         in 117..147 -> "Aḥkām de M2, M7 & M8 : Négoce, Récoltes, Achats, Ventes & Partenariats (imp. pp. 115–145 / PDF pp. 117–147) :\n\nFluctuation des prix, récoltes et pluies, contrats commerciaux, prêts, recouvrement des dettes et loyauté entre associés."
         in 148..174 -> "Aḥkām des Armées, du Souverain, des Procès & Litiges (imp. pp. 146–172 / PDF pp. 148–174) :\n\nComparaison de force entre demandeur (M1), adversaire (M7), magistrat/souverain (M10) et verdict (M15) dans les conflits, procès et campagnes."

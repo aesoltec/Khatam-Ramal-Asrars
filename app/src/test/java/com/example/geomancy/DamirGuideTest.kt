@@ -163,19 +163,19 @@ class DamirGuideTest {
     }
 
     @Test
-    fun `ui_ramalDamirCalculatorStepByStepMothersAndWitnessesApplyToCast`() {
+    fun `ui_ramlDamirCalculatorStepByStepMothersAndWitnessesApplyToCast`() {
         val vm = AiViewModel()
         composeRule.setContent {
             AppRootContent(viewModel = vm)
         }
         composeRule.waitForIdle()
 
-        // Go to Ramal Consultation tab
-        composeRule.onNodeWithTag("nav_dest_ramal").performClick()
+        // Go to Raml Consultation tab
+        composeRule.onNodeWithTag("nav_dest_raml").performClick()
         composeRule.waitForIdle()
 
         // Step 1: Select M1 = figure 14, M2 = figure 5
-        composeRule.onNodeWithTag("ramal_damir_calculator_card").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("raml_damir_calculator_card").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("damir_calc_mother_slot_1").performScrollTo().performClick()
         composeRule.onNodeWithTag("damir_calc_pick_fig_14").performScrollTo().performClick()
         composeRule.onNodeWithTag("damir_calc_mother_slot_2").performScrollTo().performClick()

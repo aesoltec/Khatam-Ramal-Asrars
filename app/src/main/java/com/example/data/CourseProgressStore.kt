@@ -40,7 +40,7 @@ data class CourseProgressSnapshot(
     val readerFontScale: Float = 1.0f
 )
 
-private const val COURSE_PREFS_NAME = "khatam_ramal_prefs"
+private const val COURSE_PREFS_NAME = "khatam_raml_prefs"
 private const val KEY_LAST_MANUSCRIPT = "course_last_manuscript"
 private const val KEY_LAST_PAGES = "course_last_pages_by_manuscript"
 private const val KEY_COMPLETED_PAGES = "course_completed_pages_by_manuscript"

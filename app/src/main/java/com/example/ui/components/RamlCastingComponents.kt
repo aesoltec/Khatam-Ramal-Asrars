@@ -57,7 +57,7 @@ import kotlin.random.Random
  * (e.g., Mothers M4..M1, Daughters M8..M5, Nephews M12..M9, or Court M14..M13 / M16..M15).
  */
 @Composable
-fun RamalTierCard(
+fun RamlTierCard(
     titleFr: String,
     titleAr: String,
     subtitle: String,
@@ -158,7 +158,7 @@ fun RamalTierCard(
                         ?: Color(fig.element.colorHex)
                     val isOverridden = idx in overriddenIndices
                     val canEditSlot = editable || idx in 12..13
-                    RamalHouseSlot(
+                    RamlHouseSlot(
                         houseNumber = meta.number,
                         houseLabel = meta.nameFr.substringBefore(" /").substringBefore(" &"),
                         figure = fig,
@@ -179,7 +179,7 @@ fun RamalTierCard(
 }
 
 @Composable
-private fun RamalHouseSlot(
+private fun RamlHouseSlot(
     houseNumber: Int,
     houseLabel: String,
     figure: GeomanticFigure,
@@ -209,7 +209,7 @@ private fun RamalHouseSlot(
             .defaultMinSize(minHeight = 112.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .testTag("ramal_cast_house_$houseNumber")
+            .testTag("raml_cast_house_$houseNumber")
             .semantics {
                 contentDescription = "Maison $houseNumber, $primaryName, $secondaryName. " +
                     if (editable) "Appuyer pour choisir la figure." else "Appuyer pour inspecter."
@@ -302,7 +302,7 @@ private fun RamalHouseSlot(
  * Proportion bar showing Fire / Air / Water / Earth counts across all 16 cast houses.
  */
 @Composable
-fun RamalElementBalanceCard(
+fun RamlElementBalanceCard(
     houses: List<GeomanticFigure>,
     modifier: Modifier = Modifier
 ) {
@@ -409,7 +409,7 @@ fun RamalElementBalanceCard(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RamalFigurePickerSheet(
+fun RamlFigurePickerSheet(
     houseIndex: Int,
     currentFigure: GeomanticFigure,
     notationMode: Int,
@@ -875,7 +875,7 @@ fun SandStrikeRitualSheet(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RamalHouseInspectorSheet(
+fun RamlHouseInspectorSheet(
     houseIndex: Int,
     allHouses: List<GeomanticFigure>,
     notationMode: Int,

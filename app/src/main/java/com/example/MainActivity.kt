@@ -51,7 +51,7 @@ import com.example.ui.screens.KhatamScreen
 import com.example.ui.screens.ManuscriptCourseScreen
 import com.example.ui.screens.MoreMenuScreen
 import com.example.ui.screens.OracleScreen
-import com.example.ui.screens.RamalScreen
+import com.example.ui.screens.RamlScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.MyApplicationTheme
 
@@ -72,11 +72,11 @@ private val PRIMARY_DESTINATIONS = listOf(
         testTag = "nav_dest_cours"
     ),
     NavDestinationSpec(
-        destination = MainDestination.RAMAL,
-        labelRes = R.string.nav_ramal,
+        destination = MainDestination.RAML,
+        labelRes = R.string.nav_raml,
         selectedIcon = Icons.Filled.AutoAwesome,
         unselectedIcon = Icons.Outlined.AutoAwesome,
-        testTag = "nav_dest_ramal"
+        testTag = "nav_dest_raml"
     ),
     NavDestinationSpec(
         destination = MainDestination.ORACLE,
@@ -161,7 +161,7 @@ fun AppRootContent(viewModel: AiViewModel) {
         } else {
             when (currentDestination) {
                 MainDestination.COURS -> stringResource(R.string.topbar_cours)
-                MainDestination.RAMAL -> stringResource(R.string.topbar_ramal)
+                MainDestination.RAML -> stringResource(R.string.topbar_raml)
                 MainDestination.ORACLE -> stringResource(R.string.topbar_oracle)
                 MainDestination.TAKHT -> stringResource(R.string.topbar_themes)
                 MainDestination.MORE -> stringResource(R.string.topbar_more)
@@ -312,7 +312,7 @@ fun AppRootContent(viewModel: AiViewModel) {
             ) {
                 when (currentDestination) {
                     MainDestination.COURS -> ManuscriptCourseScreen(viewModel)
-                    MainDestination.RAMAL -> RamalScreen(viewModel)
+                    MainDestination.RAML -> RamlScreen(viewModel)
                     MainDestination.ORACLE -> OracleScreen(viewModel)
                     MainDestination.TAKHT -> GeomanticThemeScreen(viewModel)
                     MainDestination.MORE -> when (moreSubScreen) {

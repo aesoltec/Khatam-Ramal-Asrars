@@ -38,7 +38,7 @@ import com.example.geomancy.NotationModelResolver
 import com.example.geomancy.OracleConsultationResult
 import com.example.geomancy.OracleDuelAnalysis
 import com.example.geomancy.OracleVerdictTone
-import com.example.ui.RamalInterpretationState
+import com.example.ui.RamlInterpretationState
 import com.example.ui.theme.SahelCrimson
 import com.example.ui.theme.SahelGoldRim
 import com.example.ui.theme.SahelSandGold
@@ -275,7 +275,7 @@ fun OracleDamirRevelationCard(
 @Composable
 fun OracleMasterPronouncementCard(
     result: OracleConsultationResult,
-    aiState: RamalInterpretationState,
+    aiState: RamlInterpretationState,
     onConsultAiMaster: () -> Unit,
     onSave: () -> Unit,
     onExport: () -> Unit,
@@ -374,7 +374,7 @@ fun OracleMasterPronouncementCard(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            val isAiBusy = aiState is RamalInterpretationState.Loading || aiState is RamalInterpretationState.Streaming
+            val isAiBusy = aiState is RamlInterpretationState.Loading || aiState is RamlInterpretationState.Streaming
             Button(
                 onClick = onConsultAiMaster,
                 enabled = !isAiBusy,
@@ -405,9 +405,9 @@ fun OracleMasterPronouncementCard(
             }
 
             when (aiState) {
-                is RamalInterpretationState.Streaming -> LiveMasterAiBubble(text = aiState.partialText, streaming = true)
-                is RamalInterpretationState.Success -> LiveMasterAiBubble(text = aiState.fullText, streaming = false)
-                is RamalInterpretationState.Error -> {
+                is RamlInterpretationState.Streaming -> LiveMasterAiBubble(text = aiState.partialText, streaming = true)
+                is RamlInterpretationState.Success -> LiveMasterAiBubble(text = aiState.fullText, streaming = false)
+                is RamlInterpretationState.Error -> {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.errorContainer
