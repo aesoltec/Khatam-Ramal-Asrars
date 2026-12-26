@@ -136,7 +136,7 @@
     <string name="settings_history_title">Historique local</string>
     <string name="settings_library_title">Bibliothèque des manuscrits</string>
     <string name="settings_about_title">À propos</string>
-    <string name="settings_about_body">Khatam &amp; Raml Asrars — Version 1.0\nCompagnon d’étude en ‘Ilm al-Raml (علم الرمل), Khatam Souleyman (خاتم سليمان) et Zikr quotidien. Vos tirages et préférences restent stockés uniquement sur cet appareil.</string>
+    <string name="settings_about_body">Khatam &amp; Raml Asrars — Version 2.0\nCompagnon d’étude en ‘Ilm al-Raml (علم الرمل), Khatam Souleyman (خاتم سليمان) et Zikr quotidien. Vos tirages et préférences restent stockés localement avec synchronisation Cloud optionnelle.</string>
     <string name="export_action_label">Exporter (PDF / TXT)</string>
     <string name="export_short_label">Exporter</string>
     <string name="export_all_history_label">Exporter tout (PDF / TXT)</string>
