@@ -1,0 +1,242 @@
+{
+  "entities": {
+    "SavedReading": {
+      "title": "SavedReading",
+      "description": "User-owned saved Raml, Oracle, or Duel geomantic reading synchronized under /users/{userId}/readings/{readingId}. Clients submit FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this reading."
+        },
+        "timestampMs": {
+          "type": "integer",
+          "description": "Original reading timestamp in epoch milliseconds."
+        },
+        "titleFr": {
+          "type": "string",
+          "description": "French title of the reading."
+        },
+        "titleAr": {
+          "type": "string",
+          "description": "Arabic title of the reading."
+        },
+        "question": {
+          "type": "string",
+          "description": "Consultant question or intention."
+        },
+        "houseIdsCsv": {
+          "type": "string",
+          "description": "Comma-separated 16 house figure IDs."
+        },
+        "overriddenCsv": {
+          "type": "string",
+          "description": "Comma-separated manually overridden house indices."
+        },
+        "interpretationText": {
+          "type": "string",
+          "description": "Saved interpretation or verdict text."
+        },
+        "readingType": {
+          "type": "string",
+          "enum": ["RAML", "ORACLE", "DUEL"],
+          "description": "Reading category."
+        },
+        "taskinId": {
+          "type": "string",
+          "description": "Optional Taskin identifier."
+        },
+        "updatedAtMs": {
+          "type": "integer",
+          "description": "Client-side local update timestamp in epoch milliseconds."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Soft-deletion tombstone flag for offline-first sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation via FieldValue.serverTimestamp() (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "timestampMs",
+        "titleFr",
+        "titleAr",
+        "question",
+        "houseIdsCsv",
+        "overriddenCsv",
+        "interpretationText",
+        "readingType",
+        "taskinId",
+        "updatedAtMs",
+        "deleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DuelCalibration": {
+      "title": "DuelCalibration",
+      "description": "Empirical Duel outcome calibration log synchronized under /users/{userId}/duel_calibrations/{calibrationId}. Clients submit FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "timestampMs": { "type": "integer" },
+        "taskinId": { "type": "string" },
+        "taskinName": { "type": "string" },
+        "camp1Name": { "type": "string" },
+        "camp2Name": { "type": "string" },
+        "predictedWinner": { "type": "string", "enum": ["CAMP1", "CAMP2", "DRAW"] },
+        "actualOutcome": { "type": "string", "enum": ["CAMP1", "CAMP2", "DRAW"] },
+        "certaintyPct": { "type": "integer" },
+        "ruleDirectWinner": { "type": "string", "enum": ["CAMP1", "CAMP2", "DRAW"] },
+        "ruleArmiesWinner": { "type": "string", "enum": ["CAMP1", "CAMP2", "DRAW"] },
+        "ruleMod9Winner": { "type": "string", "enum": ["CAMP1", "CAMP2", "DRAW"] },
+        "ruleM3M9Winner": { "type": "string", "enum": ["CAMP1", "CAMP2", "DRAW"] },
+        "houseIdsCsv": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() (immutable)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "timestampMs",
+        "taskinId",
+        "taskinName",
+        "camp1Name",
+        "camp2Name",
+        "predictedWinner",
+        "actualOutcome",
+        "certaintyPct",
+        "ruleDirectWinner",
+        "ruleArmiesWinner",
+        "ruleMod9Winner",
+        "ruleM3M9Winner",
+        "houseIdsCsv",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TasbihLog": {
+      "title": "TasbihLog",
+      "description": "Daily Tasbih / Zikr counter log synchronized under /users/{userId}/tasbih_logs/{dateKey}. Clients submit FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dayLabelFr": { "type": "string" },
+        "verseTarget": { "type": "integer" },
+        "verseCount": { "type": "integer" },
+        "nameTarget": { "type": "integer" },
+        "nameCount": { "type": "integer" },
+        "secretTarget": { "type": "integer" },
+        "secretCount": { "type": "integer" },
+        "totalCount": { "type": "integer" },
+        "updatedAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() (immutable)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "dayLabelFr",
+        "verseTarget",
+        "verseCount",
+        "nameTarget",
+        "nameCount",
+        "secretTarget",
+        "secretCount",
+        "totalCount",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CourseAnnotation": {
+      "title": "CourseAnnotation",
+      "description": "Personal study annotation on a manuscript page under /users/{userId}/annotations/{annotationId}. Clients submit FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "manuscriptId": { "type": "string" },
+        "pdfPage": { "type": "integer" },
+        "printedPage": { "type": "string" },
+        "highlightText": { "type": "string" },
+        "noteText": { "type": "string" },
+        "colorTag": { "type": "string" },
+        "createdAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() (immutable)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "manuscriptId",
+        "pdfPage",
+        "printedPage",
+        "highlightText",
+        "noteText",
+        "colorTag",
+        "createdAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved bookmark for a manuscript page, figure, Taskin, or worked theme under /users/{userId}/bookmarks/{bookmarkId}. Clients submit FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["PAGE", "FIGURE", "TASKIN", "THEME"] },
+        "itemKey": { "type": "string" },
+        "titleFr": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "manuscriptId": { "type": "string" },
+        "pdfPage": { "type": "integer" },
+        "createdAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() (immutable)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "itemType",
+        "itemKey",
+        "titleFr",
+        "subtitle",
+        "manuscriptId",
+        "pdfPage",
+        "createdAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/readings/{readingId}": {
+      "schema": { "$ref": "#/entities/SavedReading" },
+      "description": "Private user-scoped geomantic readings backup and cross-device sync."
+    },
+    "/users/{userId}/duel_calibrations/{calibrationId}": {
+      "schema": { "$ref": "#/entities/DuelCalibration" },
+      "description": "Private user-scoped Duel empirical outcome calibration entries."
+    },
+    "/users/{userId}/tasbih_logs/{dateKey}": {
+      "schema": { "$ref": "#/entities/TasbihLog" },
+      "description": "Private user-scoped daily Tasbih / Zikr counter logs keyed by yyyy-MM-dd."
+    },
+    "/users/{userId}/annotations/{annotationId}": {
+      "schema": { "$ref": "#/entities/CourseAnnotation" },
+      "description": "Private user-scoped highlights and study annotations on translated manuscript pages."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Private user-scoped bookmarks for pages, figures, Taskins, and worked themes."
+    }
+  }
+}

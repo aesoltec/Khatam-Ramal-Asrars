@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Save
@@ -28,6 +29,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aesoltec.khatamraml.data.KnowledgeCitation
+import com.aesoltec.khatamraml.data.ManuscriptId
+import com.aesoltec.khatamraml.data.ResponseSource
 import com.aesoltec.khatamraml.geomancy.DuelVictor
 import com.aesoltec.khatamraml.geomancy.GeomancyEngine
 import com.aesoltec.khatamraml.geomancy.GeomanticFigure
@@ -35,6 +39,7 @@ import com.aesoltec.khatamraml.geomancy.LocalAlQawlBookData
 import com.aesoltec.khatamraml.geomancy.LocalBulughBookData
 import com.aesoltec.khatamraml.geomancy.LocalNotationModel
 import com.aesoltec.khatamraml.geomancy.NotationModelResolver
+import com.aesoltec.khatamraml.geomancy.OracleConsultationEngine
 import com.aesoltec.khatamraml.geomancy.OracleConsultationResult
 import com.aesoltec.khatamraml.geomancy.OracleDuelAnalysis
 import com.aesoltec.khatamraml.geomancy.OracleVerdictTone
@@ -277,9 +282,12 @@ fun OracleMasterPronouncementCard(
     result: OracleConsultationResult,
     aiState: RamlInterpretationState,
     onConsultAiMaster: () -> Unit,
+    onConsultOfflineMaster: () -> Unit = {},
+    onOpenCitation: (ManuscriptId, Int) -> Unit = { _, _ -> },
     onSave: () -> Unit,
     onExport: () -> Unit,
-    onShare: () -> Unit
+    onShare: () -> Unit,
+    tts: TtsSpeakerController? = null
 ) {
     val p = result.pronouncement
     val toneColor = when (p.verdictTone) {
@@ -318,18 +326,28 @@ fun OracleMasterPronouncementCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = toneColor.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, toneColor.copy(alpha = 0.45f))
-                ) {
-                    Text(
-                        text = p.verdictTone.labelFr,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = toneColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (tts != null) {
+                        val speechText = "${p.verdictHeadlineFr}. ${p.masterGreetingFr} ${p.consultantPortraitFr}. ${p.damirRevelationFr}. ${p.taskinReadingFr}. ${p.courtVerdictFr}. ${p.masterAdviceFr}"
+                        TtsReadAloudButton(
+                            text = speechText,
+                            tts = tts,
+                            modifier = Modifier.testTag("oracle_tts_btn")
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = toneColor.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, toneColor.copy(alpha = 0.45f))
+                    ) {
+                        Text(
+                            text = p.verdictTone.labelFr,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = toneColor,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
 
@@ -375,38 +393,73 @@ fun OracleMasterPronouncementCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             val isAiBusy = aiState is RamlInterpretationState.Loading || aiState is RamlInterpretationState.Streaming
-            Button(
-                onClick = onConsultAiMaster,
-                enabled = !isAiBusy,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = 50.dp)
-                    .testTag("oracle_ai_master_btn"),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SahelCrimson,
-                    contentColor = SahelGoldRim
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (isAiBusy) {
-                    CircularProgressIndicator(
-                        color = SahelGoldRim,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(18.dp)
+                Button(
+                    onClick = onConsultAiMaster,
+                    enabled = !isAiBusy,
+                    modifier = Modifier
+                        .weight(1.4f)
+                        .defaultMinSize(minHeight = 50.dp)
+                        .testTag("oracle_ai_master_btn"),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SahelCrimson,
+                        contentColor = SahelGoldRim
+                    ),
+                    contentPadding = PaddingValues(horizontal = 10.dp)
+                ) {
+                    if (isAiBusy) {
+                        CircularProgressIndicator(
+                            color = SahelGoldRim,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    } else {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = if (isAiBusy) "Analyse…" else "Maître IA (En ligne)",
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontSize = 13.sp
                     )
-                } else {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = if (isAiBusy) "Le Maître examine le Takht…" else "Audience en direct avec le Maître (IA)",
-                    fontWeight = FontWeight.Bold
-                )
+                OutlinedButton(
+                    onClick = onConsultOfflineMaster,
+                    enabled = !isAiBusy,
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 50.dp)
+                        .testTag("oracle_ai_offline_btn"),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp)
+                ) {
+                    Icon(Icons.Default.OfflinePin, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Hors-ligne", fontWeight = FontWeight.SemiBold, maxLines = 1, fontSize = 12.sp)
+                }
             }
 
             when (aiState) {
-                is RamlInterpretationState.Streaming -> LiveMasterAiBubble(text = aiState.partialText, streaming = true)
-                is RamlInterpretationState.Success -> LiveMasterAiBubble(text = aiState.fullText, streaming = false)
+                is RamlInterpretationState.Streaming -> LiveMasterAiBubble(
+                    text = aiState.partialText,
+                    streaming = true,
+                    source = aiState.source,
+                    citations = aiState.citations,
+                    onOpenCitation = onOpenCitation
+                )
+                is RamlInterpretationState.Success -> LiveMasterAiBubble(
+                    text = aiState.fullText,
+                    streaming = false,
+                    source = aiState.source,
+                    citations = aiState.citations,
+                    onOpenCitation = onOpenCitation
+                )
                 is RamlInterpretationState.Error -> {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -500,7 +553,13 @@ private fun MasterSpeechSection(
 }
 
 @Composable
-private fun LiveMasterAiBubble(text: String, streaming: Boolean) {
+private fun LiveMasterAiBubble(
+    text: String,
+    streaming: Boolean,
+    source: ResponseSource? = null,
+    citations: List<KnowledgeCitation> = emptyList(),
+    onOpenCitation: (ManuscriptId, Int) -> Unit = { _, _ -> }
+) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -521,11 +580,20 @@ private fun LiveMasterAiBubble(text: String, streaming: Boolean) {
                     CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(12.dp), color = SahelCrimson)
                 }
             }
+            if (source != null) {
+                AiSourceBadge(source = source)
+            }
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 21.sp
             )
+            if (citations.isNotEmpty()) {
+                ManuscriptCitationsRow(
+                    citations = citations,
+                    onOpenCitation = onOpenCitation
+                )
+            }
         }
     }
 }
@@ -899,4 +967,128 @@ private fun DuelFigureMiniCard(
         }
     }
 }
+
+@Composable
+fun OracleTaskinComparisonCard(
+    mothers: List<GeomanticFigure>,
+    activeTaskinId: String,
+    isDuelMode: Boolean,
+    onSelectTaskin: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val activeModel = LocalNotationModel.current
+    val alQawlData = LocalAlQawlBookData.current
+    val bulughData = LocalBulughBookData.current
+
+    val rows = remember(mothers, activeModel, alQawlData, bulughData) {
+        OracleConsultationEngine.compareAcrossAllTaskins(
+            mothers = mothers,
+            model = activeModel,
+            alQawlData = alQawlData,
+            bulughData = bulughData
+        )
+    }
+    if (rows.isEmpty()) return
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("oracle_taskin_comparison_card"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, SahelSandOchre.copy(alpha = 0.55f))
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Lecture comparée selon les 9 Taskīns",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = SahelCrimson
+            )
+            Text(
+                text = "Comparez comment le même tirage (4 Mères) déplace les figures au repos, le cœur de M1, le Ḍamīr prioritaire${if (isDuelMode) " et les angles M1 vs M7" else ""}. Touchez une ligne pour basculer l’Oracle sur ce Taskīn.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            rows.forEach { row ->
+                val isSelected = row.taskin.id == activeTaskinId
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
+                        .clickable { onSelectTaskin(row.taskin.id) }
+                        .testTag("oracle_compare_taskin_${row.taskin.id}"),
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isSelected) SahelCrimson.copy(alpha = 0.11f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                    border = BorderStroke(
+                        width = if (isSelected) 1.5.dp else 1.dp,
+                        color = if (isSelected) SahelCrimson else MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = row.taskin.nameFr.substringBefore(" ("),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) SahelCrimson else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = if (isSelected) SahelCrimson else MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Text(
+                                    text = if (isSelected) "Actif" else "Appliquer",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isSelected) SahelGoldRim else MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = buildString {
+                                append("Repos : ")
+                                append(
+                                    if (row.restMatchHouses.isEmpty()) "aucune"
+                                    else row.restMatchHouses.joinToString(", ") { "M$it" }
+                                )
+                                append(" · Cœur M1 → M${row.heartHouse}")
+                                row.wayHouse?.let { append(" · Point → M$it") }
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = buildString {
+                                append("Ḍamīr : M${row.topDamirHouse} (${row.topDamirName})")
+                                if (isDuelMode) {
+                                    append(" · Duel M1→M${row.camp1RelativeSeat} / M7→M${row.camp2RelativeSeat} (${row.duelAdvantageHint})")
+                                }
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 

@@ -87,15 +87,15 @@ enum class ManuscriptId(
         shortLabel = "Khulāṣa (61p)",
         titleFr = "Khulāṣat al-Raml (Fālnāmeh)",
         titleAr = "خلاصة الرمل (مجموعة فالنامه رمل)",
-        authorAndEdition = "Recueil classique indo-persan de géomancie",
+        authorAndEdition = "Recueil classique indo-persan (p. 61 vide confirmée)",
         totalPages = 61
     ),
     MANBA_USUL(
-        shortLabel = "Al-Būnī (170p)",
+        shortLabel = "Al-Būnī (172p)",
         titleFr = "Manba' Uṣūl al-Ḥikmah",
         titleAr = "منبع أصول الحكمة",
-        authorAndEdition = "Imam Abū al-‘Abbās Aḥmad ibn ‘Alī al-Būnī • Le Caire",
-        totalPages = 170
+        authorAndEdition = "Imam Abū al-‘Abbās Aḥmad ibn ‘Alī al-Būnī • p. 170 traduite (+ extrait p. 172)",
+        totalPages = 172
     )
 }
 

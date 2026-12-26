@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.GridOn
+import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.*
@@ -36,6 +37,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aesoltec.khatamraml.data.KnowledgeCitation
+import com.aesoltec.khatamraml.data.ManuscriptId
+import com.aesoltec.khatamraml.data.ResponseSource
 import com.aesoltec.khatamraml.khatam.AbjadCalculator
 import com.aesoltec.khatamraml.khatam.FawatihDaySpec
 import com.aesoltec.khatamraml.khatam.KhatamOrder
@@ -44,9 +48,18 @@ import com.aesoltec.khatamraml.khatam.KhatamUiState
 import com.aesoltec.khatamraml.khatam.khatamWeekSpecs
 import com.aesoltec.khatamraml.ui.AiViewModel
 import com.aesoltec.khatamraml.ui.DayZikr
+import com.aesoltec.khatamraml.ui.components.AiSourceBadge
 import com.aesoltec.khatamraml.ui.components.KhatamSquareBoard
+import com.aesoltec.khatamraml.ui.components.ManuscriptCitationsRow
 import com.aesoltec.khatamraml.ui.components.SahelianChevronBorder
 import com.aesoltec.khatamraml.ui.components.SealOfSolomonEmblem
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Image
+import com.aesoltec.khatamraml.data.db.TasbihLogEntity
+import com.aesoltec.khatamraml.export.ShieldVisualExporter
+import com.aesoltec.khatamraml.ui.components.PersistentTasbihTrackerCard
+import com.aesoltec.khatamraml.ui.components.PlanetaryHoursCard
 import com.aesoltec.khatamraml.ui.theme.SahelCrimson
 import com.aesoltec.khatamraml.ui.theme.SahelGoldRim
 import com.aesoltec.khatamraml.ui.theme.SahelSandOchre
@@ -65,7 +78,10 @@ private val fawatihLetters = listOf("ف", "ج", "ش", "ث", "ظ", "خ", "ز")
 fun KhatamScreen(viewModel: AiViewModel) {
     var selectedSubTab by remember { mutableIntStateOf(0) }
     val khatamState by viewModel.khatamState.collectAsStateWithLifecycle()
+    val khatamSource by viewModel.khatamSource.collectAsStateWithLifecycle()
+    val khatamCitations by viewModel.khatamCitations.collectAsStateWithLifecycle()
     val zikrList = viewModel.weeklyZikrList
+    val recentTasbihLogs by viewModel.recentTasbihLogs.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -131,12 +147,23 @@ fun KhatamScreen(viewModel: AiViewModel) {
         when (selectedSubTab) {
             0 -> KhatamBuilderTab(
                 state = khatamState,
+                source = khatamSource,
+                citations = khatamCitations,
                 onGenerate = { intent, sacredName, order, daySpec ->
-                    viewModel.generateKhatamSquare(intent, sacredName, order, daySpec)
+                    viewModel.generateKhatamSquare(intent, sacredName, order, daySpec, forceOffline = false)
                 },
+                onGenerateOffline = { intent, sacredName, order, daySpec ->
+                    viewModel.generateKhatamSquare(intent, sacredName, order, daySpec, forceOffline = true)
+                },
+                onOpenCitation = { ms, page -> viewModel.openCourseReference(ms, page) },
                 onReset = { viewModel.clearKhatamResult() }
             )
-            1 -> KhatamZikrTab(zikrList = zikrList)
+            1 -> KhatamZikrTab(
+                zikrList = zikrList,
+                recentTasbihLogs = recentTasbihLogs,
+                onIncrementTasbih = { slot, delta, dayFr -> viewModel.incrementTasbih(slot, delta, dayFr) },
+                onResetTodayTasbih = { dayFr -> viewModel.resetTodayTasbih(dayFr) }
+            )
             else -> KhatamFawatihMatrixTab()
         }
     }
@@ -145,7 +172,11 @@ fun KhatamScreen(viewModel: AiViewModel) {
 @Composable
 private fun KhatamBuilderTab(
     state: KhatamUiState,
+    source: ResponseSource?,
+    citations: List<KnowledgeCitation>,
     onGenerate: (String, String, KhatamOrder, FawatihDaySpec) -> Unit,
+    onGenerateOffline: (String, String, KhatamOrder, FawatihDaySpec) -> Unit,
+    onOpenCitation: (ManuscriptId, Int) -> Unit,
     onReset: () -> Unit
 ) {
     var intentInput by remember { mutableStateOf("") }
@@ -156,6 +187,7 @@ private fun KhatamBuilderTab(
     var copiedFeedback by remember { mutableStateOf(false) }
 
     val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
     val liveAbjad = remember(sacredNameInput) { AbjadCalculator.compute(sacredNameInput) }
     val selectedDay = khatamWeekSpecs[selectedDayIndex]
     val scrollState = rememberScrollState()
@@ -166,6 +198,8 @@ private fun KhatamBuilderTab(
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        PlanetaryHoursCard()
+
         // Formulaire d'intention spirituelle
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -238,29 +272,27 @@ private fun KhatamBuilderTab(
                     }
                 )
 
-                // Sélecteur d'ordre (3×3, 4×4, 5×5)
+                // Sélecteur d'ordre (3×3 jusqu'à 7×7)
                 Text(
-                    text = "Ordre du carré magique",
+                    text = "Ordre du carré magique (3×3 à 7×7)",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Row(
+                LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    KhatamOrder.entries.forEach { order ->
+                    items(KhatamOrder.entries) { order ->
                         val active = order == selectedOrder
                         FilterChip(
                             selected = active,
                             onClick = { selectedOrder = order },
                             modifier = Modifier
-                                .weight(1f)
                                 .heightIn(min = 48.dp)
                                 .testTag("khatam_order_${order.size}"),
                             label = {
                                 Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.fillMaxWidth()
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
                                         text = "${order.labelFr} ${order.labelAr}",
@@ -319,34 +351,68 @@ private fun KhatamBuilderTab(
                     }
                 }
 
-                // Bouton principal de génération Gemini AI Logic
-                Button(
-                    onClick = {
-                        copiedFeedback = false
-                        onGenerate(intentInput, sacredNameInput, selectedOrder, selectedDay)
-                    },
-                    enabled = state !is KhatamUiState.Loading && intentInput.isNotBlank(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 50.dp)
-                        .testTag("generate_khatam_btn"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = SahelCrimson,
-                        contentColor = SahelGoldRim
-                    )
+                // Bouton principal (Gemini IA / Auto) + Bouton Hors-ligne Manuscrits
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "Générer le Khatam (Gemini IA)",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
+                    Button(
+                        onClick = {
+                            copiedFeedback = false
+                            onGenerate(intentInput, sacredNameInput, selectedOrder, selectedDay)
+                        },
+                        enabled = state !is KhatamUiState.Loading && intentInput.isNotBlank(),
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .heightIn(min = 50.dp)
+                            .testTag("generate_khatam_btn"),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SahelCrimson,
+                            contentColor = SahelGoldRim
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Générer (Gemini IA)",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            copiedFeedback = false
+                            onGenerateOffline(intentInput, sacredNameInput, selectedOrder, selectedDay)
+                        },
+                        enabled = state !is KhatamUiState.Loading && intentInput.isNotBlank(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 50.dp)
+                            .testTag("generate_khatam_offline_btn"),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.OfflinePin,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = "Hors-ligne",
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.5.sp,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
@@ -428,15 +494,28 @@ private fun KhatamBuilderTab(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
-                        TextButton(
-                            onClick = { onGenerate(intentInput, sacredNameInput, selectedOrder, selectedDay) },
-                            modifier = Modifier
-                                .align(Alignment.End)
-                                .heightIn(min = 48.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
                         ) {
-                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Réessayer")
+                            TextButton(
+                                onClick = { onGenerateOffline(intentInput, sacredNameInput, selectedOrder, selectedDay) },
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("khatam_retry_offline_btn")
+                            ) {
+                                Icon(Icons.Default.OfflinePin, contentDescription = null, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(5.dp))
+                                Text("Générer hors-ligne")
+                            }
+                            TextButton(
+                                onClick = { onGenerate(intentInput, sacredNameInput, selectedOrder, selectedDay) },
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Réessayer")
+                            }
                         }
                     }
                 }
@@ -490,8 +569,50 @@ private fun KhatamBuilderTab(
                     }
                 }
 
+                // Export visuel PNG & PDF imprimable
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            val bmp = ShieldVisualExporter.renderKhatamBitmap(res)
+                            ShieldVisualExporter.sharePng(context, bmp, "khatam_${res.gridSize}x${res.gridSize}", "Exporter le Khatam en PNG")
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("khatam_export_png_btn"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Exporter PNG")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val bmp = ShieldVisualExporter.renderKhatamBitmap(res)
+                            ShieldVisualExporter.sharePdf(context, bmp, "khatam_${res.gridSize}x${res.gridSize}", "Exporter le Khatam en PDF")
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("khatam_export_pdf_btn"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Exporter PDF")
+                    }
+                }
+
                 // Fiche spirituelle détaillée
-                KhatamSpiritualGuideCard(result = res)
+                KhatamSpiritualGuideCard(
+                    result = res,
+                    source = source,
+                    citations = citations,
+                    onOpenCitation = onOpenCitation
+                )
             }
         }
 
@@ -500,7 +621,12 @@ private fun KhatamBuilderTab(
 }
 
 @Composable
-private fun KhatamSpiritualGuideCard(result: KhatamSquareResult) {
+private fun KhatamSpiritualGuideCard(
+    result: KhatamSquareResult,
+    source: ResponseSource? = null,
+    citations: List<KnowledgeCitation> = emptyList(),
+    onOpenCitation: (ManuscriptId, Int) -> Unit = { _, _ -> }
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -517,6 +643,9 @@ private fun KhatamSpiritualGuideCard(result: KhatamSquareResult) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
+            if (source != null) {
+                AiSourceBadge(source = source)
+            }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             if (result.divineNameAr.isNotBlank() || result.divineNameTranslit.isNotBlank()) {
@@ -566,6 +695,12 @@ private fun KhatamSpiritualGuideCard(result: KhatamSquareResult) {
             if (result.spiritualCommentary.isNotBlank()) {
                 GuideRow(label = "Commentaire des Asrars", value = result.spiritualCommentary)
             }
+            if (citations.isNotEmpty()) {
+                ManuscriptCitationsRow(
+                    citations = citations,
+                    onOpenCitation = onOpenCitation
+                )
+            }
         }
     }
 }
@@ -588,14 +723,45 @@ private fun GuideRow(label: String, value: String) {
 }
 
 @Composable
-private fun KhatamZikrTab(zikrList: List<DayZikr>) {
+private fun KhatamZikrTab(
+    zikrList: List<DayZikr>,
+    recentTasbihLogs: List<TasbihLogEntity> = emptyList(),
+    onIncrementTasbih: (String, Int, String) -> Unit = { _, _, _ -> },
+    onResetTodayTasbih: (String) -> Unit = {}
+) {
     val tasbihCounts = remember { mutableStateMapOf<Int, Int>() }
+    val todayDayIdx = remember {
+        val dow = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
+        // Calendar: SUN=1 .. SAT=7 -> specs start at Sunday=0
+        (dow - 1).coerceIn(0, (khatamWeekSpecs.size - 1).coerceAtLeast(0))
+    }
+    val todaySpec = khatamWeekSpecs.getOrNull(todayDayIdx)
+    val todayZikr = zikrList.getOrNull(todayDayIdx)
+    val todayKey = remember {
+        val cal = java.util.Calendar.getInstance()
+        String.format(java.util.Locale.US, "%04d-%02d-%02d", cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH))
+    }
+    val todayLog = recentTasbihLogs.firstOrNull { it.dateKey == todayKey }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 16.dp)
     ) {
+        if (todaySpec != null && todayZikr != null) {
+            item {
+                PersistentTasbihTrackerCard(
+                    todayLog = todayLog,
+                    recentLogs = recentTasbihLogs,
+                    dayLabelFr = todaySpec.dayFr,
+                    verseLabel = "Verset : ${todayZikr.quranVerse.take(40)}",
+                    nameLabel = "Nom Divin : ${todaySpec.divineNameFr}",
+                    secretLabel = "Zikr : ${todayZikr.primaryZikr.take(40)}",
+                    onIncrement = { slot, delta -> onIncrementTasbih(slot, delta, todaySpec.dayFr) },
+                    onResetToday = { onResetTodayTasbih(todaySpec.dayFr) }
+                )
+            }
+        }
         item {
             Text(
                 text = "Récitation quotidienne (100× matin après Fajr ou soir avant le coucher) selon les 7 versets d'Umm al-Kitāb (La Fātiḥa).",

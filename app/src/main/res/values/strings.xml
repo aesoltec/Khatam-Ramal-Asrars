@@ -41,6 +41,10 @@
     <string name="topbar_cours">Bibliothèque</string>
     <string name="topbar_more">Outils &amp; Réglages</string>
     <string name="topbar_damir">Guide du Ḍamīr</string>
+    <string name="topbar_references">Références des Cours</string>
+    <string name="topbar_search">Recherche &amp; Comparateur</string>
+    <string name="topbar_figures_dict">Dictionnaire des 16 Figures</string>
+    <string name="topbar_study_studio">Studio de Révision</string>
 
     <string name="more_section_tools">Outils spirituels</string>
     <string name="more_section_spiritual">Outils spirituels</string>
@@ -52,13 +56,21 @@
     <string name="more_damir_title">Guide &amp; Tutoriel du Ḍamīr</string>
     <string name="more_damir_sub">Déterminer la question cachée : Voie du Point, Sahel &amp; calculs</string>
     <string name="more_khatam_title">Khatam Souleyman</string>
-    <string name="more_khatam_sub">Carrés magiques (Awfāq), Noms Divins &amp; Zikr</string>
-    <string name="more_khatam_subtitle">Carrés magiques (Awfāq), Noms Divins &amp; Zikr</string>
+    <string name="more_khatam_sub">Carrés magiques (Awfāq 3×3 à 7×7), heures planétaires &amp; Tasbīḥ</string>
+    <string name="more_khatam_subtitle">Carrés magiques (Awfāq 3×3 à 7×7), heures planétaires &amp; Tasbīḥ</string>
     <string name="more_chat_title">Dialogue spirituel</string>
     <string name="more_chat_sub">Questions guidées sur le Raml et les manuscrits</string>
     <string name="more_chat_subtitle">Questions guidées sur le Raml et les manuscrits</string>
+    <string name="more_search_title">Recherche &amp; Comparateur d’auteurs</string>
+    <string name="more_search_sub">Recherche plein-texte multi-manuscrits (FTS4 / BM25) &amp; comparaison</string>
+    <string name="more_figures_dict_title">Dictionnaire des 16 Figures</string>
+    <string name="more_figures_dict_sub">Noms Sahel, attributs, opposés, Naẓar/Nuṭq &amp; matrice M1–M16</string>
+    <string name="more_study_studio_title">Studio de Révision &amp; Notes</string>
+    <string name="more_study_studio_sub">Cartes mémoire (répétition espacée), favoris &amp; annotations</string>
     <string name="more_settings_title">Paramètres</string>
     <string name="more_settings_sub">Notation par défaut, historique local et à propos</string>
+    <string name="more_references_title">Références (Taskīns, Thèmes, Tableaux)</string>
+    <string name="more_references_sub">Index complet des cours avec pages, aperçu 8/4/2/2 et comparaison</string>
     <string name="more_settings_subtitle">Notation par défaut, historique local et à propos</string>
     <string name="raml_open_damir_btn">Guide Ḍamīr</string>
     <string name="more_theme_label">Thème d’affichage</string>
@@ -130,4 +142,11 @@
     <string name="export_all_history_label">Exporter tout (PDF / TXT)</string>
     <string name="export_damir_report_label">Exporter le rapport du Ḍamīr (PDF / TXT)</string>
     <string name="export_reading_desc">Exporter ce tirage en PDF ou texte</string>
+
+    <string name="settings_cloud_title">Synchronisation Cloud (Optionnelle)</string>
+    <string name="settings_cloud_subtitle">L’application fonctionne 100 % hors-ligne. Connectez Google pour sauvegarder vos tirages, notes, favoris, Tasbīḥ et duels dans Firebase Firestore.</string>
+    <string name="settings_cloud_offline_badge">Mode local hors-ligne actif</string>
+    <string name="settings_cloud_signin_btn">Se connecter avec Google</string>
+    <string name="settings_cloud_sync_btn">Synchroniser maintenant</string>
+    <string name="settings_cloud_signout_btn">Déconnecter</string>
 </resources>

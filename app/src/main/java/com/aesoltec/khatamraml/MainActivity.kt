@@ -46,13 +46,17 @@ import com.aesoltec.khatamraml.ui.MainDestination
 import com.aesoltec.khatamraml.ui.MoreSubScreen
 import com.aesoltec.khatamraml.ui.screens.ChatScreen
 import com.aesoltec.khatamraml.ui.screens.DamirGuideScreen
+import com.aesoltec.khatamraml.ui.screens.FiguresDictionaryScreen
 import com.aesoltec.khatamraml.ui.screens.GeomanticThemeScreen
+import com.aesoltec.khatamraml.ui.screens.GlobalSearchScreen
 import com.aesoltec.khatamraml.ui.screens.KhatamScreen
 import com.aesoltec.khatamraml.ui.screens.ManuscriptCourseScreen
 import com.aesoltec.khatamraml.ui.screens.MoreMenuScreen
 import com.aesoltec.khatamraml.ui.screens.OracleScreen
 import com.aesoltec.khatamraml.ui.screens.RamlScreen
+import com.aesoltec.khatamraml.ui.screens.ReferencesScreen
 import com.aesoltec.khatamraml.ui.screens.SettingsScreen
+import com.aesoltec.khatamraml.ui.screens.StudyStudioScreen
 import com.aesoltec.khatamraml.ui.theme.MyApplicationTheme
 
 private data class NavDestinationSpec(
@@ -153,6 +157,10 @@ fun AppRootContent(viewModel: AiViewModel) {
         val topBarTitle = if (inMoreSubScreen) {
             when (moreSubScreen) {
                 MoreSubScreen.DAMIR_GUIDE -> stringResource(R.string.topbar_damir)
+                MoreSubScreen.REFERENCES -> stringResource(R.string.topbar_references)
+                MoreSubScreen.SEARCH -> stringResource(R.string.topbar_search)
+                MoreSubScreen.FIGURES_DICT -> stringResource(R.string.topbar_figures_dict)
+                MoreSubScreen.STUDY_STUDIO -> stringResource(R.string.topbar_study_studio)
                 MoreSubScreen.KHATAM -> stringResource(R.string.topbar_khatam)
                 MoreSubScreen.CHAT -> stringResource(R.string.topbar_chat)
                 MoreSubScreen.SETTINGS -> stringResource(R.string.settings_title)
@@ -319,12 +327,17 @@ fun AppRootContent(viewModel: AiViewModel) {
                         MoreSubScreen.NONE -> MoreMenuScreen(
                             viewModel = viewModel,
                             onOpenOracle = { viewModel.openOracleSpace() },
+                            onOpenReferences = { viewModel.openMoreSubScreen(MoreSubScreen.REFERENCES) },
                             onOpenDamirGuide = { viewModel.openMoreSubScreen(MoreSubScreen.DAMIR_GUIDE) },
                             onOpenKhatam = { viewModel.openMoreSubScreen(MoreSubScreen.KHATAM) },
                             onOpenChat = { viewModel.openMoreSubScreen(MoreSubScreen.CHAT) },
                             onOpenSettings = { viewModel.openMoreSubScreen(MoreSubScreen.SETTINGS) }
                         )
                         MoreSubScreen.DAMIR_GUIDE -> DamirGuideScreen(viewModel)
+                        MoreSubScreen.REFERENCES -> ReferencesScreen(viewModel)
+                        MoreSubScreen.SEARCH -> GlobalSearchScreen(viewModel)
+                        MoreSubScreen.FIGURES_DICT -> FiguresDictionaryScreen(viewModel)
+                        MoreSubScreen.STUDY_STUDIO -> StudyStudioScreen(viewModel)
                         MoreSubScreen.KHATAM -> KhatamScreen(viewModel)
                         MoreSubScreen.CHAT -> ChatScreen(viewModel)
                         MoreSubScreen.SETTINGS -> SettingsScreen(viewModel = viewModel)

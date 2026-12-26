@@ -36,7 +36,9 @@ import com.aesoltec.khatamraml.geomancy.GeomanticFigure
 import com.aesoltec.khatamraml.geomancy.LocalAlQawlBookData
 import com.aesoltec.khatamraml.geomancy.LocalBulughBookData
 import com.aesoltec.khatamraml.geomancy.LocalNotationModel
+import com.aesoltec.khatamraml.geomancy.NotationModel
 import com.aesoltec.khatamraml.geomancy.NotationModelResolver
+import com.aesoltec.khatamraml.geomancy.WestAfricanFigureNames
 
 private val FIG_TOKEN_REGEX = Regex("""\[fig:(\d+)\]|\[\s*([12])\s*,\s*([12])\s*,\s*([12])\s*,\s*([12])\s*\]""")
 private val INLINE_MD_REGEX = Regex("""(\*\*[^*\n]+?\*\*|\*[^*\n]+?\*)""")
@@ -404,10 +406,11 @@ private fun rememberParsedInlineText(
     val alQawlData = LocalAlQawlBookData.current
     val bulughData = LocalBulughBookData.current
     return remember(rawText, notationMode, activeModel, alQawlData, bulughData, baseColor, boldColor) {
+        val localizedText = WestAfricanFigureNames.localizeCourseText(rawText, activeModel)
         val figuresMap = linkedMapOf<String, GeomanticFigure>()
         val annotated = buildAnnotatedString {
             var cursor = 0
-            val figMatches = FIG_TOKEN_REGEX.findAll(rawText).toList()
+            val figMatches = FIG_TOKEN_REGEX.findAll(localizedText).toList()
 
             fun appendStyledSegment(segment: String) {
                 var mdCursor = 0
@@ -436,7 +439,7 @@ private fun rememberParsedInlineText(
 
             figMatches.forEachIndexed { idx, match ->
                 if (match.range.first > cursor) {
-                    appendStyledSegment(rawText.substring(cursor, match.range.first))
+                    appendStyledSegment(localizedText.substring(cursor, match.range.first))
                 }
                 val fig = resolveFigureToken(match)
                 if (fig != null) {
@@ -451,8 +454,8 @@ private fun rememberParsedInlineText(
                 cursor = match.range.last + 1
             }
 
-            if (cursor < rawText.length) {
-                appendStyledSegment(rawText.substring(cursor))
+            if (cursor < localizedText.length) {
+                appendStyledSegment(localizedText.substring(cursor))
             }
         }
 
@@ -695,6 +698,7 @@ private fun RichShieldBoardBlockCard(
     notationMode: Int,
     onInspectFigure: (GeomanticFigure) -> Unit
 ) {
+    val activeModel = LocalNotationModel.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -711,7 +715,7 @@ private fun RichShieldBoardBlockCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = block.title,
+                    text = WestAfricanFigureNames.localizeCourseText(block.title, activeModel),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -722,7 +726,7 @@ private fun RichShieldBoardBlockCard(
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                 ) {
                     Text(
-                        text = if (block.isTaskin) "Taskīn 2×8" else "Takht 8/4/2/2",
+                        text = if (block.isTaskin) "Taskīn 8/4/2/2" else "Takht 8/4/2/2",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -735,7 +739,7 @@ private fun RichShieldBoardBlockCard(
                 notationMode = notationMode,
                 compact = true,
                 isTaskinLayout = block.isTaskin,
-                useManuscriptNames = block.isTaskin,
+                useManuscriptNames = false,
                 slotSubLabels = block.subLabels,
                 onHouseClick = { idx -> onInspectFigure(block.figures[idx]) }
             )
@@ -776,11 +780,20 @@ fun RichNaturesPlateCard(
             )
             groups.forEach { (element, figs) ->
                 val elemColor = Color(element.colorHex)
-                val humorFr = when (element) {
-                    GeomanticElement.FEU -> "Bile jaune (الصفراء) • Foyers / Cuisines"
-                    GeomanticElement.AIR -> "Sang (الدم) • Hauteur / Vent"
-                    GeomanticElement.EAU -> "Flegme (البلغم) • Puits / Sources"
-                    GeomanticElement.TERRE -> "Bile noire (السوداء) • Sol / Enfouissement"
+                val humorFr = if (activeModel == NotationModel.SAHEL) {
+                    when (element) {
+                        GeomanticElement.FEU -> "Bile jaune • Foyers / Cuisines"
+                        GeomanticElement.AIR -> "Sang • Hauteur / Vent"
+                        GeomanticElement.EAU -> "Flegme • Puits / Sources"
+                        GeomanticElement.TERRE -> "Bile noire • Sol / Enfouissement"
+                    }
+                } else {
+                    when (element) {
+                        GeomanticElement.FEU -> "Bile jaune (الصفراء) • Foyers / Cuisines"
+                        GeomanticElement.AIR -> "Sang (الدم) • Hauteur / Vent"
+                        GeomanticElement.EAU -> "Flegme (البلغم) • Puits / Sources"
+                        GeomanticElement.TERRE -> "Bile noire (السوداء) • Sol / Enfouissement"
+                    }
                 }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -853,10 +866,15 @@ fun RichNaturesPlateCard(
                                             overflow = TextOverflow.Ellipsis,
                                             textAlign = TextAlign.Center
                                         )
-                                        Text(
-                                            text = resolved.directionLabel?.substringBefore(" ")?.let { dir ->
+                                        val subCaption = if (activeModel == NotationModel.SAHEL) {
+                                            "ID ${fig.id} · ${fig.binaryCode}"
+                                        } else {
+                                            resolved.directionLabel?.substringBefore(" ")?.let { dir ->
                                                 "${resolved.secondaryName} · $dir"
-                                            } ?: resolved.secondaryName,
+                                            } ?: resolved.secondaryName
+                                        }
+                                        Text(
+                                            text = subCaption,
                                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.5.sp),
                                             color = if (isSand) Color(0xFF4C3016) else MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -1216,8 +1234,15 @@ private fun RichFigureSectionCard(
                             )
                         }
                     }
+                    val cardSubtitle = if (activeModel == NotationModel.SAHEL) {
+                        val aliases = figure.aliases.filter { it.isNotBlank() && !it.equals(resolved.primaryName, ignoreCase = true) }
+                        val aliasPart = if (aliases.isNotEmpty()) aliases.joinToString(" · ") + " • " else ""
+                        "${aliasPart}ID ${figure.id} • ${figure.binaryCode} • ${figure.dotCount} pts"
+                    } else {
+                        "${resolved.secondaryName} • Lettres : ${resolved.lettersAr}"
+                    }
                     Text(
-                        text = "${resolved.secondaryName} • Lettres : ${resolved.lettersAr}",
+                        text = cardSubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

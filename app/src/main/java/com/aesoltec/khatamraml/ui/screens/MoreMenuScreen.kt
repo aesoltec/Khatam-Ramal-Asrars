@@ -14,8 +14,12 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -43,7 +47,11 @@ fun MoreMenuScreen(
     onOpenChat: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenOracle: () -> Unit = { viewModel.openOracleSpace() }
+    onOpenOracle: () -> Unit = { viewModel.openOracleSpace() },
+    onOpenReferences: () -> Unit = { viewModel.openReferencesScreen() },
+    onOpenSearch: () -> Unit = { viewModel.openSearchScreen() },
+    onOpenFiguresDict: () -> Unit = { viewModel.openFiguresDictionary() },
+    onOpenStudyStudio: () -> Unit = { viewModel.openStudyStudio() }
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val notationMode by viewModel.notationMode.collectAsStateWithLifecycle()
@@ -99,6 +107,50 @@ fun MoreMenuScreen(
                     subtitle = stringResource(R.string.more_oracle_sub),
                     testTag = "more_item_oracle",
                     onClick = onOpenOracle
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                MoreMenuRow(
+                    icon = Icons.Default.GridView,
+                    title = stringResource(R.string.more_references_title),
+                    subtitle = stringResource(R.string.more_references_sub),
+                    testTag = "more_item_references",
+                    onClick = onOpenReferences
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                MoreMenuRow(
+                    icon = Icons.Default.Search,
+                    title = stringResource(R.string.more_search_title),
+                    subtitle = stringResource(R.string.more_search_sub),
+                    testTag = "more_item_search",
+                    onClick = onOpenSearch
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                MoreMenuRow(
+                    icon = Icons.Default.Style,
+                    title = stringResource(R.string.more_figures_dict_title),
+                    subtitle = stringResource(R.string.more_figures_dict_sub),
+                    testTag = "more_item_figures_dict",
+                    onClick = onOpenFiguresDict
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                MoreMenuRow(
+                    icon = Icons.Default.Quiz,
+                    title = stringResource(R.string.more_study_studio_title),
+                    subtitle = stringResource(R.string.more_study_studio_sub),
+                    testTag = "more_item_study_studio",
+                    onClick = onOpenStudyStudio
                 )
             }
         }

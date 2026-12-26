@@ -138,9 +138,20 @@ fun KhatamSquareBoard(
     onToggleNumerals: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val n = result.gridSize.coerceIn(3, 5)
+    val n = result.gridSize.coerceIn(3, 7)
     val verification = result.verification
     var selectedCell by remember(result.cells) { mutableStateOf<Pair<Int, Int>?>(null) }
+    var replayTrigger by remember(result.cells) { mutableIntStateOf(0) }
+    var visibleCells by remember(result.cells) { mutableIntStateOf(n * n) }
+    LaunchedEffect(replayTrigger) {
+        if (replayTrigger > 0) {
+            visibleCells = 0
+            for (i in 1..(n * n)) {
+                kotlinx.coroutines.delay(if (n >= 6) 35L else 75L)
+                visibleCells = i
+            }
+        }
+    }
 
     val sandTabletBrush = remember {
         Brush.verticalGradient(
@@ -302,6 +313,13 @@ fun KhatamSquareBoard(
                                 color = sandInkMuted
                             )
                         }
+                        TextButton(
+                            onClick = { replayTrigger++ },
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            Text("Animer", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SahelCrimson)
+                        }
                     }
                 }
 
@@ -360,16 +378,19 @@ fun KhatamSquareBoard(
                                 ) {
                                     Box(
                                         contentAlignment = Alignment.Center,
-                                        modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp)
+                                        modifier = Modifier.padding(horizontal = 1.dp, vertical = 6.dp)
                                     ) {
+                                        val isRevealed = (r * n + c) < visibleCells
                                         Text(
-                                            text = formatNum(value, useArabicNumerals),
+                                            text = if (isRevealed) formatNum(value, useArabicNumerals) else "·",
                                             color = cellTextColor,
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = when (n) {
                                                 3 -> 19.sp
                                                 4 -> 15.sp
-                                                else -> 13.sp
+                                                5 -> 13.sp
+                                                6 -> 11.5.sp
+                                                else -> 10.sp
                                             },
                                             textAlign = TextAlign.Center,
                                             maxLines = 1

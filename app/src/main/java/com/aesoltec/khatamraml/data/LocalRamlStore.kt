@@ -37,6 +37,7 @@ private const val PREFS_NAME = "khatam_raml_prefs"
 private const val KEY_THEME_MODE = "theme_mode"
 private const val KEY_DEFAULT_NOTATION = "default_notation_mode"
 private const val KEY_NOTATION_MODEL = "notation_model"
+private const val KEY_AI_ENGINE_MODE = "ai_engine_mode"
 private const val KEY_SAVED_READINGS = "saved_raml_readings"
 private const val MAX_SAVED_READINGS = 60
 
@@ -63,6 +64,13 @@ class LocalRamlStore(context: Context) {
 
     fun saveNotationModel(model: NotationModel) {
         prefs.edit().putString(KEY_NOTATION_MODEL, model.storageKey).apply()
+    }
+
+    fun loadAiEngineMode(): AiEngineMode =
+        AiEngineMode.fromKey(prefs.getString(KEY_AI_ENGINE_MODE, AiEngineMode.AUTO.storageKey))
+
+    fun saveAiEngineMode(mode: AiEngineMode) {
+        prefs.edit().putString(KEY_AI_ENGINE_MODE, mode.storageKey).apply()
     }
 
     fun loadReadings(): List<SavedRamlReading> {

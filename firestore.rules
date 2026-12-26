@@ -1,0 +1,268 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(id) {
+      return id is string && id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidVictor(val) {
+      return val is string && val in ['CAMP1', 'CAMP2', 'DRAW'];
+    }
+
+    // --- Entity Validation Helpers (Called on BOTH create and update) ---
+
+    function isValidSavedReading(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.timestampMs is int && data.timestampMs >= 0 &&
+        data.titleFr is string && data.titleFr.size() <= 300 &&
+        data.titleAr is string && data.titleAr.size() <= 300 &&
+        data.question is string && data.question.size() <= 2000 &&
+        data.houseIdsCsv is string && data.houseIdsCsv.size() <= 200 &&
+        data.overriddenCsv is string && data.overriddenCsv.size() <= 100 &&
+        data.interpretationText is string && data.interpretationText.size() <= 40000 &&
+        data.readingType is string && data.readingType in ['RAML', 'ORACLE', 'DUEL'] &&
+        data.taskinId is string && data.taskinId.size() <= 100 &&
+        data.updatedAtMs is int && data.updatedAtMs >= 0 &&
+        data.deleted is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDuelCalibration(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.timestampMs is int && data.timestampMs >= 0 &&
+        data.taskinId is string && data.taskinId.size() <= 100 &&
+        data.taskinName is string && data.taskinName.size() <= 200 &&
+        data.camp1Name is string && data.camp1Name.size() <= 200 &&
+        data.camp2Name is string && data.camp2Name.size() <= 200 &&
+        isValidVictor(data.predictedWinner) &&
+        isValidVictor(data.actualOutcome) &&
+        data.certaintyPct is int && data.certaintyPct >= 0 && data.certaintyPct <= 100 &&
+        isValidVictor(data.ruleDirectWinner) &&
+        isValidVictor(data.ruleArmiesWinner) &&
+        isValidVictor(data.ruleMod9Winner) &&
+        isValidVictor(data.ruleM3M9Winner) &&
+        data.houseIdsCsv is string && data.houseIdsCsv.size() <= 200 &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTasbihLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.dayLabelFr is string && data.dayLabelFr.size() <= 80 &&
+        data.verseTarget is int && data.verseTarget >= 0 && data.verseTarget <= 100000 &&
+        data.verseCount is int && data.verseCount >= 0 && data.verseCount <= 1000000 &&
+        data.nameTarget is int && data.nameTarget >= 0 && data.nameTarget <= 100000 &&
+        data.nameCount is int && data.nameCount >= 0 && data.nameCount <= 1000000 &&
+        data.secretTarget is int && data.secretTarget >= 0 && data.secretTarget <= 100000 &&
+        data.secretCount is int && data.secretCount >= 0 && data.secretCount <= 1000000 &&
+        data.totalCount is int && data.totalCount >= 0 && data.totalCount <= 3000000 &&
+        data.updatedAtMs is int && data.updatedAtMs >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCourseAnnotation(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.manuscriptId is string && data.manuscriptId.size() >= 1 && data.manuscriptId.size() <= 64 &&
+        data.pdfPage is int && data.pdfPage >= 1 && data.pdfPage <= 2000 &&
+        data.printedPage is string && data.printedPage.size() <= 64 &&
+        data.highlightText is string && data.highlightText.size() <= 5000 &&
+        data.noteText is string && data.noteText.size() <= 10000 &&
+        data.colorTag is string && data.colorTag.size() <= 32 &&
+        data.createdAtMs is int && data.createdAtMs >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBookmark(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.itemType is string && data.itemType in ['PAGE', 'FIGURE', 'TASKIN', 'THEME'] &&
+        data.itemKey is string && data.itemKey.size() >= 1 && data.itemKey.size() <= 200 &&
+        data.titleFr is string && data.titleFr.size() <= 300 &&
+        data.subtitle is string && data.subtitle.size() <= 500 &&
+        data.manuscriptId is string && data.manuscriptId.size() <= 64 &&
+        data.pdfPage is int && data.pdfPage >= 1 && data.pdfPage <= 2000 &&
+        data.createdAtMs is int && data.createdAtMs >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- User-Scoped Subcollections (Zero-Trust Owner Isolation) ---
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /readings/{readingId} {
+        allow get: if isOwner(userId) && isValidId(readingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(readingId) &&
+          incoming().keys().hasAll([
+            'userId', 'timestampMs', 'titleFr', 'titleAr', 'question',
+            'houseIdsCsv', 'overriddenCsv', 'interpretationText',
+            'readingType', 'taskinId', 'updatedAtMs', 'deleted', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'timestampMs', 'titleFr', 'titleAr', 'question',
+            'houseIdsCsv', 'overriddenCsv', 'interpretationText',
+            'readingType', 'taskinId', 'updatedAtMs', 'deleted', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidSavedReading(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(readingId) &&
+          isValidSavedReading(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'timestampMs', 'titleFr', 'titleAr', 'question',
+            'houseIdsCsv', 'overriddenCsv', 'interpretationText',
+            'readingType', 'taskinId', 'updatedAtMs', 'deleted', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(readingId);
+      }
+
+      match /duel_calibrations/{calibrationId} {
+        allow get: if isOwner(userId) && isValidId(calibrationId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(calibrationId) &&
+          incoming().keys().hasAll([
+            'userId', 'timestampMs', 'taskinId', 'taskinName', 'camp1Name', 'camp2Name',
+            'predictedWinner', 'actualOutcome', 'certaintyPct',
+            'ruleDirectWinner', 'ruleArmiesWinner', 'ruleMod9Winner', 'ruleM3M9Winner',
+            'houseIdsCsv', 'notes', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'timestampMs', 'taskinId', 'taskinName', 'camp1Name', 'camp2Name',
+            'predictedWinner', 'actualOutcome', 'certaintyPct',
+            'ruleDirectWinner', 'ruleArmiesWinner', 'ruleMod9Winner', 'ruleM3M9Winner',
+            'houseIdsCsv', 'notes', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidDuelCalibration(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(calibrationId) &&
+          isValidDuelCalibration(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'timestampMs', 'taskinId', 'taskinName', 'camp1Name', 'camp2Name',
+            'predictedWinner', 'actualOutcome', 'certaintyPct',
+            'ruleDirectWinner', 'ruleArmiesWinner', 'ruleMod9Winner', 'ruleM3M9Winner',
+            'houseIdsCsv', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(calibrationId);
+      }
+
+      match /tasbih_logs/{dateKey} {
+        allow get: if isOwner(userId) && isValidDateKey(dateKey);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidDateKey(dateKey) &&
+          incoming().keys().hasAll([
+            'userId', 'dayLabelFr', 'verseTarget', 'verseCount',
+            'nameTarget', 'nameCount', 'secretTarget', 'secretCount',
+            'totalCount', 'updatedAtMs', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'dayLabelFr', 'verseTarget', 'verseCount',
+            'nameTarget', 'nameCount', 'secretTarget', 'secretCount',
+            'totalCount', 'updatedAtMs', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTasbihLog(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidDateKey(dateKey) &&
+          isValidTasbihLog(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'dayLabelFr', 'verseTarget', 'verseCount',
+            'nameTarget', 'nameCount', 'secretTarget', 'secretCount',
+            'totalCount', 'updatedAtMs', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidDateKey(dateKey);
+      }
+
+      match /annotations/{annotationId} {
+        allow get: if isOwner(userId) && isValidId(annotationId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(annotationId) &&
+          incoming().keys().hasAll([
+            'userId', 'manuscriptId', 'pdfPage', 'printedPage',
+            'highlightText', 'noteText', 'colorTag', 'createdAtMs', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'manuscriptId', 'pdfPage', 'printedPage',
+            'highlightText', 'noteText', 'colorTag', 'createdAtMs', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidCourseAnnotation(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(annotationId) &&
+          isValidCourseAnnotation(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'manuscriptId', 'pdfPage', 'printedPage',
+            'highlightText', 'noteText', 'colorTag', 'createdAtMs', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(annotationId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(bookmarkId) &&
+          incoming().keys().hasAll([
+            'userId', 'itemType', 'itemKey', 'titleFr', 'subtitle',
+            'manuscriptId', 'pdfPage', 'createdAtMs', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'itemType', 'itemKey', 'titleFr', 'subtitle',
+            'manuscriptId', 'pdfPage', 'createdAtMs', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidBookmark(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(bookmarkId) &&
+          isValidBookmark(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'itemType', 'itemKey', 'titleFr', 'subtitle',
+            'manuscriptId', 'pdfPage', 'createdAtMs', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(bookmarkId);
+      }
+    }
+  }
+}

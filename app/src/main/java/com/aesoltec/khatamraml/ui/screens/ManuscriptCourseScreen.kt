@@ -66,6 +66,7 @@ fun ManuscriptCourseScreen(
     val notationMode by viewModel.notationMode.collectAsStateWithLifecycle()
     val notationModel by viewModel.notationModel.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val navState = viewModel.courseNavState
     val context = LocalContext.current
 
@@ -146,68 +147,127 @@ fun ManuscriptCourseScreen(
                 viewModel.persistCourseProgress()
             }
 
-            CourseReaderView(
-                manuscript = ms,
-                pdfPage = pdfPage,
-                pageContent = pageContent,
-                navState = navState,
-                themeMode = themeMode,
-                notationMode = notationMode,
-                notationModel = notationModel,
-                figureResolver = dynamicFigureResolver,
-                provenanceContent = null,
-                visualContent = pageContent.visual?.let { visual ->
-                    {
-                        EmbeddedPageVisualCard(
-                            visual = visual,
+            val bookmarkKey = "${ms.name}:$pdfPage"
+            val isBookmarked = bookmarks.any { it.itemType == "PAGE" && it.itemKey == bookmarkKey }
+
+            val readerContent: @Composable (Modifier) -> Unit = { m ->
+                CourseReaderView(
+                    manuscript = ms,
+                    pdfPage = pdfPage,
+                    pageContent = pageContent,
+                    navState = navState,
+                    themeMode = themeMode,
+                    notationMode = notationMode,
+                    notationModel = notationModel,
+                    figureResolver = dynamicFigureResolver,
+                    provenanceContent = null,
+                    visualContent = pageContent.visual?.let { visual ->
+                        {
+                            EmbeddedPageVisualCard(
+                                visual = visual,
+                                manuscript = ms,
+                                isKassiboPlate = ms == ManuscriptId.KASSIBO && pdfPage == 13,
+                                pdfPage = pdfPage,
+                                notationMode = notationMode,
+                                onOpenShieldInTakht = { theme -> viewModel.openShieldInTakht(theme) },
+                                onOpenTakhtTab = { viewModel.setActiveTab(3) },
+                                bulughData = bulughData,
+                                alQawlData = alQawlData
+                            )
+                        }
+                    },
+                    onSetThemeMode = { viewModel.setThemeMode(it) },
+                    onSetNotationMode = { viewModel.setNotationMode(it) },
+                    onSetNotationModel = { viewModel.setNotationModel(it) },
+                    onBackToLibrary = { leavingScroll ->
+                        navState.openLibrary(leavingScroll = currentPageKey to leavingScroll)
+                        viewModel.persistCourseProgress()
+                    },
+                    onOpenToc = { leavingScroll ->
+                        navState.openToc(ms, leavingScroll = currentPageKey to leavingScroll)
+                        viewModel.persistCourseProgress()
+                    },
+                    onGoPrevious = { leavingScroll ->
+                        navState.goPrevious(leavingScroll = leavingScroll)
+                        viewModel.persistCourseProgress()
+                    },
+                    onGoNext = { leavingScroll ->
+                        navState.goNext(leavingScroll = leavingScroll)
+                        viewModel.persistCourseProgress()
+                    },
+                    onJumpToPage = { target, leavingScroll ->
+                        navState.jumpToPage(
                             manuscript = ms,
-                            isKassiboPlate = ms == ManuscriptId.KASSIBO && pdfPage == 13,
-                            pdfPage = pdfPage,
-                            notationMode = notationMode,
-                            onOpenShieldInTakht = { theme -> viewModel.openShieldInTakht(theme) },
-                            onOpenTakhtTab = { viewModel.setActiveTab(3) },
-                            bulughData = bulughData,
-                            alQawlData = alQawlData
+                            targetPage = target,
+                            restoreSavedScroll = true,
+                            leavingScroll = currentPageKey to leavingScroll
                         )
+                        viewModel.persistCourseProgress()
+                    },
+                    onToggleCompleted = {
+                        navState.togglePageCompleted(ms, pdfPage)
+                        viewModel.persistCourseProgress()
+                    },
+                    onPersistProgress = {
+                        viewModel.persistCourseProgress()
+                    },
+                    onListStateCreated = onListStateCreated,
+                    isBookmarked = isBookmarked,
+                    onToggleBookmark = {
+                        viewModel.toggleBookmark(
+                            itemType = "PAGE",
+                            itemKey = bookmarkKey,
+                            titleFr = "${ms.titleFr} — p. $pdfPage",
+                            subtitle = pageContent.frenchTitle,
+                            manuscriptId = ms.name,
+                            pdfPage = pdfPage
+                        )
+                    },
+                    onAddAnnotation = { highlight, note ->
+                        viewModel.addCourseAnnotation(
+                            manuscriptId = ms,
+                            pdfPage = pdfPage,
+                            printedPage = pageContent.originalReference,
+                            highlightText = highlight,
+                            noteText = note
+                        )
+                    },
+                    modifier = m
+                )
+            }
+
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                if (maxWidth >= 840.dp) {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        Box(modifier = Modifier.weight(0.32f).fillMaxHeight()) {
+                            CourseTocView(
+                                manuscript = ms,
+                                navState = navState,
+                                onBackToLibrary = {
+                                    navState.openLibrary()
+                                    viewModel.persistCourseProgress()
+                                },
+                                onSelectPage = { pageNum ->
+                                    navState.jumpToPage(
+                                        manuscript = ms,
+                                        targetPage = pageNum,
+                                        restoreSavedScroll = true
+                                    )
+                                    viewModel.persistCourseProgress()
+                                },
+                                onResume = {
+                                    navState.resumeLastRead(ms)
+                                    viewModel.persistCourseProgress()
+                                }
+                            )
+                        }
+                        VerticalDivider()
+                        readerContent(Modifier.weight(0.68f).fillMaxHeight())
                     }
-                },
-                onSetThemeMode = { viewModel.setThemeMode(it) },
-                onSetNotationMode = { viewModel.setNotationMode(it) },
-                onSetNotationModel = { viewModel.setNotationModel(it) },
-                onBackToLibrary = { leavingScroll ->
-                    navState.openLibrary(leavingScroll = currentPageKey to leavingScroll)
-                    viewModel.persistCourseProgress()
-                },
-                onOpenToc = { leavingScroll ->
-                    navState.openToc(ms, leavingScroll = currentPageKey to leavingScroll)
-                    viewModel.persistCourseProgress()
-                },
-                onGoPrevious = { leavingScroll ->
-                    navState.goPrevious(leavingScroll = leavingScroll)
-                    viewModel.persistCourseProgress()
-                },
-                onGoNext = { leavingScroll ->
-                    navState.goNext(leavingScroll = leavingScroll)
-                    viewModel.persistCourseProgress()
-                },
-                onJumpToPage = { target, leavingScroll ->
-                    navState.jumpToPage(
-                        manuscript = ms,
-                        targetPage = target,
-                        restoreSavedScroll = true,
-                        leavingScroll = currentPageKey to leavingScroll
-                    )
-                    viewModel.persistCourseProgress()
-                },
-                onToggleCompleted = {
-                    navState.togglePageCompleted(ms, pdfPage)
-                    viewModel.persistCourseProgress()
-                },
-                onPersistProgress = {
-                    viewModel.persistCourseProgress()
-                },
-                onListStateCreated = onListStateCreated
-            )
+                } else {
+                    readerContent(Modifier.fillMaxSize())
+                }
+            }
         }
     }
 }
@@ -299,7 +359,7 @@ private fun EmbeddedPageVisualCard(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                         ) {
                             Text(
-                                text = "Taskīn • suite (2×8)",
+                                text = "Taskīn • 8/4/2/2",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -317,7 +377,7 @@ private fun EmbeddedPageVisualCard(
                         notationMode = notationMode,
                         compact = true,
                         isTaskinLayout = true,
-                        useManuscriptNames = true,
+                        useManuscriptNames = false,
                         onHouseClick = { idx -> inspectedFigure = taskinFigures.getOrNull(idx) }
                     )
                     OutlinedButton(
@@ -454,7 +514,7 @@ private fun EmbeddedPageVisualCard(
                             notationMode = notationMode,
                             compact = true,
                             isTaskinLayout = true,
-                            useManuscriptNames = true,
+                            useManuscriptNames = false,
                             slotSubLabels = slotLetters,
                             onHouseClick = { idx -> inspectedFigure = slotFigures.getOrNull(idx) }
                         )

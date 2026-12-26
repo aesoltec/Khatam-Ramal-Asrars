@@ -9,6 +9,7 @@ import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ThinkingLevel
+import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
 import kotlinx.coroutines.CancellationException
@@ -147,6 +148,53 @@ class FirebaseAiService : AiService {
         }
     }
 
+    override fun streamChat(
+        systemInstruction: String,
+        history: List<ChatTurn>,
+        userMessage: String
+    ): Flow<String> = flow {
+        val sysContent = content { text(systemInstruction) }
+        val primaryChatModel = Firebase.ai.generativeModel(
+            modelName = "gemini-4-hydrogen",
+            systemInstruction = sysContent,
+            generationConfig = generationConfig {
+                thinkingConfig = thinkingConfig {
+                    thinkingLevel = ThinkingLevel.LOW
+                }
+            }
+        )
+        val fallbackChatModel = Firebase.ai.generativeModel(
+            modelName = "gemini-3.5-flash-lite",
+            systemInstruction = sysContent,
+            generationConfig = generationConfig {
+                thinkingConfig = thinkingConfig {
+                    thinkingLevel = ThinkingLevel.MINIMAL
+                }
+            }
+        )
+        val sdkHistory = history.map { turn ->
+            content(role = turn.role) { text(turn.text) }
+        }
+        val fullText = runWithFallback(
+            primary = primaryChatModel,
+            fallback = fallbackChatModel
+        ) { model ->
+            val chat = model.startChat(history = sdkHistory)
+            val sb = StringBuilder()
+            chat.sendMessageStream(userMessage).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    sb.append(delta)
+                    emit(sb.toString())
+                }
+            }
+            sb.toString()
+        }
+        if (fullText.isEmpty()) {
+            throw IllegalStateException("Model returned empty chat response stream")
+        }
+    }
+
     override suspend fun generateKhatamJson(prompt: String): String =
         runWithFallback(
             primary = primaryKhatamModel,
@@ -161,4 +209,70 @@ class FirebaseAiService : AiService {
             }
             buffer.toString()
         }
+
+    override suspend fun recognizeCastFromImage(imageBytes: ByteArray, mimeType: String): CastVisionResult {
+        val bitmap = android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+            ?: throw IllegalArgumentException("Impossible de décoder cette image.")
+        val visionSchema = Schema.obj(
+            properties = mapOf(
+                "motherCodes" to Schema.array(
+                    items = Schema.string(),
+                    description = "Exactement 4 codes binaires de haut en bas (ex: 1211, 2212, 1122, 1221) pour les 4 Mères M1, M2, M3, M4 de droite à gauche."
+                ),
+                "confidenceNote" to Schema.string(description = "Estimation claire de la fiabilité de lecture en français"),
+                "detectedDetails" to Schema.string(description = "Détails observés sur le sable ou le papier (alignements, traits, incertitudes)")
+            )
+        )
+        val prompt = """
+            Analyse cette photo d'un tirage géomantique (‘Ilm al-Raml) tracé sur le sable ou le papier.
+            Identifie les 4 figures Mères (M1, M2, M3, M4) en lisant de DROITE à GAUCHE sur la rangée supérieure.
+            Pour chaque figure, renvoie son code binaire à 4 chiffres de HAUT en BAS :
+            - '1' pour un point unique (• / impair)
+            - '2' pour deux points (•• / trait — / pair)
+            Indique également ton niveau de confiance et signale toute zone ambiguë afin que l'utilisateur puisse corriger avant validation.
+        """.trimIndent()
+        val visionPrimary = Firebase.ai.generativeModel(
+            modelName = "gemini-4-hydrogen",
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = visionSchema
+                thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.LOW }
+            }
+        )
+        val visionFallback = Firebase.ai.generativeModel(
+            modelName = "gemini-3.5-flash-lite",
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = visionSchema
+                thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.MINIMAL }
+            }
+        )
+        val jsonText = runWithFallback(primary = visionPrimary, fallback = visionFallback) { model ->
+            val resp = model.generateContent(
+                content {
+                    image(bitmap)
+                    text(prompt)
+                }
+            )
+            resp.text ?: throw IllegalStateException("Aucune figure détectée par Gemini Vision.")
+        }
+        val obj = org.json.JSONObject(jsonText)
+        val arr = obj.optJSONArray("motherCodes")
+        val ids = buildList {
+            if (arr != null) {
+                for (i in 0 until minOf(arr.length(), 4)) {
+                    val code = arr.optString(i).trim()
+                    val matched = com.aesoltec.khatamraml.geomancy.GeomancyEngine.allFigures
+                        .firstOrNull { it.binaryCode == code }
+                    add(matched?.id ?: 13)
+                }
+            }
+        }
+        require(ids.size == 4) { "Gemini Vision n'a pas pu isoler les 4 figures Mères (codes détectés : ${ids.size})." }
+        return CastVisionResult(
+            motherIds = ids,
+            confidenceNote = obj.optString("confidenceNote", "Vérifiez chaque figure avant de valider le tirage."),
+            detectedDetails = obj.optString("detectedDetails", "")
+        )
+    }
 }

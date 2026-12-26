@@ -3,6 +3,7 @@ package com.aesoltec.khatamraml.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,11 +21,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aesoltec.khatamraml.R
+import com.aesoltec.khatamraml.data.ManuscriptId
+import com.aesoltec.khatamraml.geomancy.LocalNotationModel
+import com.aesoltec.khatamraml.geomancy.NotationModel
+import com.aesoltec.khatamraml.geomancy.WestAfricanFigureNames
 import com.aesoltec.khatamraml.ui.AiViewModel
 import com.aesoltec.khatamraml.ui.ChatMessage
 import com.aesoltec.khatamraml.ui.UiState
+import com.aesoltec.khatamraml.ui.components.AiEngineModeBar
+import com.aesoltec.khatamraml.ui.components.AiSourceBadge
+import com.aesoltec.khatamraml.ui.components.ManuscriptCitationsRow
+import com.aesoltec.khatamraml.ui.components.TtsReadAloudButton
+import com.aesoltec.khatamraml.ui.components.TtsSpeakerController
+import com.aesoltec.khatamraml.ui.components.VoiceDictationButton
+import com.aesoltec.khatamraml.ui.components.rememberTtsSpeaker
 import com.aesoltec.khatamraml.ui.theme.SahelCrimson
 import com.aesoltec.khatamraml.ui.theme.SahelGoldRim
 import com.aesoltec.khatamraml.ui.theme.SahelSandOchre
@@ -38,13 +52,26 @@ private val domainPersonas = listOf(
     DomainPersona("Manuscrits", "Pédagogue Manuscrits")
 )
 
+private val quickChatPrompts = listOf(
+    "Interpréter Sedjou en M1",
+    "Règles du Khatam 3×3 Budūḥ",
+    "Comment extraire le Ḍamīr ?",
+    "Signification de Tontigui (1211)",
+    "Lecture de Kalalaw & Solomana",
+    "Zikr de la Fātiḥa du jour"
+)
+
 @Composable
 fun ChatScreen(viewModel: AiViewModel) {
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val chatState by viewModel.chatState.collectAsStateWithLifecycle()
     val activeTheme by viewModel.activeShieldTheme.collectAsStateWithLifecycle()
     val includeCast by viewModel.includeCastInChat.collectAsStateWithLifecycle()
+    val aiEngineMode by viewModel.aiEngineMode.collectAsStateWithLifecycle()
+    val corpusStats by viewModel.corpusStats.collectAsStateWithLifecycle()
+    val activeModel = LocalNotationModel.current
     val listState = rememberLazyListState()
+    val tts = rememberTtsSpeaker()
 
     var inputText by remember { mutableStateOf("") }
     var selectedPersonaIdx by remember { mutableIntStateOf(0) }
@@ -61,6 +88,13 @@ fun ChatScreen(viewModel: AiViewModel) {
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        // Engine mode bar (Auto / Gemini IA / Hors-ligne Manuscrits)
+        AiEngineModeBar(
+            mode = aiEngineMode,
+            corpusStats = corpusStats,
+            onSelectMode = { viewModel.setAiEngineMode(it) }
+        )
+
         // Domain-authentic personas bar + clear button
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -114,7 +148,13 @@ fun ChatScreen(viewModel: AiViewModel) {
         ) {
             items(messages, key = { it.id }) { message ->
                 if (message.text.isNotBlank()) {
-                    ChatBubble(message = message)
+                    ChatBubble(
+                        message = message,
+                        tts = tts,
+                        onOpenCitation = { manuscript, pdfPage ->
+                            viewModel.openCourseReference(manuscript, pdfPage)
+                        }
+                    )
                 }
             }
             if (chatState is UiState.Loading) {
@@ -150,14 +190,53 @@ fun ChatScreen(viewModel: AiViewModel) {
             }
         }
 
-        // Error display
+        // Error display with explicit offline retry affordance
         if (chatState is UiState.Error) {
-            Text(
-                text = (chatState as UiState.Error).message,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = (chatState as UiState.Error).message,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f)
+                    )
+                    val lastUserMsg = messages.lastOrNull { it.isUser }?.text
+                    if (!lastUserMsg.isNullOrBlank()) {
+                        TextButton(
+                            onClick = { viewModel.sendMessage(lastUserMsg, forceOffline = true) },
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("chat_retry_offline_btn")
+                        ) {
+                            Icon(Icons.Default.OfflinePin, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Hors-ligne", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Quick suggestions for geomancy & Solomonic seals
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(quickChatPrompts) { suggestion ->
+                SuggestionChip(
+                    onClick = {
+                        viewModel.sendMessage(suggestion)
+                    },
+                    enabled = chatState !is UiState.Loading,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    label = { Text(suggestion, fontSize = 11.5.sp, maxLines = 1) }
+                )
+            }
         }
 
         // Toggleable active Raml cast context pill
@@ -173,7 +252,11 @@ fun ChatScreen(viewModel: AiViewModel) {
                 )
             },
             label = {
-                val suffix = if (judgeFig != null) " (M15 : ${judgeFig.nameFr})" else ""
+                val judgeLabel = judgeFig?.let { fig ->
+                    if (activeModel == NotationModel.SAHEL) WestAfricanFigureNames.nameForId(fig.id)
+                    else fig.nameFr
+                }
+                val suffix = if (judgeLabel != null) " (M15 : $judgeLabel)" else ""
                 Text(
                     text = stringResource(R.string.chat_include_cast) + suffix,
                     maxLines = 1,
@@ -203,6 +286,13 @@ fun ChatScreen(viewModel: AiViewModel) {
                 maxLines = 4
             )
 
+            VoiceDictationButton(
+                onTextRecognized = { spoken ->
+                    inputText = if (inputText.isBlank()) spoken else "$inputText $spoken"
+                },
+                modifier = Modifier.testTag("chat_voice_btn")
+            )
+
             FilledIconButton(
                 onClick = {
                     if (inputText.isNotBlank()) {
@@ -229,7 +319,11 @@ fun ChatScreen(viewModel: AiViewModel) {
 }
 
 @Composable
-fun ChatBubble(message: ChatMessage) {
+fun ChatBubble(
+    message: ChatMessage,
+    tts: TtsSpeakerController? = null,
+    onOpenCitation: (ManuscriptId, Int) -> Unit = { _, _ -> }
+) {
     val isUser = message.isUser
     val backgroundColor = if (isUser) {
         SahelCrimson
@@ -242,9 +336,10 @@ fun ChatBubble(message: ChatMessage) {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    Box(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        contentAlignment = if (isUser) Alignment.CenterEnd else Alignment.CenterStart
+        horizontalAlignment = if (isUser) Alignment.End else Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Surface(
             shape = RoundedCornerShape(
@@ -255,13 +350,45 @@ fun ChatBubble(message: ChatMessage) {
             ),
             color = backgroundColor,
             border = if (isUser) null else BorderStroke(1.dp, SahelSandOchre.copy(alpha = 0.35f)),
-            modifier = Modifier.widthIn(max = 320.dp)
+            modifier = Modifier.widthIn(max = 330.dp)
         ) {
-            Text(
-                text = message.text,
-                color = contentColor,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(12.dp)
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (!isUser && (message.source != null || tts != null)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        if (message.source != null) {
+                            AiSourceBadge(source = message.source)
+                        } else {
+                            Spacer(Modifier.width(1.dp))
+                        }
+                        if (tts != null) {
+                            TtsReadAloudButton(
+                                text = message.text,
+                                tts = tts,
+                                modifier = Modifier.testTag("chat_tts_btn")
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = message.text,
+                    color = contentColor,
+                    style = MaterialTheme.typography.bodyMedium,
+                    lineHeight = 21.sp
+                )
+            }
+        }
+        if (!isUser && message.citations.isNotEmpty()) {
+            ManuscriptCitationsRow(
+                citations = message.citations,
+                onOpenCitation = onOpenCitation,
+                modifier = Modifier.padding(start = 2.dp)
             )
         }
     }

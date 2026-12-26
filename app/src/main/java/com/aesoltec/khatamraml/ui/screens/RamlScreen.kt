@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
@@ -45,7 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aesoltec.khatamraml.R
+import com.aesoltec.khatamraml.data.KnowledgeCitation
 import com.aesoltec.khatamraml.data.LocalRamlStore
+import com.aesoltec.khatamraml.data.ManuscriptId
+import com.aesoltec.khatamraml.data.ResponseSource
 import com.aesoltec.khatamraml.data.SavedRamlReading
 import com.aesoltec.khatamraml.export.ExportPayload
 import com.aesoltec.khatamraml.geomancy.GeomancyEngine
@@ -55,7 +59,9 @@ import com.aesoltec.khatamraml.geomancy.LocalNotationModel
 import com.aesoltec.khatamraml.geomancy.NotationModelResolver
 import com.aesoltec.khatamraml.ui.AiViewModel
 import com.aesoltec.khatamraml.ui.RamlInterpretationState
+import com.aesoltec.khatamraml.ui.components.AiSourceBadge
 import com.aesoltec.khatamraml.ui.components.GeomanticShieldBoard
+import com.aesoltec.khatamraml.ui.components.ManuscriptCitationsRow
 import com.aesoltec.khatamraml.ui.components.RamlDamirCalculatorCard
 import com.aesoltec.khatamraml.ui.components.RamlElementBalanceCard
 import com.aesoltec.khatamraml.ui.components.RamlFigurePickerSheet
@@ -66,6 +72,18 @@ import com.aesoltec.khatamraml.ui.components.SahelianChevronBorder
 import com.aesoltec.khatamraml.ui.components.SahelianTalismanDiamond
 import com.aesoltec.khatamraml.ui.components.SandStrikeRitualSheet
 import com.aesoltec.khatamraml.ui.components.rememberGeomancyExporter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Image
+import com.aesoltec.khatamraml.export.ShieldVisualExporter
+import com.aesoltec.khatamraml.geomancy.WestAfricanFigureNames
+import com.aesoltec.khatamraml.ui.UiState
+import com.aesoltec.khatamraml.ui.components.TtsReadAloudButton
+import com.aesoltec.khatamraml.ui.components.TtsSpeakerController
+import com.aesoltec.khatamraml.ui.components.VoiceDictationButton
+import com.aesoltec.khatamraml.ui.components.rememberTtsSpeaker
 import com.aesoltec.khatamraml.ui.theme.SahelCrimson
 import com.aesoltec.khatamraml.ui.theme.SahelGoldRim
 import com.aesoltec.khatamraml.ui.theme.SahelSandGold
@@ -89,6 +107,8 @@ fun RamlScreen(viewModel: AiViewModel) {
     val overriddenIndices by viewModel.overriddenHouseIndices.collectAsStateWithLifecycle()
     val interpState by viewModel.ramlInterpretationState.collectAsStateWithLifecycle()
     val savedReadings by viewModel.savedReadings.collectAsStateWithLifecycle()
+    val visionState by viewModel.visionScanState.collectAsStateWithLifecycle()
+    val visionResult by viewModel.lastVisionResult.collectAsStateWithLifecycle()
 
     val houses = activeTheme.houses
     val context = LocalContext.current
@@ -98,8 +118,29 @@ fun RamlScreen(viewModel: AiViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     val exporter = rememberGeomancyExporter(snackbarHostState = snackbarHostState)
     val coroutineScope = rememberCoroutineScope()
+    val tts = rememberTtsSpeaker()
     val copiedToast = stringResource(R.string.raml_copied_toast)
     val savedToast = stringResource(R.string.raml_save_toast)
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+            if (bytes != null && bytes.isNotEmpty()) {
+                viewModel.scanCastPhotoWithVision(bytes)
+            } else {
+                coroutineScope.launch { snackbarHostState.showSnackbar("Impossible de lire l’image sélectionnée.") }
+            }
+        }
+    }
+
+    LaunchedEffect(visionState) {
+        if (visionState is UiState.Error) {
+            snackbarHostState.showSnackbar((visionState as UiState.Error).message)
+            viewModel.dismissVisionResult()
+        }
+    }
 
     var questionInput by remember { mutableStateOf("") }
     var showShieldPreview by remember { mutableStateOf(false) }
@@ -278,6 +319,26 @@ fun RamlScreen(viewModel: AiViewModel) {
                         maxLines = 1,
                         fontSize = 12.sp
                     )
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                    enabled = visionState !is UiState.Loading,
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
+                        .testTag("raml_vision_scan_btn"),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    if (visionState is UiState.Loading) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Default.CameraAlt, contentDescription = "Scanner une photo de tirage (Gemini Vision)", modifier = Modifier.size(18.dp))
+                    }
                 }
 
                 OutlinedButton(
@@ -476,13 +537,61 @@ fun RamlScreen(viewModel: AiViewModel) {
                             )
                         }
                         AnimatedVisibility(visible = showShieldPreview) {
-                            Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
                                 GeomanticShieldBoard(
                                     houses = houses,
                                     notationMode = notationMode,
                                     compact = true,
                                     onHouseClick = { idx -> inspectorHouseIndex = idx }
                                 )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            val bmp = ShieldVisualExporter.renderShieldBitmap(
+                                                titleFr = activeTheme.titleFr,
+                                                subtitleFr = questionInput.ifBlank { activeTheme.titleAr },
+                                                houses = houses,
+                                                footerLines = listOfNotNull(
+                                                    "Juge M15 : ${WestAfricanFigureNames.nameForId(houses[14].id)} (${houses[14].binaryCode})",
+                                                    "Conclave M16 : ${WestAfricanFigureNames.nameForId(houses[15].id)} (${houses[15].binaryCode})"
+                                                )
+                                            )
+                                            ShieldVisualExporter.sharePng(context, bmp, "bouclier_8422", "Exporter le bouclier 8/4/2/2 (PNG)")
+                                        },
+                                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("raml_export_png_btn"),
+                                        shape = RoundedCornerShape(10.dp)
+                                    ) {
+                                        Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("PNG 8/4/2/2", fontSize = 12.sp, maxLines = 1)
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            val bmp = ShieldVisualExporter.renderShieldBitmap(
+                                                titleFr = activeTheme.titleFr,
+                                                subtitleFr = questionInput.ifBlank { activeTheme.titleAr },
+                                                houses = houses,
+                                                footerLines = listOfNotNull(
+                                                    "Juge M15 : ${WestAfricanFigureNames.nameForId(houses[14].id)} (${houses[14].binaryCode})",
+                                                    "Conclave M16 : ${WestAfricanFigureNames.nameForId(houses[15].id)} (${houses[15].binaryCode})"
+                                                )
+                                            )
+                                            ShieldVisualExporter.sharePdf(context, bmp, "bouclier_8422", "Exporter le bouclier 8/4/2/2 (PDF)")
+                                        },
+                                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("raml_export_pdf_btn"),
+                                        shape = RoundedCornerShape(10.dp)
+                                    ) {
+                                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("PDF 8/4/2/2", fontSize = 12.sp, maxLines = 1)
+                                    }
+                                }
                             }
                         }
                     }
@@ -538,12 +647,20 @@ fun RamlScreen(viewModel: AiViewModel) {
                 }
             }
 
-            // Question Input (Optional)
+            // Question Input (Optional) with voice dictation
             OutlinedTextField(
                 value = questionInput,
                 onValueChange = { questionInput = it },
                 label = { Text(stringResource(R.string.raml_question_label)) },
                 placeholder = { Text(stringResource(R.string.raml_question_placeholder)) },
+                trailingIcon = {
+                    VoiceDictationButton(
+                        onTextRecognized = { spoken ->
+                            questionInput = if (questionInput.isBlank()) spoken else "$questionInput $spoken"
+                        },
+                        modifier = Modifier.testTag("raml_voice_btn")
+                    )
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("raml_question_input"),
@@ -552,34 +669,55 @@ fun RamlScreen(viewModel: AiViewModel) {
             )
 
             val isBusy = interpState is RamlInterpretationState.Loading || interpState is RamlInterpretationState.Streaming
-            Button(
-                onClick = { viewModel.interpretActiveCast(questionInput) },
-                enabled = !isBusy && houses.size >= 16,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .testTag("raml_consult_btn"),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SahelCrimson,
-                    contentColor = SahelGoldRim
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (isBusy) {
-                    CircularProgressIndicator(
-                        color = SahelGoldRim,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(18.dp)
+                Button(
+                    onClick = { viewModel.interpretActiveCast(questionInput) },
+                    enabled = !isBusy && houses.size >= 16,
+                    modifier = Modifier
+                        .weight(1.4f)
+                        .heightIn(min = 52.dp)
+                        .testTag("raml_consult_btn"),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SahelCrimson,
+                        contentColor = SahelGoldRim
                     )
-                } else {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                ) {
+                    if (isBusy) {
+                        CircularProgressIndicator(
+                            color = SahelGoldRim,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    } else {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = if (isBusy) stringResource(R.string.raml_interpreting_status)
+                        else stringResource(R.string.raml_interpret_btn),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = if (isBusy) stringResource(R.string.raml_interpreting_status)
-                    else stringResource(R.string.raml_interpret_btn),
-                    fontWeight = FontWeight.Bold
-                )
+                OutlinedButton(
+                    onClick = { viewModel.interpretActiveCast(questionInput, forceOffline = true) },
+                    enabled = !isBusy && houses.size >= 16,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 52.dp)
+                        .testTag("raml_consult_offline_btn"),
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp)
+                ) {
+                    Icon(Icons.Default.OfflinePin, contentDescription = null, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Hors-ligne", fontWeight = FontWeight.SemiBold, maxLines = 1, fontSize = 12.5.sp)
+                }
             }
 
             // Interpretation Result Card (Streaming / Success / Loading / Error)
@@ -610,6 +748,10 @@ fun RamlScreen(viewModel: AiViewModel) {
                     InterpretationCard(
                         text = state.partialText,
                         isStreaming = true,
+                        source = state.source,
+                        citations = state.citations,
+                        tts = tts,
+                        onOpenCitation = { ms, page -> viewModel.openCourseReference(ms, page) },
                         onCopy = {
                             clipboard.setText(AnnotatedString(state.partialText))
                             coroutineScope.launch { snackbarHostState.showSnackbar(copiedToast) }
@@ -644,6 +786,10 @@ fun RamlScreen(viewModel: AiViewModel) {
                     InterpretationCard(
                         text = state.fullText,
                         isStreaming = false,
+                        source = state.source,
+                        citations = state.citations,
+                        tts = tts,
+                        onOpenCitation = { ms, page -> viewModel.openCourseReference(ms, page) },
                         onCopy = {
                             clipboard.setText(AnnotatedString(state.fullText))
                             coroutineScope.launch { snackbarHostState.showSnackbar(copiedToast) }
@@ -799,6 +945,39 @@ fun RamlScreen(viewModel: AiViewModel) {
             }
         )
     }
+
+    visionResult?.let { scanned ->
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissVisionResult() },
+            title = { Text("Figures détectées (Gemini Vision)") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = scanned.confidenceNote.ifBlank { "Vérifiez les 4 Mères extraites de votre photo avant de les appliquer." },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    scanned.motherIds.take(4).forEachIndexed { idx, figId ->
+                        val fig = GeomancyEngine.figureById(figId)
+                        Text(
+                            text = "M${idx + 1} : ${WestAfricanFigureNames.nameForId(fig.id)} (${fig.binaryCode})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.applyVisionCastResult(forOracle = false) },
+                    modifier = Modifier.testTag("raml_vision_apply_btn")
+                ) { Text("Appliquer") }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissVisionResult() }) { Text("Annuler") }
+            }
+        )
+    }
 }
 
 private fun shareText(context: Context, text: String) {
@@ -814,6 +993,10 @@ private fun shareText(context: Context, text: String) {
 private fun InterpretationCard(
     text: String,
     isStreaming: Boolean,
+    source: ResponseSource? = null,
+    citations: List<KnowledgeCitation> = emptyList(),
+    tts: TtsSpeakerController? = null,
+    onOpenCitation: (ManuscriptId, Int) -> Unit = { _, _ -> },
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onExport: () -> Unit
@@ -861,6 +1044,13 @@ private fun InterpretationCard(
                     }
                 }
                 Row {
+                    if (tts != null) {
+                        TtsReadAloudButton(
+                            text = text,
+                            tts = tts,
+                            modifier = Modifier.testTag("raml_tts_btn")
+                        )
+                    }
                     IconButton(
                         onClick = onExport,
                         modifier = Modifier.testTag("raml_export_interpretation_btn")
@@ -896,12 +1086,21 @@ private fun InterpretationCard(
                     }
                 }
             }
+            if (source != null) {
+                AiSourceBadge(source = source)
+            }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 lineHeight = 22.sp
             )
+            if (citations.isNotEmpty()) {
+                ManuscriptCitationsRow(
+                    citations = citations,
+                    onOpenCitation = onOpenCitation
+                )
+            }
         }
     }
 }

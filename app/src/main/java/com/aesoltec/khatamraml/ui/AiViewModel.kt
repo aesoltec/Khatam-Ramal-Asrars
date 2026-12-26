@@ -4,11 +4,30 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aesoltec.khatamraml.data.AiEngineMode
 import com.aesoltec.khatamraml.data.AiRepository
 import com.aesoltec.khatamraml.data.AppThemeMode
+import com.aesoltec.khatamraml.data.CastVisionResult
+import com.aesoltec.khatamraml.data.ChatTurn
+import com.aesoltec.khatamraml.data.CorpusIndexStats
+import com.aesoltec.khatamraml.data.CourseKnowledgeIndex
 import com.aesoltec.khatamraml.data.CourseProgressStore
+import com.aesoltec.khatamraml.data.KnowledgeCitation
 import com.aesoltec.khatamraml.data.LocalRamlStore
+import com.aesoltec.khatamraml.data.ManuscriptId
+import com.aesoltec.khatamraml.data.ResponseSource
 import com.aesoltec.khatamraml.data.SavedRamlReading
+import com.aesoltec.khatamraml.data.cloud.CloudSyncManager
+import com.aesoltec.khatamraml.data.cloud.CloudSyncUiState
+import com.aesoltec.khatamraml.data.cloud.CloudUserSummary
+import com.aesoltec.khatamraml.data.db.BookmarkEntity
+import com.aesoltec.khatamraml.data.db.CourseAnnotationEntity
+import com.aesoltec.khatamraml.data.db.DuelCalibrationEntity
+import com.aesoltec.khatamraml.data.db.DuelCalibrationSummary
+import com.aesoltec.khatamraml.data.db.FlashcardEntity
+import com.aesoltec.khatamraml.data.db.LocalDataRepository
+import com.aesoltec.khatamraml.data.db.TasbihLogEntity
+import com.aesoltec.khatamraml.geomancy.DuelVictor
 import com.aesoltec.khatamraml.geomancy.GeomancyEngine
 import com.aesoltec.khatamraml.geomancy.GeomanticFigure
 import com.aesoltec.khatamraml.geomancy.GeomanticShieldTheme
@@ -38,7 +57,9 @@ data class ChatMessage(
     val id: String = java.util.UUID.randomUUID().toString(),
     val text: String,
     val isUser: Boolean,
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    val source: ResponseSource? = null,
+    val citations: List<KnowledgeCitation> = emptyList()
 )
 
 data class DayZikr(
@@ -59,8 +80,16 @@ sealed interface UiState {
 sealed interface RamlInterpretationState {
     data object Idle : RamlInterpretationState
     data object Loading : RamlInterpretationState
-    data class Streaming(val partialText: String) : RamlInterpretationState
-    data class Success(val fullText: String) : RamlInterpretationState
+    data class Streaming(
+        val partialText: String,
+        val source: ResponseSource? = null,
+        val citations: List<KnowledgeCitation> = emptyList()
+    ) : RamlInterpretationState
+    data class Success(
+        val fullText: String,
+        val source: ResponseSource? = null,
+        val citations: List<KnowledgeCitation> = emptyList()
+    ) : RamlInterpretationState
     data class Error(val message: String) : RamlInterpretationState
 }
 
@@ -75,6 +104,10 @@ enum class MainDestination {
 enum class MoreSubScreen {
     NONE,
     DAMIR_GUIDE,
+    REFERENCES,
+    SEARCH,
+    FIGURES_DICT,
+    STUDY_STUDIO,
     KHATAM,
     CHAT,
     SETTINGS
@@ -122,9 +155,53 @@ class AiViewModel(
     val bulughBookData: StateFlow<BulughBookData?> = _bulughBookData.asStateFlow()
 
     private var localStore: LocalRamlStore? = null
+    private var localDataRepo: LocalDataRepository? = null
+    private var cloudSyncManager: CloudSyncManager? = null
+
+    private val _cloudUser = MutableStateFlow<CloudUserSummary?>(null)
+    val cloudUser: StateFlow<CloudUserSummary?> = _cloudUser.asStateFlow()
+
+    private val _cloudSyncState = MutableStateFlow<CloudSyncUiState>(CloudSyncUiState.Idle)
+    val cloudSyncState: StateFlow<CloudSyncUiState> = _cloudSyncState.asStateFlow()
+
+    private val _duelCalibrations = MutableStateFlow<List<DuelCalibrationEntity>>(emptyList())
+    val duelCalibrations: StateFlow<List<DuelCalibrationEntity>> = _duelCalibrations.asStateFlow()
+
+    private val _duelCalibrationSummary = MutableStateFlow(LocalDataRepository.computeDuelSummary(emptyList()))
+    val duelCalibrationSummary: StateFlow<DuelCalibrationSummary> = _duelCalibrationSummary.asStateFlow()
+
+    private val _recentTasbihLogs = MutableStateFlow<List<TasbihLogEntity>>(emptyList())
+    val recentTasbihLogs: StateFlow<List<TasbihLogEntity>> = _recentTasbihLogs.asStateFlow()
+
+    private val _allAnnotations = MutableStateFlow<List<CourseAnnotationEntity>>(emptyList())
+    val allAnnotations: StateFlow<List<CourseAnnotationEntity>> = _allAnnotations.asStateFlow()
+
+    private val _bookmarks = MutableStateFlow<List<BookmarkEntity>>(emptyList())
+    val bookmarks: StateFlow<List<BookmarkEntity>> = _bookmarks.asStateFlow()
+
+    private val _flashcards = MutableStateFlow<List<FlashcardEntity>>(emptyList())
+    val flashcards: StateFlow<List<FlashcardEntity>> = _flashcards.asStateFlow()
+
+    private val _visionScanState = MutableStateFlow<UiState>(UiState.Idle)
+    val visionScanState: StateFlow<UiState> = _visionScanState.asStateFlow()
+
+    private val _lastVisionResult = MutableStateFlow<CastVisionResult?>(null)
+    val lastVisionResult: StateFlow<CastVisionResult?> = _lastVisionResult.asStateFlow()
 
     private val _themeMode = MutableStateFlow(AppThemeMode.SYSTEM)
     val themeMode: StateFlow<AppThemeMode> = _themeMode.asStateFlow()
+
+    private val _aiEngineMode = MutableStateFlow(AiEngineMode.AUTO)
+    val aiEngineMode: StateFlow<AiEngineMode> = _aiEngineMode.asStateFlow()
+
+    private val _corpusStats = MutableStateFlow(CourseKnowledgeIndex.shared.stats)
+    val corpusStats: StateFlow<CorpusIndexStats> = _corpusStats.asStateFlow()
+
+    private val _khatamSource = MutableStateFlow<ResponseSource?>(null)
+    val khatamSource: StateFlow<ResponseSource?> = _khatamSource.asStateFlow()
+
+    private val _khatamCitations = MutableStateFlow<List<KnowledgeCitation>>(emptyList())
+    val khatamCitations: StateFlow<List<KnowledgeCitation>> = _khatamCitations.asStateFlow()
 
     private val _savedReadings = MutableStateFlow<List<SavedRamlReading>>(emptyList())
     val savedReadings: StateFlow<List<SavedRamlReading>> = _savedReadings.asStateFlow()
@@ -183,6 +260,7 @@ class AiViewModel(
         _themeMode.value = store.loadThemeMode()
         _notationMode.value = store.loadDefaultNotationMode()
         _notationModel.value = store.loadNotationModel()
+        _aiEngineMode.value = store.loadAiEngineMode()
         _savedReadings.value = store.loadReadings()
         _alQawlBookData.value = runCatching { GeomancyDataAlQawl.load(appCtx) }.getOrNull()
         _bulughBookData.value = runCatching { GeomancyDataBulugh.load(appCtx) }.getOrNull()
@@ -190,6 +268,46 @@ class AiViewModel(
         val cStore = CourseProgressStore(appCtx)
         courseProgressStore = cStore
         courseNavState.restoreFromSnapshot(cStore.load())
+
+        val roomRepo = LocalDataRepository(appCtx)
+        localDataRepo = roomRepo
+
+        val syncMgr = runCatching { CloudSyncManager(appCtx) }.getOrNull()
+        cloudSyncManager = syncMgr
+        _cloudUser.value = syncMgr?.currentUserSummary()
+
+        viewModelScope.launch {
+            runCatching { roomRepo.bootstrap(store, _notationModel.value) }
+            val stats = runCatching { CourseKnowledgeIndex.shared.ensureLoaded(appCtx) }.getOrNull()
+            if (stats != null) {
+                _corpusStats.value = stats
+            }
+        }
+        viewModelScope.launch {
+            roomRepo.savedReadingsFlow.collect { list ->
+                if (list.isNotEmpty() || _savedReadings.value.isEmpty()) {
+                    _savedReadings.value = list
+                }
+            }
+        }
+        viewModelScope.launch {
+            roomRepo.duelCalibrationsFlow.collect { list ->
+                _duelCalibrations.value = list
+                _duelCalibrationSummary.value = LocalDataRepository.computeDuelSummary(list)
+            }
+        }
+        viewModelScope.launch {
+            roomRepo.recentTasbihLogsFlow.collect { _recentTasbihLogs.value = it }
+        }
+        viewModelScope.launch {
+            roomRepo.allAnnotationsFlow.collect { _allAnnotations.value = it }
+        }
+        viewModelScope.launch {
+            roomRepo.bookmarksFlow.collect { _bookmarks.value = it }
+        }
+        viewModelScope.launch {
+            roomRepo.flashcardsFlow.collect { _flashcards.value = it }
+        }
     }
 
     fun persistCourseProgress() {
@@ -199,6 +317,11 @@ class AiViewModel(
     fun setThemeMode(mode: AppThemeMode) {
         _themeMode.value = mode
         localStore?.saveThemeMode(mode)
+    }
+
+    fun setAiEngineMode(mode: AiEngineMode) {
+        _aiEngineMode.value = mode
+        localStore?.saveAiEngineMode(mode)
     }
 
     fun setIncludeCastInChat(include: Boolean) {
@@ -218,7 +341,7 @@ class AiViewModel(
             MainDestination.MORE -> when (_moreSubScreen.value) {
                 MoreSubScreen.CHAT -> 0
                 MoreSubScreen.KHATAM -> 1
-                MoreSubScreen.DAMIR_GUIDE, MoreSubScreen.SETTINGS, MoreSubScreen.NONE -> 5
+                else -> 5
             }
         }
     }
@@ -229,12 +352,55 @@ class AiViewModel(
         _activeTab.value = when (subScreen) {
             MoreSubScreen.CHAT -> 0
             MoreSubScreen.KHATAM -> 1
-            MoreSubScreen.DAMIR_GUIDE, MoreSubScreen.SETTINGS, MoreSubScreen.NONE -> 5
+            else -> 5
         }
     }
 
     fun openDamirGuide() {
         openMoreSubScreen(MoreSubScreen.DAMIR_GUIDE)
+    }
+
+    fun openReferencesScreen() {
+        openMoreSubScreen(MoreSubScreen.REFERENCES)
+    }
+
+    fun openSearchScreen() {
+        openMoreSubScreen(MoreSubScreen.SEARCH)
+    }
+
+    fun openFiguresDictionary() {
+        openMoreSubScreen(MoreSubScreen.FIGURES_DICT)
+    }
+
+    fun openStudyStudio() {
+        openMoreSubScreen(MoreSubScreen.STUDY_STUDIO)
+    }
+
+    fun openCourseReference(manuscript: ManuscriptId, pdfPage: Int) {
+        courseNavState.jumpToPage(
+            manuscript = manuscript,
+            targetPage = pdfPage.coerceIn(1, manuscript.totalPages),
+            restoreSavedScroll = false
+        )
+        navigateTo(MainDestination.COURS)
+    }
+
+    fun loadTaskinIntoOracle(taskinId: String) {
+        _oracleTaskinId.value = OracleConsultationEngine.taskinById(taskinId).id
+        if (_oracleResult.value != null) {
+            recomputeOracleResultOnly()
+        }
+        openOracleSpace()
+    }
+
+    fun loadMothersIntoOracle(mothers: List<GeomanticFigure>) {
+        if (mothers.size >= 4) {
+            _oracleMothers.value = mothers.take(4)
+            oracleAiJob?.cancel()
+            _oracleMasterAiState.value = RamlInterpretationState.Idle
+            recomputeOracleResultOnly()
+        }
+        openOracleSpace()
     }
 
     fun setActiveTab(tabIndex: Int) {
@@ -470,6 +636,7 @@ class AiViewModel(
             interpretationText = interpretationText.trim()
         )
         _savedReadings.value = store.saveReading(reading)
+        localDataRepo?.let { repo -> viewModelScope.launch { repo.saveReading(reading) } }
         return reading
     }
 
@@ -504,11 +671,13 @@ class AiViewModel(
     fun deleteSavedReading(id: String) {
         val store = localStore ?: return
         _savedReadings.value = store.deleteReading(id)
+        localDataRepo?.let { repo -> viewModelScope.launch { repo.deleteReading(id) } }
     }
 
     fun clearAllSavedReadings() {
         val store = localStore ?: return
         _savedReadings.value = store.clearAllReadings()
+        localDataRepo?.let { repo -> viewModelScope.launch { repo.clearAllReadings() } }
     }
 
     // Chat state
@@ -591,10 +760,21 @@ class AiViewModel(
         currentPersona = persona
     }
 
-    fun sendMessage(userText: String) {
+    fun sendMessage(userText: String, forceOffline: Boolean = false) {
         if (userText.isBlank()) return
+        val priorHistory = _messages.value
+            .drop(1) // Skip initial greeting banner
+            .filter { it.text.isNotBlank() }
+            .takeLast(8)
+            .map { msg -> ChatTurn(role = if (msg.isUser) "user" else "model", text = msg.text) }
+
         val userMsg = ChatMessage(text = userText, isUser = true)
         _messages.value = _messages.value + userMsg
+
+        val effectiveMode = if (forceOffline) AiEngineMode.OFFLINE_CORPUS else _aiEngineMode.value
+        val activeHouses = if (_includeCastInChat.value && _activeShieldTheme.value.houses.size >= 16) {
+            _activeShieldTheme.value.houses
+        } else null
 
         viewModelScope.launch {
             _chatState.value = UiState.Loading
@@ -603,35 +783,51 @@ class AiViewModel(
                     currentPersona.contains("Khatam") -> "Spécialiste des carrés magiques (Awfāq), du Sceau de Salomon (خاتم سليمان), des Noms Divins et des règles de construction."
                     currentPersona.contains("Fātiḥa") -> "Guide spirituel versé dans les versets de sourate Al-Fātiḥa, les Asrār et les Zikr quotidiens des sept jours."
                     currentPersona.contains("Abjad") -> "Érudit en ‘Ilm al-Ḥurūf (science des lettres arabes), calcul Abjad Kabīr / Bazdaḥ et correspondances élémentaires."
-                    currentPersona.contains("Manuscrits") -> "Pédagogue fidèle aux traités classiques : Khatam Souleyman, Bulugh al-Amal, Madaan ul Raml et Kitāb fī ‘Ilm al-Raml."
+                    currentPersona.contains("Manuscrits") -> "Pédagogue fidèle aux traités classiques : Khatam Souleyman, Bulugh al-Amal, Madaan ul Raml, Al-Falk, Al-Qawl al-Jāmi‘ et Kassibo."
                     else -> "Maître érudit en ‘Ilm al-Raml (علم الرمل), lecture des 16 Maisons, figures canoniques, Témoins (M13–M14), Juge (M15) et Conclave (M16)."
                 }
-                val castContext = if (_includeCastInChat.value && _activeShieldTheme.value.houses.size >= 16) {
+                val castContext = if (activeHouses != null) {
                     "\n\n" + LocalRamlStore.formatCastContextForChat(
                         titleFr = _activeShieldTheme.value.titleFr,
-                        houses = _activeShieldTheme.value.houses,
+                        houses = activeHouses,
                         overriddenIndices = _overriddenHouseIndices.value
                     )
                 } else ""
+                val namingNote = if (_notationModel.value == NotationModel.SAHEL) {
+                    " Emploie en priorité les noms ouest-africains des figures (Sedjou, Adama, Malidjou, Bayaro, Tontigui, Garib, Lomara, Moussa, Kalalaw, Solomana, Ali, Noussira, Inzan, Mangouchi, Massaman, Alou)."
+                } else ""
 
-                val systemPrompt = "Tu es $currentPersona. $roleGuidance Réponds toujours en français clair, respectueux et structuré, en employant la terminologie arabe authentique sans suites ASCII de points/tirets."
-                val fullPrompt = "$systemPrompt$castContext\n\nConsultant : $userText"
+                val systemPrompt = "Tu es $currentPersona. $roleGuidance Réponds toujours en français clair, respectueux et structuré, sans suites ASCII de points/tirets.$namingNote$castContext"
 
                 val aiMsgId = java.util.UUID.randomUUID().toString()
                 var accumulated = ""
                 val initialAiMsg = ChatMessage(id = aiMsgId, text = "", isUser = false)
                 _messages.value = _messages.value + initialAiMsg
 
-                repository.streamText(fullPrompt).collect { chunk ->
-                    accumulated = chunk
+                repository.streamChatWithMode(
+                    systemInstruction = systemPrompt,
+                    history = priorHistory,
+                    userMessage = userText,
+                    persona = currentPersona,
+                    activeHouses = activeHouses,
+                    notationModel = _notationModel.value,
+                    engineMode = effectiveMode
+                ).collect { payload ->
+                    accumulated = payload.text
                     _messages.value = _messages.value.map { msg ->
-                        if (msg.id == aiMsgId) msg.copy(text = accumulated) else msg
+                        if (msg.id == aiMsgId) {
+                            msg.copy(
+                                text = accumulated,
+                                source = payload.source,
+                                citations = payload.citations
+                            )
+                        } else msg
                     }
                 }
                 _chatState.value = UiState.Success(accumulated)
             } catch (e: TimeoutCancellationException) {
                 Log.e(VM_TAG, "Chat streaming timed out", e)
-                _chatState.value = UiState.Error("Délai dépassé. Veuillez réessayer.")
+                _chatState.value = UiState.Error("Délai dépassé. Vous pouvez basculer en mode Hors-ligne (Manuscrits).")
                 _messages.value = _messages.value.filter { it.text.isNotBlank() }
             } catch (e: CancellationException) {
                 throw e
@@ -643,34 +839,49 @@ class AiViewModel(
         }
     }
 
-    fun interpretActiveCast(question: String) {
+    fun interpretActiveCast(question: String, forceOffline: Boolean = false) {
         val houses = _activeShieldTheme.value.houses
         if (houses.size < 16) return
+        val effectiveMode = if (forceOffline) AiEngineMode.OFFLINE_CORPUS else _aiEngineMode.value
         ramlInterpretationJob?.cancel()
         ramlInterpretationJob = viewModelScope.launch {
             _ramlInterpretationState.value = RamlInterpretationState.Loading
             var accumulated = ""
+            var lastSource: ResponseSource? = null
+            var lastCitations: List<KnowledgeCitation> = emptyList()
             try {
-                repository.streamRamlInterpretation(
+                repository.streamRamlInterpretationWithMode(
                     question = question,
                     houses = houses,
-                    isCustomOverride = _overriddenHouseIndices.value.isNotEmpty()
-                ).collect { partial ->
-                    accumulated = partial
-                    _ramlInterpretationState.value = RamlInterpretationState.Streaming(accumulated)
+                    isCustomOverride = _overriddenHouseIndices.value.isNotEmpty(),
+                    notationModel = _notationModel.value,
+                    engineMode = effectiveMode
+                ).collect { payload ->
+                    accumulated = payload.text
+                    lastSource = payload.source
+                    lastCitations = payload.citations
+                    _ramlInterpretationState.value = RamlInterpretationState.Streaming(
+                        partialText = accumulated,
+                        source = lastSource,
+                        citations = lastCitations
+                    )
                 }
                 if (accumulated.isBlank()) {
                     _ramlInterpretationState.value = RamlInterpretationState.Error(
                         "Le modèle Gemini a retourné une interprétation vide. Veuillez réessayer."
                     )
                 } else {
-                    _ramlInterpretationState.value = RamlInterpretationState.Success(accumulated)
+                    _ramlInterpretationState.value = RamlInterpretationState.Success(
+                        fullText = accumulated,
+                        source = lastSource,
+                        citations = lastCitations
+                    )
                     saveCurrentReading(question = question, interpretationText = accumulated)
                 }
             } catch (e: TimeoutCancellationException) {
                 Log.e(VM_TAG, "Raml interpretation timed out", e)
                 _ramlInterpretationState.value = RamlInterpretationState.Error(
-                    "La consultation a expiré. Veuillez réessayer."
+                    "La consultation a expiré. Utilisez le bouton Hors-ligne (Manuscrits) pour une analyse immédiate."
                 )
             } catch (e: CancellationException) {
                 throw e
@@ -765,41 +976,55 @@ class AiViewModel(
         return recomputeOracleResultOnly()
     }
 
-    fun consultOracleAsMasterAi() {
+    fun consultOracleAsMasterAi(forceOffline: Boolean = false) {
         val result = _oracleResult.value ?: recomputeOracleResultOnly()
+        val effectiveMode = if (forceOffline) AiEngineMode.OFFLINE_CORPUS else _aiEngineMode.value
         oracleAiJob?.cancel()
         oracleAiJob = viewModelScope.launch {
             _oracleMasterAiState.value = RamlInterpretationState.Loading
             var accumulated = ""
+            var lastSource: ResponseSource? = null
+            var lastCitations: List<KnowledgeCitation> = emptyList()
             try {
-                repository.streamOracleMasterConsultation(
+                repository.streamOracleMasterConsultationWithMode(
                     oracleResult = result,
                     consultantName = _oracleConsultantName.value.trim(),
                     silentIntention = _oracleSilentIntention.value.trim(),
-                    model = _notationModel.value
-                ).collect { partial ->
-                    accumulated = partial
-                    _oracleMasterAiState.value = RamlInterpretationState.Streaming(accumulated)
+                    model = _notationModel.value,
+                    engineMode = effectiveMode
+                ).collect { payload ->
+                    accumulated = payload.text
+                    lastSource = payload.source
+                    lastCitations = payload.citations
+                    _oracleMasterAiState.value = RamlInterpretationState.Streaming(
+                        partialText = accumulated,
+                        source = lastSource,
+                        citations = lastCitations
+                    )
                 }
                 if (accumulated.isBlank()) {
                     _oracleMasterAiState.value = RamlInterpretationState.Error(
                         "Le Maître IA n'a retourné aucune parole. Veuillez réessayer."
                     )
                 } else {
-                    _oracleMasterAiState.value = RamlInterpretationState.Success(accumulated)
+                    _oracleMasterAiState.value = RamlInterpretationState.Success(
+                        fullText = accumulated,
+                        source = lastSource,
+                        citations = lastCitations
+                    )
                     saveOracleConsultationToHistory(result, accumulated)
                 }
             } catch (e: TimeoutCancellationException) {
                 Log.e(VM_TAG, "Oracle AI master consultation timed out", e)
                 _oracleMasterAiState.value = RamlInterpretationState.Error(
-                    "L'audience avec le Maître a expiré. Veuillez réessayer."
+                    "L'audience avec le Maître a expiré. Utilisez le mode Hors-ligne pour une consultation instantanée."
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(VM_TAG, "Oracle AI master consultation failed", e)
                 _oracleMasterAiState.value = RamlInterpretationState.Error(
-                    e.localizedMessage ?: "Audience indisponible hors-ligne : la sentence complète du Maître reste visible ci-dessus."
+                    e.localizedMessage ?: "Audience en ligne indisponible : la sentence complète du Maître reste visible ci-dessus."
                 )
             }
         }
@@ -843,6 +1068,7 @@ class AiViewModel(
             interpretationText = summaryText
         )
         _savedReadings.value = store.saveReading(reading)
+        localDataRepo?.let { repo -> viewModelScope.launch { repo.saveReading(reading) } }
         return reading
     }
 
@@ -855,7 +1081,8 @@ class AiViewModel(
         intent: String,
         sacredName: String,
         order: KhatamOrder,
-        daySpec: FawatihDaySpec
+        daySpec: FawatihDaySpec,
+        forceOffline: Boolean = false
     ) {
         val trimmedIntent = intent.trim()
         if (trimmedIntent.isEmpty()) {
@@ -863,21 +1090,24 @@ class AiViewModel(
             return
         }
         val abjadHint = AbjadCalculator.compute(sacredName)
+        val effectiveMode = if (forceOffline) AiEngineMode.OFFLINE_CORPUS else _aiEngineMode.value
         viewModelScope.launch {
             _khatamState.value = KhatamUiState.Loading
             try {
-                val square = repository.generateKhatamSquare(
+                val outcome = repository.generateKhatamSquareWithMode(
                     intent = trimmedIntent,
                     sacredName = sacredName.trim(),
                     order = order,
-                    dayLabel = "${daySpec.dayFr} (${daySpec.dayAr})",
-                    fawatihLetter = daySpec.fawatihLetter,
-                    userAbjadHint = abjadHint
+                    daySpec = daySpec,
+                    userAbjadHint = abjadHint,
+                    engineMode = effectiveMode
                 )
-                _khatamState.value = KhatamUiState.Success(square)
+                _khatamSource.value = outcome.source
+                _khatamCitations.value = outcome.citations
+                _khatamState.value = KhatamUiState.Success(outcome.result)
             } catch (e: TimeoutCancellationException) {
                 Log.e(VM_TAG, "Khatam generation timed out", e)
-                _khatamState.value = KhatamUiState.Error("La génération du Khatam a expiré. Veuillez réessayer.")
+                _khatamState.value = KhatamUiState.Error("La génération du Khatam a expiré. Essayez le mode Hors-ligne.")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -891,6 +1121,8 @@ class AiViewModel(
 
     fun clearKhatamResult() {
         _khatamState.value = KhatamUiState.Idle
+        _khatamSource.value = null
+        _khatamCitations.value = emptyList()
     }
 
     fun clearChat() {
@@ -901,5 +1133,195 @@ class AiViewModel(
             )
         )
         _chatState.value = UiState.Idle
+    }
+
+    // --- New Feature Actions (Calibration, Tasbih, Annotations, Bookmarks, Flashcards, Vision) ---
+
+    fun recordDuelOutcome(actualOutcome: String, notes: String = "") {
+        val oracle = _oracleResult.value ?: return
+        val duel = oracle.duelAnalysis ?: return
+        val repo = localDataRepo ?: return
+        fun DuelVictor.key(): String = when (this) {
+            DuelVictor.CAMP_1 -> "CAMP1"
+            DuelVictor.CAMP_2 -> "CAMP2"
+            DuelVictor.PEACE_DRAW -> "DRAW"
+        }
+        val entry = DuelCalibrationEntity(
+            id = "duel_${System.currentTimeMillis()}",
+            timestampMs = System.currentTimeMillis(),
+            taskinId = oracle.selectedTaskin.id,
+            taskinName = oracle.selectedTaskin.nameFr,
+            camp1Name = duel.camp1Name,
+            camp2Name = duel.camp2Name,
+            predictedWinner = duel.consensusVictor.key(),
+            actualOutcome = actualOutcome,
+            certaintyPct = duel.certaintyPercentage,
+            ruleDirectWinner = duel.directCombat.victor.key(),
+            ruleArmiesWinner = duel.armiesComparison.victor.key(),
+            ruleMod9Winner = duel.moduloNineRule.victor.key(),
+            ruleM3M9Winner = duel.tacticalSynthesis.m3TimesM9Victor.key(),
+            houseIdsCsv = oracle.houses.joinToString(",") { it.id.toString() },
+            notes = notes.trim()
+        )
+        viewModelScope.launch {
+            repo.recordDuelCalibration(entry)
+        }
+    }
+
+    fun incrementTasbih(slot: String, delta: Int, dayLabelFr: String) {
+        val repo = localDataRepo ?: return
+        viewModelScope.launch {
+            repo.incrementTasbih(slot = slot, delta = delta, dayLabelFr = dayLabelFr)
+        }
+    }
+
+    fun resetTodayTasbih(dayLabelFr: String) {
+        val repo = localDataRepo ?: return
+        viewModelScope.launch {
+            repo.resetTodayTasbih(dayLabelFr = dayLabelFr)
+        }
+    }
+
+    fun addCourseAnnotation(
+        manuscriptId: ManuscriptId,
+        pdfPage: Int,
+        printedPage: String,
+        highlightText: String,
+        noteText: String
+    ) {
+        val repo = localDataRepo ?: return
+        if (highlightText.isBlank() && noteText.isBlank()) return
+        viewModelScope.launch {
+            repo.addAnnotation(manuscriptId, pdfPage, printedPage, highlightText, noteText)
+        }
+    }
+
+    fun deleteAnnotation(id: String) {
+        val repo = localDataRepo ?: return
+        viewModelScope.launch { repo.deleteAnnotation(id) }
+    }
+
+    fun toggleBookmark(
+        itemType: String,
+        itemKey: String,
+        titleFr: String,
+        subtitle: String,
+        manuscriptId: String = "",
+        pdfPage: Int = 1
+    ) {
+        val repo = localDataRepo ?: return
+        val exists = _bookmarks.value.any { it.itemType == itemType && it.itemKey == itemKey }
+        viewModelScope.launch {
+            repo.toggleBookmark(itemType, itemKey, titleFr, subtitle, manuscriptId, pdfPage, exists)
+        }
+    }
+
+    fun deleteBookmark(id: String) {
+        val repo = localDataRepo ?: return
+        viewModelScope.launch { repo.deleteBookmarkById(id) }
+    }
+
+    fun reviewFlashcard(card: FlashcardEntity, quality: Int) {
+        val repo = localDataRepo ?: return
+        viewModelScope.launch { repo.reviewFlashcard(card, quality) }
+    }
+
+    fun scanCastPhotoWithVision(imageBytes: ByteArray) {
+        viewModelScope.launch {
+            _visionScanState.value = UiState.Loading
+            try {
+                val res = repository.recognizeCastFromImage(imageBytes)
+                _lastVisionResult.value = res
+                _visionScanState.value = UiState.Success(res.confidenceNote)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _visionScanState.value = UiState.Error(
+                    e.localizedMessage ?: "Lecture photo impossible. Vérifiez votre connexion pour Gemini Vision."
+                )
+            }
+        }
+    }
+
+    fun applyVisionCastResult(forOracle: Boolean) {
+        val res = _lastVisionResult.value ?: return
+        if (res.motherIds.size < 4) return
+        val mothers = res.motherIds.take(4).map { GeomancyEngine.figureById(it) }
+        if (forOracle) {
+            _oracleMothers.value = mothers
+            recomputeOracleResultOnly()
+        } else {
+            buildCustomShield(
+                mothers[0], mothers[1], mothers[2], mothers[3],
+                titleFr = "Tirage reconnu par photo (Gemini Vision)",
+                titleAr = "تخت مستخرج بالصورة",
+                sourceRef = "Lecture photo validée manuellement"
+            )
+        }
+        dismissVisionResult()
+    }
+
+    fun dismissVisionResult() {
+        _lastVisionResult.value = null
+        _visionScanState.value = UiState.Idle
+    }
+
+    // --- Optional Cloud Sync (Google Sign-In + Firestore) ---
+
+    fun signInWithGoogleForSync(uiContext: Context) {
+        val mgr = cloudSyncManager ?: run {
+            _cloudSyncState.value = CloudSyncUiState.Error("Synchronisation Cloud non initialisée.")
+            return
+        }
+        viewModelScope.launch {
+            _cloudSyncState.value = CloudSyncUiState.SigningIn
+            val res = mgr.signInWithGoogle(uiContext)
+            res.fold(
+                onSuccess = { user ->
+                    _cloudUser.value = user
+                    _cloudSyncState.value = CloudSyncUiState.Idle
+                    if (user != null) {
+                        syncWithCloud()
+                    }
+                },
+                onFailure = { err ->
+                    _cloudSyncState.value = CloudSyncUiState.Error(
+                        err.localizedMessage ?: "Échec de la connexion Google."
+                    )
+                }
+            )
+        }
+    }
+
+    fun signOutGoogleForSync() {
+        val mgr = cloudSyncManager ?: return
+        viewModelScope.launch {
+            mgr.signOut()
+            _cloudUser.value = null
+            _cloudSyncState.value = CloudSyncUiState.Idle
+        }
+    }
+
+    fun syncWithCloud() {
+        val mgr = cloudSyncManager ?: return
+        val repo = localDataRepo ?: return
+        if (_cloudUser.value == null) {
+            _cloudSyncState.value = CloudSyncUiState.Error("Connectez-vous avec Google pour synchroniser.")
+            return
+        }
+        viewModelScope.launch {
+            _cloudSyncState.value = CloudSyncUiState.Syncing
+            val res = mgr.syncWithRoom(repo)
+            res.fold(
+                onSuccess = { report ->
+                    _cloudSyncState.value = CloudSyncUiState.Success(report)
+                },
+                onFailure = { err ->
+                    _cloudSyncState.value = CloudSyncUiState.Error(
+                        err.localizedMessage ?: "Erreur lors de la synchronisation Cloud."
+                    )
+                }
+            )
+        }
     }
 }

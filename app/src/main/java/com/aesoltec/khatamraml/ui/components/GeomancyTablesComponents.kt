@@ -123,7 +123,7 @@ fun TaskinsTabContent(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Suite ordonnée du Taskīn (2 rangées de 8 • Droite → Gauche)",
+                    text = "Suite ordonnée du Taskīn (8 / 4 / 2 / 2 • Droite → Gauche)",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
@@ -133,6 +133,7 @@ fun TaskinsTabContent(
                     notationMode = notationMode,
                     compact = false,
                     isTaskinLayout = true,
+                    useManuscriptNames = false,
                     selectedHouseNumber = selectedSlot,
                     onHouseClick = { idx ->
                         selectedSlot = idx + 1
@@ -390,8 +391,15 @@ fun NisabAndAbjadTabContent(
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold
                                 )
+                                val resolvedAbjad = remember(resultFig, activeModel, alQawlData, bulughData) {
+                                    NotationModelResolver.resolveFigure(resultFig, activeModel, alQawlData, bulughData)
+                                }
                                 Text(
-                                    text = "${resultFig.nameAr} — ${resultFig.nameFr} (${resultFig.tradName})",
+                                    text = if (activeModel == NotationModel.SAHEL) {
+                                        "${resolvedAbjad.primaryName} (ID ${resultFig.id} · ${resultFig.binaryCode})"
+                                    } else {
+                                        "${resultFig.nameAr} — ${resultFig.nameFr} (${resultFig.tradName})"
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold
@@ -430,8 +438,11 @@ fun NisabAndAbjadTabContent(
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary
                                         )
+                                        val resolvedLetterFig = remember(f, activeModel, alQawlData, bulughData) {
+                                            NotationModelResolver.resolveFigure(f, activeModel, alQawlData, bulughData)
+                                        }
                                         Text(
-                                            text = f.nameFr,
+                                            text = resolvedLetterFig.primaryName,
                                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -483,14 +494,17 @@ fun NisabAndAbjadTabContent(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
+                                        val resolvedBazdah = remember(fig, activeModel, alQawlData, bulughData) {
+                                            NotationModelResolver.resolveFigure(fig, activeModel, alQawlData, bulughData)
+                                        }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "${fig.id}. ${fig.nameAr}",
+                                                text = if (activeModel == NotationModel.SAHEL) "${fig.id}. ${resolvedBazdah.primaryName}" else "${fig.id}. ${fig.nameAr}",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                text = fig.nameFr,
+                                                text = if (activeModel == NotationModel.SAHEL) fig.binaryCode else fig.nameFr,
                                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1,

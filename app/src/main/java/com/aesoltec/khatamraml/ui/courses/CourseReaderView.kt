@@ -14,12 +14,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.*
@@ -79,6 +81,9 @@ fun CourseReaderView(
     onToggleCompleted: () -> Unit,
     onPersistProgress: () -> Unit,
     onListStateCreated: ((CoursePageKey, LazyListState) -> Unit)? = null,
+    isBookmarked: Boolean = false,
+    onToggleBookmark: (() -> Unit)? = null,
+    onAddAnnotation: ((highlightText: String, noteText: String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val pageKey = remember(manuscript, pdfPage) { CoursePageKey(manuscript, pdfPage) }
@@ -91,6 +96,7 @@ fun CourseReaderView(
 
     var showJumpDialog by remember { mutableStateOf(false) }
     var showPrefsSheet by remember { mutableStateOf(false) }
+    var showAnnotationDialog by remember { mutableStateOf(false) }
 
     // Holds a synchronous getter pointing to the ACTIVE page's LazyListState.
     // Every navigation button reads it BEFORE mutating CourseNavigationState.
@@ -150,6 +156,32 @@ fun CourseReaderView(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+
+                    if (onToggleBookmark != null) {
+                        IconButton(
+                            onClick = onToggleBookmark,
+                            modifier = Modifier.testTag("reader_bookmark_btn")
+                        ) {
+                            Icon(
+                                imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                contentDescription = if (isBookmarked) "Retirer des favoris" else "Ajouter aux favoris",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    if (onAddAnnotation != null) {
+                        IconButton(
+                            onClick = { showAnnotationDialog = true },
+                            modifier = Modifier.testTag("reader_add_note_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.NoteAdd,
+                                contentDescription = "Ajouter une note",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
 
                     IconButton(
@@ -719,5 +751,45 @@ fun CourseReaderView(
                 }
             }
         }
+    }
+
+    if (showAnnotationDialog && onAddAnnotation != null) {
+        var excerpt by remember(pageKey) { mutableStateOf("") }
+        var note by remember(pageKey) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showAnnotationDialog = false },
+            title = { Text("Ajouter une note — p. $pdfPage") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = excerpt,
+                        onValueChange = { excerpt = it },
+                        label = { Text("Extrait ou passage (optionnel)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2
+                    )
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        label = { Text("Votre annotation personnelle") },
+                        modifier = Modifier.fillMaxWidth().testTag("reader_note_input"),
+                        minLines = 3
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onAddAnnotation(excerpt.trim(), note.trim())
+                        showAnnotationDialog = false
+                    },
+                    enabled = excerpt.isNotBlank() || note.isNotBlank(),
+                    modifier = Modifier.testTag("reader_note_save_btn")
+                ) { Text("Enregistrer") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAnnotationDialog = false }) { Text("Annuler") }
+            }
+        )
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aesoltec.khatamraml.data.SavedRamlReading
 import com.aesoltec.khatamraml.export.ExportPayload
@@ -39,9 +40,23 @@ import com.aesoltec.khatamraml.ui.components.OracleDuelVerdictCard
 import com.aesoltec.khatamraml.ui.components.OracleFigurePaletteGrid
 import com.aesoltec.khatamraml.ui.components.OracleMasterPronouncementCard
 import com.aesoltec.khatamraml.ui.components.OracleMotherSlotRow
+import com.aesoltec.khatamraml.ui.components.OracleTaskinComparisonCard
 import com.aesoltec.khatamraml.ui.components.RamlHouseInspectorSheet
 import com.aesoltec.khatamraml.ui.components.SandStrikeRitualSheet
 import com.aesoltec.khatamraml.ui.components.rememberGeomancyExporter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Image
+import com.aesoltec.khatamraml.export.ShieldVisualExporter
+import com.aesoltec.khatamraml.geomancy.ExpertAnalysisEngine
+import com.aesoltec.khatamraml.geomancy.WestAfricanFigureNames
+import com.aesoltec.khatamraml.ui.UiState
+import com.aesoltec.khatamraml.ui.components.DuelPowerAndCalibrationCard
+import com.aesoltec.khatamraml.ui.components.MultiTaskinMatrixCard
+import com.aesoltec.khatamraml.ui.components.rememberTtsSpeaker
 import com.aesoltec.khatamraml.ui.theme.SahelCrimson
 import com.aesoltec.khatamraml.ui.theme.SahelGoldRim
 import com.aesoltec.khatamraml.ui.theme.SahelSandOchre
@@ -58,6 +73,9 @@ fun OracleScreen(viewModel: AiViewModel) {
     val oracleResult by viewModel.oracleResult.collectAsStateWithLifecycle()
     val oracleAiState by viewModel.oracleMasterAiState.collectAsStateWithLifecycle()
     val notationMode by viewModel.notationMode.collectAsStateWithLifecycle()
+    val duelSummary by viewModel.duelCalibrationSummary.collectAsStateWithLifecycle()
+    val visionState by viewModel.visionScanState.collectAsStateWithLifecycle()
+    val visionResult by viewModel.lastVisionResult.collectAsStateWithLifecycle()
 
     val activeModel = LocalNotationModel.current
     val alQawlData = LocalAlQawlBookData.current
@@ -84,16 +102,31 @@ fun OracleScreen(viewModel: AiViewModel) {
     val exporter = rememberGeomancyExporter(snackbarHostState = snackbarHostState)
     val coroutineScope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+    val tts = rememberTtsSpeaker()
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("oracle_screen_list"),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+            if (bytes != null && bytes.isNotEmpty()) {
+                viewModel.scanCastPhotoWithVision(bytes)
+            } else {
+                coroutineScope.launch { snackbarHostState.showSnackbar("Impossible de lire l’image sélectionnée.") }
+            }
+        }
+    }
+
+    LaunchedEffect(visionState) {
+        if (visionState is UiState.Error) {
+            snackbarHostState.showSnackbar((visionState as UiState.Error).message)
+            viewModel.dismissVisionResult()
+        }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isWideTablet = maxWidth >= 840.dp
+        val leftPaneItems: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             // Hero Banner
             item {
                 Card(
@@ -331,6 +364,25 @@ fun OracleScreen(viewModel: AiViewModel) {
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedButton(
+                                    onClick = {
+                                        photoPickerLauncher.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                        )
+                                    },
+                                    enabled = visionState !is UiState.Loading,
+                                    modifier = Modifier
+                                        .defaultMinSize(minHeight = 48.dp)
+                                        .testTag("oracle_vision_scan_btn"),
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp)
+                                ) {
+                                    if (visionState is UiState.Loading) {
+                                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        Icon(Icons.Default.CameraAlt, contentDescription = "Scanner photo", modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                                OutlinedButton(
                                     onClick = { showSandRitual = true },
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = 48.dp)
@@ -420,8 +472,10 @@ fun OracleScreen(viewModel: AiViewModel) {
                         Button(
                             onClick = {
                                 viewModel.revealOracleConsultation()
-                                coroutineScope.launch {
-                                    listState.animateScrollToItem(4)
+                                if (!isWideTablet) {
+                                    coroutineScope.launch {
+                                        listState.animateScrollToItem(4)
+                                    }
                                 }
                             },
                             modifier = Modifier
@@ -444,7 +498,9 @@ fun OracleScreen(viewModel: AiViewModel) {
                     }
                 }
             }
+        }
 
+        val rightPaneItems: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             // Step 3: Revealed Takht, Duel Verdict, Damir & Master Geomancer Pronouncement
             val currentResult = oracleResult
             if (currentResult != null) {
@@ -485,6 +541,13 @@ fun OracleScreen(viewModel: AiViewModel) {
                             }
                         )
                     }
+                    item {
+                        DuelPowerAndCalibrationCard(
+                            duel = currentResult.duelAnalysis,
+                            summary = duelSummary,
+                            onRecordOutcome = { outcome, notes -> viewModel.recordDuelOutcome(outcome, notes) }
+                        )
+                    }
                 }
 
                 item {
@@ -523,6 +586,51 @@ fun OracleScreen(viewModel: AiViewModel) {
                                 },
                                 onHouseClick = { idx -> inspectorHouseIndex = idx }
                             )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = {
+                                        val bmp = ShieldVisualExporter.renderShieldBitmap(
+                                            titleFr = "Oracle — ${currentResult.selectedTaskin.nameFr}",
+                                            subtitleFr = "Ḍamīr : M${currentResult.primaryDamir.houseNumber} (${currentResult.primaryDamir.houseMeta.nameFr})",
+                                            houses = currentResult.houses,
+                                            footerLines = listOf(
+                                                currentResult.pronouncement.verdictHeadlineFr,
+                                                "Juge M15 : ${WestAfricanFigureNames.nameForId(currentResult.houses[14].id)}"
+                                            )
+                                        )
+                                        ShieldVisualExporter.sharePng(context, bmp, "oracle_8422", "Exporter l’Oracle 8/4/2/2 (PNG)")
+                                    },
+                                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("oracle_export_png_btn"),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("PNG 8/4/2/2", fontSize = 12.sp, maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        val bmp = ShieldVisualExporter.renderShieldBitmap(
+                                            titleFr = "Oracle — ${currentResult.selectedTaskin.nameFr}",
+                                            subtitleFr = "Ḍamīr : M${currentResult.primaryDamir.houseNumber} (${currentResult.primaryDamir.houseMeta.nameFr})",
+                                            houses = currentResult.houses,
+                                            footerLines = listOf(
+                                                currentResult.pronouncement.verdictHeadlineFr,
+                                                "Juge M15 : ${WestAfricanFigureNames.nameForId(currentResult.houses[14].id)}"
+                                            )
+                                        )
+                                        ShieldVisualExporter.sharePdf(context, bmp, "oracle_8422", "Exporter l’Oracle 8/4/2/2 (PDF)")
+                                    },
+                                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("oracle_export_pdf_btn"),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("PDF 8/4/2/2", fontSize = 12.sp, maxLines = 1)
+                                }
+                            }
                         }
                     }
                 }
@@ -536,10 +644,38 @@ fun OracleScreen(viewModel: AiViewModel) {
                 }
 
                 item {
+                    OracleTaskinComparisonCard(
+                        mothers = currentResult.mothers,
+                        activeTaskinId = selectedTaskinId,
+                        isDuelMode = consultationMode == OracleConsultationMode.DUEL,
+                        onSelectTaskin = { id -> viewModel.selectOracleTaskin(id) }
+                    )
+                }
+
+                item {
+                    val matrix = remember(currentResult.mothers, activeModel, alQawlData, bulughData) {
+                        ExpertAnalysisEngine.computeMultiTaskinMatrix(
+                            mothers = currentResult.mothers,
+                            model = activeModel,
+                            alQawlData = alQawlData,
+                            bulughData = bulughData
+                        )
+                    }
+                    MultiTaskinMatrixCard(
+                        matrix = matrix,
+                        selectedTaskinId = selectedTaskinId,
+                        onSelectTaskin = { id -> viewModel.selectOracleTaskin(id) }
+                    )
+                }
+
+                item {
                     OracleMasterPronouncementCard(
                         result = currentResult,
                         aiState = oracleAiState,
-                        onConsultAiMaster = { viewModel.consultOracleAsMasterAi() },
+                        tts = tts,
+                        onConsultAiMaster = { viewModel.consultOracleAsMasterAi(forceOffline = false) },
+                        onConsultOfflineMaster = { viewModel.consultOracleAsMasterAi(forceOffline = true) },
+                        onOpenCitation = { ms, page -> viewModel.openCourseReference(ms, page) },
                         onSave = {
                             val aiText = (oracleAiState as? RamlInterpretationState.Success)?.fullText
                             viewModel.saveOracleConsultationToHistory(currentResult, aiText)
@@ -586,6 +722,52 @@ fun OracleScreen(viewModel: AiViewModel) {
             }
         }
 
+        if (isWideTablet) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(0.46f).fillMaxHeight().testTag("oracle_screen_list"),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    content = leftPaneItems
+                )
+                VerticalDivider()
+                LazyColumn(
+                    modifier = Modifier.weight(0.54f).fillMaxHeight(),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (oracleResult == null) {
+                        item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                            ) {
+                                Text(
+                                    text = "Configurez le Taskīn et les 4 Mères à gauche, puis touchez « Révéler » pour afficher ici le bouclier 8/4/2/2, la matrice Multi-Taskīn et le prononcé du Maître.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(20.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        rightPaneItems()
+                    }
+                }
+            }
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().testTag("oracle_screen_list"),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                leftPaneItems()
+                rightPaneItems()
+            }
+        }
+
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -616,6 +798,39 @@ fun OracleScreen(viewModel: AiViewModel) {
                     viewModel.setOracleMother(idx, GeomancyEngine.findFigureByRows(rows.take(4)))
                 }
                 showSandRitual = false
+            }
+        )
+    }
+
+    visionResult?.let { scanned ->
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissVisionResult() },
+            title = { Text("Figures détectées (Gemini Vision)") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = scanned.confidenceNote.ifBlank { "Vérifiez les 4 Mères extraites de votre photo avant de les appliquer." },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    scanned.motherIds.take(4).forEachIndexed { idx, figId ->
+                        val fig = GeomancyEngine.figureById(figId)
+                        Text(
+                            text = "M${idx + 1} : ${WestAfricanFigureNames.nameForId(fig.id)} (${fig.binaryCode})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.applyVisionCastResult(forOracle = true) },
+                    modifier = Modifier.testTag("oracle_vision_apply_btn")
+                ) { Text("Appliquer") }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissVisionResult() }) { Text("Annuler") }
             }
         )
     }

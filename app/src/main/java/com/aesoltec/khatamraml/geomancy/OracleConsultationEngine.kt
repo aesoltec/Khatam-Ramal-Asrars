@@ -1053,4 +1053,100 @@ object OracleConsultationEngine {
             documentaryLimitsNote = limitsNote
         )
     }
+
+    data class TaskinComparisonRow(
+        val taskin: TaskinDefinition,
+        val restMatchHouses: List<Int>,
+        val heartHouse: Int,
+        val wayHouse: Int?,
+        val topDamirHouse: Int,
+        val topDamirName: String,
+        val camp1RelativeSeat: Int,
+        val camp2RelativeSeat: Int,
+        val duelAdvantageHint: String
+    )
+
+    /**
+     * Compares the active cast (4 Mothers) simultaneously across all 9 Taskīns so users can
+     * inspect how houses at rest, heart seat of M1, Ḍamīr focus, and M1 vs M7 Duel seats shift.
+     */
+    fun compareAcrossAllTaskins(
+        mothers: List<GeomanticFigure>,
+        model: NotationModel = NotationModel.SAHEL,
+        alQawlData: AlQawlBookData? = null,
+        bulughData: BulughBookData? = null
+    ): List<TaskinComparisonRow> {
+        if (mothers.size < 4) return emptyList()
+        val normalizedMothers = mothers.take(4)
+        val houses = GeomancyEngine.buildShieldFromMothers(
+            normalizedMothers[0], normalizedMothers[1], normalizedMothers[2], normalizedMothers[3]
+        )
+        val m1 = houses[0]
+        val m7 = houses[6]
+        val damirReport = DamirEngine.analyze(houses)
+        val way = damirReport.wayOfPoint
+
+        return allOracleTaskins.map { taskin ->
+            val restHouses = houses.mapIndexedNotNull { idx, fig ->
+                if (taskin.figureIds.getOrNull(idx) == fig.id) idx + 1 else null
+            }
+            val heartHouse = (taskin.figureIds.indexOf(m1.id).takeIf { it >= 0 } ?: 0) + 1
+            val m7Seat = (taskin.figureIds.indexOf(m7.id).takeIf { it >= 0 } ?: 6) + 1
+
+            val wayHouse = if (way.isBlockedAlJamaa) null else {
+                val landedH = way.landedBaseHouse
+                val landedFig = way.landedBaseFigure
+                when {
+                    landedH != null && landedFig != null &&
+                        taskin.figureIds.getOrNull(landedH - 1) == landedFig.id -> landedH
+                    way.combinedOccurrencesInShield.any { it in 1..12 } ->
+                        way.combinedOccurrencesInShield.first { it in 1..12 }
+                    way.combinedFigure != null ->
+                        (taskin.figureIds.indexOf(way.combinedFigure.id).takeIf { it >= 0 }?.plus(1))
+                            ?: way.resolvedDamirHouse
+                    else -> way.resolvedDamirHouse
+                }
+            }
+
+            // Compute top Ḍamīr house under this Taskīn
+            val scores = (1..16).associateWith { 0 }.toMutableMap()
+            damirReport.convergenceRanking.forEach { base ->
+                scores[base.houseNumber] = (scores[base.houseNumber] ?: 0) + base.score
+            }
+            restHouses.forEach { h -> scores[h] = (scores[h] ?: 0) + 4 }
+            if (wayHouse != null && wayHouse in 1..16) {
+                val landedAtRestHere = way.landedBaseHouse == wayHouse &&
+                    way.landedBaseFigure?.id == taskin.figureIds.getOrNull(wayHouse - 1)
+                scores[wayHouse] = (scores[wayHouse] ?: 0) + if (landedAtRestHere) 5 else 3
+            }
+            val topDamirHouse = scores.entries
+                .sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenBy { it.key })
+                .firstOrNull()?.key ?: 1
+            val topDamirName = NotationModelResolver.resolveFigure(
+                houses[topDamirHouse - 1], model, alQawlData, bulughData
+            ).primaryName
+
+            val strongSeats = setOf(1, 4, 7, 10)
+            val c1Strong = heartHouse in strongSeats
+            val c2Strong = m7Seat in strongSeats
+            val duelHint = when {
+                c1Strong && !c2Strong -> "Angle favorable à M1"
+                c2Strong && !c1Strong -> "Angle favorable à M7"
+                heartHouse == m7Seat -> "Passation directe (M1 = M7)"
+                else -> "Équilibre relatif"
+            }
+
+            TaskinComparisonRow(
+                taskin = taskin,
+                restMatchHouses = restHouses,
+                heartHouse = heartHouse,
+                wayHouse = wayHouse,
+                topDamirHouse = topDamirHouse,
+                topDamirName = topDamirName,
+                camp1RelativeSeat = heartHouse,
+                camp2RelativeSeat = m7Seat,
+                duelAdvantageHint = duelHint
+            )
+        }
+    }
 }

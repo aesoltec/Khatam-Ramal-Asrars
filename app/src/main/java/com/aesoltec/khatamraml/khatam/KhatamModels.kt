@@ -11,7 +11,9 @@ enum class KhatamOrder(
 ) {
     MUTHALLATH(3, "3×3", "المثلث", "Sceau de Saturne / Base 15", 15),
     MURABBA(4, "4×4", "المربع", "Sceau de Jupiter / Base 34", 34),
-    MUKHAMMAS(5, "5×5", "المخمس", "Sceau de Mars / Base 65", 65)
+    MUKHAMMAS(5, "5×5", "المخمس", "Sceau de Mars / Base 65", 65),
+    MUSADDAS(6, "6×6", "المسدس", "Sceau du Soleil / Base 111", 111),
+    MUSABBA(7, "7×7", "المسبع", "Sceau de Vénus / Base 175", 175)
 }
 
 data class FawatihDaySpec(
@@ -177,7 +179,7 @@ sealed interface KhatamUiState {
 
 fun parseKhatamSquareJson(jsonString: String, intent: String): KhatamSquareResult {
     val json = JSONObject(jsonString)
-    val gridSize = json.optInt("gridSize", 3).coerceIn(3, 5)
+    val gridSize = json.optInt("gridSize", 3).coerceIn(3, 7)
     val cellsJson = json.getJSONArray("cells")
     val cells = (0 until cellsJson.length()).map { cellsJson.getInt(it) }
     val requiredCount = gridSize * gridSize

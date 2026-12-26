@@ -248,7 +248,7 @@ fun GeomanticShieldBoard(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     isTaskinLayout: Boolean = false,
-    useManuscriptNames: Boolean = isTaskinLayout,
+    useManuscriptNames: Boolean = false,
     slotSubLabels: List<String>? = null,
     highlightedFigureId: Int? = null,
     highlightedHouseNumbers: Set<Int> = emptySet(),
@@ -338,14 +338,14 @@ fun GeomanticShieldBoard(
             ) {
                 Column {
                     Text(
-                        text = if (isTaskinLayout) "تـسـكـيـن الـرمـل • ٢×٨" else "تـخـت الـرمـل • سـاحـل",
+                        text = if (isTaskinLayout) "تـسـكـيـن الـرمـل • 8/4/2/2" else "تـخـت الـرمـل • سـاحـل",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = if (isSandMode) Color(0xFF22150B) else MaterialTheme.colorScheme.primary
                     )
                     Text(
                         text = if (isTaskinLayout) {
-                            "Suite ordonnée 2 rangées × 8 · droite → gauche"
+                            "Suite ordonnée 8 / 4 / 2 / 2 · droite → gauche"
                         } else {
                             "Thème des 16 maisons · lecture de droite à gauche"
                         },
@@ -369,35 +369,178 @@ fun GeomanticShieldBoard(
         }
 
         if (isTaskinLayout) {
-            // Un Taskīn est une suite ordonnée de 16 figures : 2 rangées de 8 (droite → gauche), sans arbre de dérivation.
-            val rowsRanges = listOf(8 downTo 1, 16 downTo 9)
-            rowsRanges.forEach { range ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
-                ) {
-                    for (slotNum in range) {
-                        val idx = slotNum - 1
-                        ShieldHouseCell(
-                            houseNumber = slotNum,
-                            meta = GeomancyEngine.housesMeta[idx],
-                            figure = houses[idx],
-                            notationMode = notationMode,
-                            compact = compact,
-                            isTaskinSlot = true,
-                            useManuscriptName = useManuscriptNames,
-                            subLabel = slotSubLabels?.getOrNull(idx),
-                            displayNameOverride = sourceNames?.getOrNull(idx),
-                            sourceRows = sourceGlyphRows[idx + 1],
-                            isHighlighted = highlightedFigureId == houses[idx].id || slotNum in highlightedHouseNumbers,
-                            isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[idx].id) ||
-                                (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && slotNum !in highlightedHouseNumbers),
-                            isSelected = selectedHouseNumber == slotNum,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onHouseClick(idx) }
-                        )
-                    }
+            // Disposition universelle 8 / 4 / 2 / 2 (droite → gauche) pour les Taskīns,
+            // sans crochets de dérivation XOR ni formule M15+M1 afin de ne pas confondre ordre fixe et calcul.
+            val dividerColor = if (isSandMode) Color(0xFF7A491E).copy(alpha = 0.28f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+
+            // Rangée 1 : 8 cases (8 → 1)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
+            ) {
+                for (slotNum in 8 downTo 1) {
+                    val idx = slotNum - 1
+                    ShieldHouseCell(
+                        houseNumber = slotNum,
+                        meta = GeomancyEngine.housesMeta[idx],
+                        figure = houses[idx],
+                        notationMode = notationMode,
+                        compact = compact,
+                        isTaskinSlot = true,
+                        useManuscriptName = useManuscriptNames,
+                        subLabel = slotSubLabels?.getOrNull(idx),
+                        displayNameOverride = sourceNames?.getOrNull(idx),
+                        sourceRows = sourceGlyphRows[idx + 1],
+                        isHighlighted = highlightedFigureId == houses[idx].id || slotNum in highlightedHouseNumbers,
+                        isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[idx].id) ||
+                            (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && slotNum !in highlightedHouseNumbers),
+                        isSelected = selectedHouseNumber == slotNum,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onHouseClick(idx) }
+                    )
                 }
+            }
+
+            HorizontalDivider(color = dividerColor, thickness = 0.8.dp, modifier = Modifier.padding(vertical = if (compact) 2.dp else 3.dp))
+
+            // Rangée 2 : 4 cases (12 → 9)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)
+            ) {
+                for (slotNum in 12 downTo 9) {
+                    val idx = slotNum - 1
+                    ShieldHouseCell(
+                        houseNumber = slotNum,
+                        meta = GeomancyEngine.housesMeta[idx],
+                        figure = houses[idx],
+                        notationMode = notationMode,
+                        compact = compact,
+                        isTaskinSlot = true,
+                        useManuscriptName = useManuscriptNames,
+                        subLabel = slotSubLabels?.getOrNull(idx),
+                        displayNameOverride = sourceNames?.getOrNull(idx),
+                        sourceRows = sourceGlyphRows[idx + 1],
+                        isHighlighted = highlightedFigureId == houses[idx].id || slotNum in highlightedHouseNumbers,
+                        isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[idx].id) ||
+                            (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && slotNum !in highlightedHouseNumbers),
+                        isSelected = selectedHouseNumber == slotNum,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onHouseClick(idx) }
+                    )
+                }
+            }
+
+            HorizontalDivider(color = dividerColor, thickness = 0.8.dp, modifier = Modifier.padding(vertical = if (compact) 2.dp else 3.dp))
+
+            // Rangée 3 : 2 cases (14, 13)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.weight(0.6f))
+                ShieldHouseCell(
+                    houseNumber = 14,
+                    meta = GeomancyEngine.housesMeta[13],
+                    figure = houses[13],
+                    notationMode = notationMode,
+                    compact = compact,
+                    wideLabel = true,
+                    isTaskinSlot = true,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(13),
+                    displayNameOverride = sourceNames?.getOrNull(13),
+                    sourceRows = sourceGlyphRows[13 + 1],
+                    isHighlighted = highlightedFigureId == houses[13].id || 14 in highlightedHouseNumbers,
+                    isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[13].id) ||
+                        (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && 14 !in highlightedHouseNumbers),
+                    isSelected = selectedHouseNumber == 14,
+                    modifier = Modifier.weight(3.2f),
+                    onClick = { onHouseClick(13) }
+                )
+                Spacer(modifier = Modifier.weight(0.4f))
+                ShieldHouseCell(
+                    houseNumber = 13,
+                    meta = GeomancyEngine.housesMeta[12],
+                    figure = houses[12],
+                    notationMode = notationMode,
+                    compact = compact,
+                    wideLabel = true,
+                    isTaskinSlot = true,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(12),
+                    displayNameOverride = sourceNames?.getOrNull(12),
+                    sourceRows = sourceGlyphRows[12 + 1],
+                    isHighlighted = highlightedFigureId == houses[12].id || 13 in highlightedHouseNumbers,
+                    isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[12].id) ||
+                        (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && 13 !in highlightedHouseNumbers),
+                    isSelected = selectedHouseNumber == 13,
+                    modifier = Modifier.weight(3.2f),
+                    onClick = { onHouseClick(12) }
+                )
+                Spacer(modifier = Modifier.weight(0.6f))
+            }
+
+            HorizontalDivider(color = dividerColor, thickness = 0.8.dp, modifier = Modifier.padding(vertical = if (compact) 2.dp else 3.dp))
+
+            // Rangée 4 : 2 cases (15 centrée, 16 à droite) sans étiquette de calcul M15+M1
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.weight(3.1f))
+                ShieldHouseCell(
+                    houseNumber = 15,
+                    meta = GeomancyEngine.housesMeta[14],
+                    figure = houses[14],
+                    notationMode = notationMode,
+                    compact = compact,
+                    wideLabel = false,
+                    isTaskinSlot = true,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(14),
+                    displayNameOverride = sourceNames?.getOrNull(14),
+                    sourceRows = sourceGlyphRows[14 + 1],
+                    isHighlighted = highlightedFigureId == houses[14].id || 15 in highlightedHouseNumbers,
+                    isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[14].id) ||
+                        (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && 15 !in highlightedHouseNumbers),
+                    isSelected = selectedHouseNumber == 15,
+                    modifier = Modifier.weight(1.8f),
+                    onClick = { onHouseClick(14) }
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "15 · 16",
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = if (compact) 7.5.sp else 8.5.sp),
+                        color = if (isSandMode) Color(0xFF4C2810).copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1
+                    )
+                }
+                ShieldHouseCell(
+                    houseNumber = 16,
+                    meta = GeomancyEngine.housesMeta[15],
+                    figure = houses[15],
+                    notationMode = notationMode,
+                    compact = compact,
+                    wideLabel = false,
+                    isTaskinSlot = true,
+                    useManuscriptName = useManuscriptNames,
+                    subLabel = slotSubLabels?.getOrNull(15),
+                    displayNameOverride = sourceNames?.getOrNull(15),
+                    sourceRows = sourceGlyphRows[15 + 1],
+                    isHighlighted = highlightedFigureId == houses[15].id || 16 in highlightedHouseNumbers,
+                    isDimmed = (highlightedFigureId != null && highlightedFigureId != houses[15].id) ||
+                        (highlightedFigureId == null && highlightedHouseNumbers.isNotEmpty() && 16 !in highlightedHouseNumbers),
+                    isSelected = selectedHouseNumber == 16,
+                    modifier = Modifier.weight(1.8f),
+                    onClick = { onHouseClick(15) }
+                )
             }
         } else {
             // Tier 1: M8 down to M1 (RTL)
@@ -1095,7 +1238,7 @@ fun ManualMothersComposerDialog(
 }
 
 
-/** Un Taskīn conserve ses figures et leur ordre en 2 rangées de 8 (droite → gauche). */
+/** Un Taskīn conserve ses figures et leur ordre en disposition universelle 8 / 4 / 2 / 2 (droite → gauche). */
 @Composable
 fun TaskinSequenceBoard(
     figures: List<GeomanticFigure>,
@@ -1107,6 +1250,7 @@ fun TaskinSequenceBoard(
         houses = figures,
         notationMode = notationMode,
         isTaskinLayout = true,
+        useManuscriptNames = false,
         slotSubLabels = labels,
         onHouseClick = onFigureClick
     )
